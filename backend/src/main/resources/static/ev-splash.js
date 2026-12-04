@@ -414,9 +414,9 @@
       '<path class="rd-pil" d="M12 15.4v-4.6m0 0-2 2m2-2 2 2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
     '</svg>';
   }
-  // "master · 9a9e5d0" när /api/system svarat från Render; innan dess vägen koden tar.
+  // "main · 9a9e5d0" när /api/system svarat från Render; innan dess vägen koden tar.
   function deployText(d) {
-    return d && d.deployCommit ? (d.deployBranch ? d.deployBranch + ' · ' : '') + d.deployCommit : 'GitHub → master';
+    return d && d.deployCommit ? (d.deployBranch ? d.deployBranch + ' · ' : '') + d.deployCommit : 'GitHub → main';
   }
 
   function tagHtml(tag) {
