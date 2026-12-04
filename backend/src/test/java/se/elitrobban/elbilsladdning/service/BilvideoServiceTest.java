@@ -155,6 +155,16 @@ class BilvideoServiceTest {
     }
 
     @Test
+    void novembersForsaljningsvideoHittasTrotsNyRubrik() throws Exception {
+        // Flödet 2026-12-04: "Mest sålda elbilarna i november 2026: …" bar inget av de gamla orden.
+        List<BilvideoService.Video> videor = BilvideoService.parseForsaljning(studioEsse("2026-12-04"), LocalDate.of(2026, 12, 4));
+        assertThat(videor).extracting(BilvideoService.Video::titel).first().asString()
+                .startsWith("Mest sålda elbilarna i november 2026");
+        assertThat(videor).hasSize(BilvideoService.ANTAL_FORSALJNING);
+        assertThat(BilvideoService.FORSALJNING.matcher("Mest sålda elbilarna i världen").find()).isFalse();
+    }
+
+    @Test
     void kvartalsvideonHittasOchProvkorningarInte() throws Exception {
         // Flödet 2026-10-11: Q3-videon är statistik, "Sveriges mest sålda pickup" är en provkörning.
         assertThat(BilvideoService.parseForsaljning(studioEsse("2026-10-11"), LocalDate.of(2026, 10, 11)))

@@ -85,9 +85,15 @@ public class BilvideoService {
      * elektrifierad" är en provkörning, inte statistik, så ordet "sålda" ensamt räcker inte.
      * Träffar (2026-10/11): "elbilsförsäljningen oktober 2026", "Alla bilar sålda i Sverige
      * Q3 2026", "Över hälften av alla nya bilar i Sverige är nu elbilar".
+     *
+     * <p><b>"Mest sålda elbilarna i november 2026" (2026-12-04)</b> missades: novembervideon bytte
+     * rubrik igen och innehöll inget av orden ovan. "Mest sålda" räknas därför — men bara med
+     * månad och år efter, så att pickup-provkörningen fortfarande hålls ute.
      */
     static final Pattern FORSALJNING = Pattern.compile(
-            "försäljningen|bilar sålda|nyregistrer|bilmarknaden|alla nya bilar|\\bQ[1-4] 20\\d{2}\\b",
+            "försäljningen|bilar sålda|nyregistrer|bilmarknaden|alla nya bilar|\\bQ[1-4] 20\\d{2}\\b"
+            + "|mest sålda \\p{L}+ i (?:januari|februari|mars|april|maj|juni|juli|augusti|september"
+            + "|oktober|november|december) 20\\d{2}",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Duration CACHE_TTL = Duration.ofHours(6);

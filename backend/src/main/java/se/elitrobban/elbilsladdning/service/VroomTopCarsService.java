@@ -251,8 +251,86 @@ public class VroomTopCarsService {
             if (namn != null) return namn;
             Topplista tre = treIBeskrivningen(text, href);
             if (tre != null) return tre;
+            Topplista berattad = ettaOchTvaaIBeskrivningen(titel == null ? "" : titel.text(), text, href);
+            if (berattad != null) return berattad;
         }
         return TOM;
+    }
+
+    /** "… i november 2026" — perioden i titeln ("Mest sålda elbilarna i november 2026: …") eller i texten. */
+    private static final Pattern MANAD_OCH_AR = Pattern.compile("(?iu)\\bi\\s+(\\p{L}+)\\s+(20\\d{2})\\b");
+
+    /** Ett namn inom en mening: punkt bara när den inte avslutar meningen ("VW ID.7"), aldrig komma. */
+    private static final String NAMN = "((?:[^.,\\r\\n]|\\.(?!\\s))+?)";
+    private static final String ANTAL = "(\\d[\\d\\u00a0\\u202f]*(?:\\s\\d{3})*)";
+
+    /** "Volvo EX40 är fortsatt etta med 922 sålda bilar" — i början av en mening. */
+    private static final Pattern ETTA = Pattern.compile(
+            "(?imu)(?:^|(?<=[.!?])\\s+)" + NAMN + "\\s+är\\s+(?:fortsatt\\s+|nu\\s+|åter\\s+)?etta\\s+med\\s+"
+            + ANTAL + "\\s+(?:sålda\\s+)?bilar");
+
+    /** "…, men Tesla Model Y knappar in med 703 (+70,6 %)" — tvåan, direkt efter ettan. */
+    private static final Pattern TVAA = Pattern.compile(
+            "(?iu)\\G[^.\\r\\n]*?,\\s+(?:men|och|medan)\\s+" + NAMN
+            + "\\s+(?:knappar\\s+in|är\\s+tvåa|följer|kommer\\s+tvåa)\\s+med\\s+" + ANTAL + "\\b");
+
+    /** "Bakom dem ligger Volvo EX30, nya Volvo EX60 och BMW iX3." */
+    private static final Pattern BAKOM = Pattern.compile(
+            "(?iu)Bakom\\s+(?:dem|dessa|dom)\\s+(?:ligger|kommer|följer)\\s+((?:[^.\\r\\n]|\\.(?!\\s))+)\\.(?:\\s|$)");
+
+    /**
+     * Reservvägen för novembervideon 2026-12-03: ingen lista och ingen "Mest sålda elbil i … var"-mening,
+     * bara löptext — "Volvo EX40 är fortsatt etta med 922 sålda bilar, men Tesla Model Y knappar in med
+     * 703 (+70,6 %). Bakom dem ligger Volvo EX30, nya Volvo EX60 och BMW iX3." Appen låg då kvar på
+     * oktober. Ettan krävs med antal, plus en period (titeln först) och minst tre bilar; tvåan får
+     * sitt antal bara när texten säger det, de övriga {@code null}.
+     */
+    static Topplista ettaOchTvaaIBeskrivningen(String titel, String text, String lank) {
+        Matcher etta = ETTA.matcher(text);
+        if (!etta.find()) return null;
+        String period = period(titel);
+        if (period == null) period = period(text);
+        if (period == null) return null;
+
+        List<Bil> bilar = new ArrayList<>();
+        Bil forsta = bilUrNamn(1, etta.group(1).trim());
+        if (forsta == null) return null;
+        bilar.add(new Bil(1, forsta.modell(), forsta.marke(), antal(etta.group(2))));
+
+        Matcher tvaa = TVAA.matcher(text);
+        tvaa.region(etta.end(), text.length());
+        if (tvaa.find()) {
+            Bil andra = bilUrNamn(2, tvaa.group(1).trim());
+            if (andra == null) return null;
+            bilar.add(new Bil(2, andra.modell(), andra.marke(), antal(tvaa.group(2))));
+        }
+
+        Matcher bakom = BAKOM.matcher(text);
+        if (bakom.find(etta.end())) {
+            for (String del : bakom.group(1).split("\\s*,\\s*|\\s+och\\s+")) {
+                String namn = del.trim().replaceFirst("(?iu)^(?:den\\s+)?nya\\s+", "");
+                Bil bil = bilUrNamn(bilar.size() + 1, namn);
+                if (bil == null) return null;   // ett namn vi inte förstår — hellre ingen lista än en skev
+                bilar.add(bil);
+            }
+        }
+        if (bilar.size() < 3) return null;
+        if (bilar.size() > TOPP_ANTAL) bilar = bilar.subList(0, TOPP_ANTAL);
+        varnaOmListanByttInnebord(bilar);
+        return new Topplista(period, "Vroom", "Studio Esse", lank, List.copyOf(bilar), ingress(text));
+    }
+
+    /** Första "i <månad> <år>" med ett riktigt månadsnamn, som etikett — annars {@code null}. */
+    private static String period(String s) {
+        Matcher m = MANAD_OCH_AR.matcher(s);
+        while (m.find()) {
+            if (List.of(MANADER).contains(m.group(1).toLowerCase(Locale.ROOT))) return manadsEtikett(m.group(1), m.group(2));
+        }
+        return null;
+    }
+
+    private static int antal(String s) {
+        return Integer.parseInt(s.replaceAll("[\\s\\u00a0\\u202f]", ""));
     }
 
     /**

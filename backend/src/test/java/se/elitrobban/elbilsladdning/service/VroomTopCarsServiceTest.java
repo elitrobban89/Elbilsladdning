@@ -216,6 +216,38 @@ class VroomTopCarsServiceTest {
                 + "Tvåa var Volvo EX30 och trea BMW iX3. Volvo vann även märkeskampen före Kia och Volkswagen.");
     }
 
+    /** Novembervideon 2026-12-03 ur Studio Esses riktiga flöde: bara löptext, varken lista eller "Mest sålda elbil i … var". */
+    @Test
+    void novembervideonGerEttaTvaaOchDeTreBakomDem() throws Exception {
+        String xml;
+        try (InputStream in = VroomTopCarsServiceTest.class.getResourceAsStream("/studio-esse-rss-2026-12-04.xml")) {
+            xml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        VroomTopCarsService.Topplista lista = VroomTopCarsService.parse(xml);
+        assertThat(lista.manad()).isEqualTo("november 2026");
+        assertThat(lista.lank()).contains("youtube.com/watch");
+        assertThat(lista.bilar()).containsExactly(
+                new VroomTopCarsService.Bil(1, "EX40", "Volvo", 922),
+                new VroomTopCarsService.Bil(2, "Model Y", "Tesla", 703),
+                new VroomTopCarsService.Bil(3, "EX30", "Volvo", null),
+                new VroomTopCarsService.Bil(4, "EX60", "Volvo", null),
+                new VroomTopCarsService.Bil(5, "iX3", "BMW", null));
+        assertThat(lista.ingress()).startsWith("Över hälften av alla nya bilar i Sverige är nu elbilar")
+                .contains("I november 2026 nyregistrerades 24 145 personbilar")
+                .doesNotContain("Jag går igenom");
+    }
+
+    @Test
+    void ettaUtanPeriodEllerMedFaBilarRaknasInte() {
+        String text = "Volvo EX40 är fortsatt etta med 922 sålda bilar, men Tesla Model Y knappar in med 703 (+70,6 %). "
+                + "Bakom dem ligger Volvo EX30, nya Volvo EX60 och BMW iX3.";
+        assertThat(VroomTopCarsService.ettaOchTvaaIBeskrivningen("Elpriset förklarat", text, null)).isNull();
+        assertThat(VroomTopCarsService.ettaOchTvaaIBeskrivningen("Mest sålda elbilarna i november 2026",
+                "Volvo EX40 är etta med 922 sålda bilar.", null)).isNull();
+        assertThat(VroomTopCarsService.ettaOchTvaaIBeskrivningen("Mest sålda elbilarna i november 2026", text, null)
+                .bilar()).hasSize(5);
+    }
+
     @Test
     void treIBeskrivningenVinnerOverEnAldreLista() {
         assertThat(VroomTopCarsService.parse(flode(OKTOBER, LISTA)).manad()).isEqualTo("oktober 2026");
