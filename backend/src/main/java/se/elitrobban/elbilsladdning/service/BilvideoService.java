@@ -74,8 +74,19 @@ public class BilvideoService {
     /** Så många av de senaste videorna visas. Fler blir en karusell man aldrig bläddrar igenom. */
     static final int ANTAL_SENASTE = 5;
 
-    /** Månadsvideon och ibland en om marknaden i stort; fler är gamla månader. */
-    static final int ANTAL_FORSALJNING = 2;
+    /**
+     * Bara den senaste försäljningsvideon. Med två stod oktobers ("Nu får Volvo lugna ner sig")
+     * kvar bredvid novembers i december — användaren tyckte med rätta att den var för gammal.
+     */
+    static final int ANTAL_FORSALJNING = 1;
+
+    /**
+     * Studio Esses senaste vanliga videor (2026-12-13): han gör mer än försäljningssiffror —
+     * elpriset, V2H, elsystemet — och de nya ska synas, inte bara månadsgenomgången.
+     */
+    static final int ANTAL_ESSE_SENASTE = 3;
+    /** Äldre än så är inte "senaste", även om kanalen varit tyst ett tag. */
+    static final int ESSE_MAX_DAGAR = 30;
 
     /** En försäljningsvideo är inaktuell när nästa månads siffror kommit, alltså efter ~en månad. */
     static final int FORSALJNING_MAX_DAGAR = 40;
@@ -123,7 +134,7 @@ public class BilvideoService {
         public String lank() { return "https://www.youtube.com/watch?v=" + id; }
     }
 
-    /** @param videor de senaste först, sedan försäljningsvideorna, sist de utvalda */
+    /** @param videor Alriks och Studio Esses senaste nyast först, sist de utvalda */
     public record Videolista(String kanal, String kanalLank, List<Video> videor) {}
 
     /**
@@ -161,12 +172,18 @@ public class BilvideoService {
         this.reserv = reserv;
     }
 
-    /** Senaste videorna, månadens försäljningsvideor och de utvalda. Flödena läses om när cachen åldrats. */
+    /**
+     * Alriks senaste, Studio Esses senaste och hans senaste försäljningsvideo, sorterade på datum
+     * med nyast först, och sist de utvalda. Flödena läses om när cachen åldrats.
+     */
     public Videolista senaste() {
         List<Video> forst = new ArrayList<>(senasteUrFlodet());
         for (Video v : forsaljningsvideor()) {
             if (forst.stream().noneMatch(s -> s.id().equals(v.id()))) forst.add(v);
         }
+        // Datumet är ISO (åååå-mm-dd), så strängordningen är datumordningen. Sorteringen är
+        // stabil: samma dag behåller flödets ordning.
+        forst.sort(java.util.Comparator.comparing(Video::datum).reversed());
         return new Videolista(KANAL, KANAL_LANK, medUtvalda(forst));
     }
 
@@ -174,7 +191,10 @@ public class BilvideoService {
         List<Video> cachad = forsaljningCache;
         if (cachad != null && System.currentTimeMillis() - forsaljningCachadVid < CACHE_TTL.toMillis()) return cachad;
         try {
-            List<Video> fardig = parseForsaljning(hamtaForsaljning(), LocalDate.now(SVERIGE));
+            String xml = hamtaForsaljning();
+            LocalDate idag = LocalDate.now(SVERIGE);
+            List<Video> fardig = new ArrayList<>(parseForsaljning(xml, idag));
+            fardig.addAll(parseEsseSenaste(xml, idag));
             forsaljningCache = fardig;
             forsaljningCachadVid = System.currentTimeMillis();
             return fardig;
@@ -282,6 +302,20 @@ public class BilvideoService {
                 .filter(v -> !LocalDate.parse(v.datum()).isBefore(grans))
                 .limit(ANTAL_FORSALJNING)
                 .map(v -> new Video(v.id(), v.titel(), v.kanal(), v.datum(), false, true))
+                .toList();
+    }
+
+    /**
+     * Studio Esses {@link #ANTAL_ESSE_SENASTE} senaste vanliga videor som INTE är
+     * försäljningsvideor (den senaste av dem kommer via {@link #parseForsaljning}), högst
+     * {@link #ESSE_MAX_DAGAR} dagar gamla, nyast först.
+     */
+    static List<Video> parseEsseSenaste(String xml, LocalDate idag) {
+        LocalDate grans = idag.minusDays(ESSE_MAX_DAGAR);
+        return vanligaVideor(xml, FORSALJNING_KANAL).stream()
+                .filter(v -> !FORSALJNING.matcher(v.titel()).find())
+                .filter(v -> !LocalDate.parse(v.datum()).isBefore(grans))
+                .limit(ANTAL_ESSE_SENASTE)
                 .toList();
     }
 

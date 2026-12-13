@@ -144,7 +144,8 @@ class BilvideoServiceTest {
     void oktobersForsaljningsvideorHittasIRiktigaFlodet() throws Exception {
         List<BilvideoService.Video> videor = BilvideoService.parseForsaljning(studioEsse("2026-11-10"), LocalDate.of(2026, 11, 10));
 
-        assertThat(videor).extracting(BilvideoService.Video::id).containsExactly("3dHcq44U1q8", "XqZfWbcOSco");
+        // Bara den senaste försäljningsvideon sedan 2026-12-13 (ANTAL_FORSALJNING = 1).
+        assertThat(videor).extracting(BilvideoService.Video::id).containsExactly("3dHcq44U1q8");
         assertThat(videor.get(0).titel()).isEqualTo("Nu får Volvo lugna ner sig – elbilsförsäljningen oktober 2026");
         assertThat(videor.get(0).datum()).isEqualTo("2026-11-04");
         assertThat(videor).allSatisfy(v -> {
@@ -183,6 +184,45 @@ class BilvideoServiceTest {
     }
 
     @Test
+    void oktobersVideoArBortaNarNovembersKommit() throws Exception {
+        // Flödet 2026-12-13: användaren såg oktobers "Nu får Volvo lugna ner sig" bredvid novembers.
+        String xml = studioEsse("2026-12-13");
+        LocalDate idag = LocalDate.of(2026, 12, 13);
+        assertThat(BilvideoService.parseForsaljning(xml, idag)).extracting(BilvideoService.Video::id)
+                .containsExactly("I6hfOqnkhwA");
+        assertThat(BilvideoService.parseEsseSenaste(xml, idag)).extracting(BilvideoService.Video::id)
+                .containsExactly("cRoIjlY2Iyw", "Ytp3B6lzKsg", "lyqDEt3w-CU")
+                .doesNotContain("3dHcq44U1q8");
+        assertThat(BilvideoService.parseEsseSenaste(xml, idag)).allSatisfy(v -> {
+            assertThat(v.kanal()).isEqualTo("Studio Esse");
+            assertThat(v.forsaljning()).isFalse();
+        });
+    }
+
+    @Test
+    void studioEssesSenasteAldrasUt() throws Exception {
+        String xml = studioEsse("2026-12-13");
+        // Nyaste vanliga videon är från 2026-12-13; 31 dagar senare är den inte "senaste" längre.
+        assertThat(BilvideoService.parseEsseSenaste(xml, LocalDate.of(2027, 1, 13))).isEmpty();
+    }
+
+    @Test
+    void allaSenasteSorterasPaDatumOchUtvaldaSist() throws Exception {
+        String alriks = fixtur();
+        String esse = studioEsse("2026-12-13");
+        BilvideoService service = new BilvideoService(mock(BilvideoRepository.class)) {
+            @Override String hamta() { return alriks; }
+            @Override String hamtaForsaljning() { return esse; }
+        };
+
+        List<BilvideoService.Video> videor = service.senaste().videor();
+        List<BilvideoService.Video> ejUtvalda = videor.stream().filter(v -> !v.utvald()).toList();
+        assertThat(ejUtvalda).extracting(BilvideoService.Video::datum)
+                .isSortedAccordingTo(java.util.Comparator.reverseOrder());
+        assertThat(videor.subList(ejUtvalda.size(), videor.size())).allMatch(BilvideoService.Video::utvald);
+    }
+
+    @Test
     void forsaljningsvideornaKommerEfterDeSenasteOchForeDeUtvalda() throws Exception {
         String alriks = fixtur();
         String esse = studioEsse("2026-11-10");
@@ -192,13 +232,13 @@ class BilvideoServiceTest {
         };
 
         List<BilvideoService.Video> videor = service.senaste().videor();
-        int n = BilvideoService.ANTAL_SENASTE;
-        assertThat(videor.subList(0, n)).noneMatch(BilvideoService.Video::forsaljning).noneMatch(BilvideoService.Video::utvald);
-        // Fixturen är från 2026-11-10 men klockan är verklig: efter 2026-12-12 har båda åldrats ut.
+        // Sedan 2026-12-13 sorteras de senaste på datum; försäljningsvideon står där dess datum
+        // hamnar. Fixturen är från 2026-11-10 men klockan är verklig och åldrar ut den.
         List<BilvideoService.Video> forsaljning = videor.stream().filter(BilvideoService.Video::forsaljning).toList();
         assertThat(forsaljning).hasSizeLessThanOrEqualTo(BilvideoService.ANTAL_FORSALJNING);
-        assertThat(videor.subList(n, n + forsaljning.size())).isEqualTo(forsaljning);
-        assertThat(videor.subList(n + forsaljning.size(), videor.size())).allMatch(BilvideoService.Video::utvald);
+        int forstaUtvald = videor.indexOf(videor.stream().filter(BilvideoService.Video::utvald).findFirst().orElseThrow());
+        assertThat(videor.subList(0, forstaUtvald)).containsAll(forsaljning);
+        assertThat(videor.subList(forstaUtvald, videor.size())).allMatch(BilvideoService.Video::utvald);
     }
 
     @Test
