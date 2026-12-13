@@ -1999,14 +1999,19 @@
       ];
 
       const buildRow = (c, rank, hl, stripe, kind, formatVal) => {
-        const rowBg  = hl ? 'background:rgba(59,130,246,0.12);border-left:3px solid #3b82f6;'
+        // Den valda bilens rad: ljus bärnsten med mörk text och en "Din bil"-etikett. Förut var
+        // bakgrunden halvgenomskinligt blå, rgba(59,130,246,0.12) — ovanpå kortets mörka botten
+        // blev den mörkblå, och den mörka texten syntes inte (2026-12-13, VW ID.4).
+        const rowBg  = hl ? 'background:#fef3c7;box-shadow:inset 4px 0 0 #f59e0b;'
                          : stripe ? 'background:#dbeafe;' : 'background:#ffffff;';
         const bold   = hl ? 'font-weight:700;' : '';
         const td     = `padding:6px 10px;color:#111827;${bold}`;
+        const vald   = hl ? ' data-vald="1"' : '';
+        const namn   = hl ? `${c.name} <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#f59e0b;color:#1a1305;font-size:10.5px;font-weight:800;vertical-align:1px;">Din bil</span>` : c.name;
         if (kind === 'wltp') {
-          return `<tr style="${rowBg}">
+          return `<tr style="${rowBg}"${vald}>
               <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
-              <td style="${td}">${c.name}</td>
+              <td style="${td}">${namn}</td>
               <td style="${td}text-align:right;color:#374151;">${c.wltp} km</td>
               <td style="${td}text-align:right;color:#16a34a;">~${c.real} km</td>
             </tr>`;
@@ -2016,16 +2021,16 @@
           // att 11,0 är avläst med en decimal. Lägst förbrukning är bäst, så gröntonen ligger
           // på siffran i stället för på en prisjämförelse som saknas här.
           const tilde = c.approx ? '~' : '';
-          return `<tr style="${rowBg}">
+          return `<tr style="${rowBg}"${vald}>
               <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
-              <td style="${td}">${c.name}</td>
+              <td style="${td}">${namn}</td>
               <td style="${td}text-align:right;color:#1d4ed8;">${tilde}${formatVal(c.val)}</td>
               <td style="${td}text-align:right;color:#374151;">${tilde}${(c.val / 10).toFixed(2).replace('.', ',')}</td>
             </tr>`;
         }
-        return `<tr style="${rowBg}">
+        return `<tr style="${rowBg}"${vald}>
               <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
-              <td style="${td}">${c.name}</td>
+              <td style="${td}">${namn}</td>
               <td style="${td}text-align:right;color:#1d4ed8;">${formatVal(c.val)}</td>
               <td style="${td}text-align:right;color:#374151;">${(c.price / 1000).toFixed(0)} tkr</td>
             </tr>`;
@@ -2041,6 +2046,11 @@
         const th1 = kind === 'wltp' ? 'WLTP' : colHeader;
         const th2 = kind === 'wltp' ? '~Verklig' : kind === 'cons' ? 'kWh/mil' : kind === 'varde' ? 'Median idag' : 'Pris';
         const rows = data.map((c, i) => buildRow(c, i + 1, c.name === selectedName, i % 2 === 1, kind, formatVal)).join('');
+        // Finns den valda bilen inte i just den här listan säger rutan det, i stället för att
+        // låta läsaren leta efter en rad som inte finns.
+        const saknas = selectedName && !data.some(c => c.name === selectedName)
+          ? `<div style="margin-top:6px;font-size:12px;color:#9fb6e0;">Din bil, <strong>${esc(selectedName)}</strong>, finns inte i den här listan.</div>`
+          : '';
         return `<div class="ev-fact-slide" data-slide="${mi}" style="display:${mi===0?'flex':'none'};gap:12px;align-items:flex-start;">
           <div class="ev-funfact-icon">${icon}</div>
           <div style="flex:1">
@@ -2051,7 +2061,7 @@
                    listan ett tiotal, de andra 73), så med max-height krympte rutan för de
                    korta och kortet hoppade i storlek vid varje slidebyte. Med en fast höjd
                    ligger tabellen still och bara innehållet scrollar. -->
-              <div style="overflow-y:auto;height:220px;">
+              <div class="ev-fact-scroll" style="overflow-y:auto;height:220px;">
                 <table style="width:100%;border-collapse:collapse;font-size:13px;">
                   <thead style="position:sticky;top:0;z-index:1;"><tr style="background:#f3f4f6;border-bottom:1px solid #e5e7eb;">
                     <th style="padding:6px 10px;text-align:left;color:#9ca3af;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;width:24px;">#</th>
@@ -2063,6 +2073,7 @@
                 </table>
               </div>
             </div>
+            ${saknas}
           </div>
         </div>`;
       }).filter(Boolean).join('');
@@ -2821,6 +2832,8 @@
         document.querySelectorAll('[data-flikpanel]').forEach(function (p) {
           p.hidden = p.dataset.flikpanel !== vald;
         });
+        // Panelen var dold och kunde inte scrollas; nu när den syns hoppar tabellen till bilen.
+        if (vald === 'tabeller') setTimeout(function () { evScrollaTillValdBil(document); }, 30);
       });
     }
 
@@ -2987,15 +3000,25 @@
     evInitCarousel('ev-vroom-carousel', '.ev-vroom-slide');
     evInitCarousel('ev-video-carousel', '.ev-video-slide');
 
+    // Varje gång en tabell visas — nytt blad i karusellen, eller fliken "Jämför bilarna"
+    // öppnas — scrollas den så att den valda bilens rad står mitt i rutan.
     evInitCarousel('ev-fact-carousel', '.ev-fact-slide', (activeSlide) => {
-      const highlighted = activeSlide.querySelector('tr[style*="rgba(59,130,246"]');
-      if (!highlighted) return;
-      const tableWrap = highlighted.closest('[style*="overflow"]') || highlighted.closest('div');
-      setTimeout(() => {
-        if (tableWrap && tableWrap.scrollHeight > tableWrap.clientHeight) {
-          tableWrap.scrollTop = highlighted.offsetTop - tableWrap.offsetTop - 40;
-        }
-      }, 200);
+      setTimeout(() => evScrollaTillValdBil(activeSlide), 60);
+    });
+    setTimeout(() => evScrollaTillValdBil(document), 60);
+  }
+
+  /**
+   * Scrollar varje synlig jämförelsetabell så att raden med den valda bilen (data-vald) står
+   * mitt i rutan. Dolda tabeller (annan flik, annat blad) hoppas över: de har ingen layout
+   * att mäta, och rullas när de visas.
+   */
+  function evScrollaTillValdBil(rot) {
+    (rot || document).querySelectorAll('.ev-fact-scroll').forEach(function (ruta) {
+      const rad = ruta.querySelector('tr[data-vald]');
+      if (!rad || !ruta.offsetParent || ruta.clientHeight === 0) return;
+      const r = rad.getBoundingClientRect(), w = ruta.getBoundingClientRect();
+      ruta.scrollTop += (r.top - w.top) - (ruta.clientHeight - r.height) / 2;
     });
   }
 
