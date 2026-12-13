@@ -153,10 +153,19 @@ public class BlocketUsedPriceClient {
      *         misslyckades — så att anroparen kan låta bli att cacha ett fel som "inga annonser"
      */
     public List<JsonNode> elbilsannonser(String sokord, int salesForm) {
+        return elbilsannonser(sokord, salesForm, 0);
+    }
+
+    /**
+     * Som {@link #elbilsannonser(String, int)} men en given sida. Blocket ger 50 annonser per
+     * sida; begagnatsynken bläddrar några sidor för modeller med många versioner, så att varje
+     * version får eget underlag (2026-12-13: 50 av 785 ID.4-annonser räckte inte till sju versioner).
+     */
+    public List<JsonNode> elbilsannonser(String sokord, int salesForm, int sida) {
         try {
             String url = SEARCH_URL
                     + "?q=" + URLEncoder.encode(sokord, StandardCharsets.UTF_8)
-                    + "&page=0&lim=60&fuel=4&price_from=" + LAGSTA_RIMLIGA_PRIS_KR
+                    + "&page=" + sida + "&lim=60&fuel=4&price_from=" + LAGSTA_RIMLIGA_PRIS_KR
                     + "&sales_form=" + salesForm;
 
             HttpRequest req = HttpRequest.newBuilder()

@@ -2,107 +2,217 @@ package se.elitrobban.elbilsladdning.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import se.elitrobban.elbilsladdning.model.CarSpec;
 import se.elitrobban.elbilsladdning.model.EvBegagnatpris;
 import se.elitrobban.elbilsladdning.repository.EvBegagnatprisRepository;
+import se.elitrobban.elbilsladdning.scraper.BlocketUsedPriceClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Begagnatpriserna till jämförelsetabellerna (2026-12-13). Proven låser det som kostar
- * Blocket-anrop: en sökning per modell och inte per version, inga anrop för färska rader, och
- * att ett Blocket som inte svarar stoppar körningen i stället för att spara tomma priser.
+ * Begagnatpriserna per version (2026-12-13). Versionerna och annonstexterna är de riktiga ur
+ * billistan och Blocket samma dag: "Acenta 39kWh", "R110 52 kWh", "Standard Range Plus".
+ *
+ * <p>Proven låser två saker. Att en annons hamnar på rätt version — och på ingen när den inte
+ * säger något, eller är en version som inte finns i listan. Och vad det kostar Blocket: en sökning
+ * per modell, inga anrop för färska rader, och ett Blocket som inte svarar stoppar körningen.
  *
  * @author Robert Andersson Kopler
  */
 class BegagnatprisSyncServiceTest {
 
-    private ElbilsmarknadService marknad;
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final AtomicInteger ID = new AtomicInteger();
+
+    private BlocketUsedPriceClient blocket;
     private CarSpecService cars;
     private EvBegagnatprisRepository repo;
     private BegagnatprisSyncService synk;
 
-    private static CarSpec bil(String namn, int pris) {
-        return new CarSpec(namn, 11, 135, List.of("CCS"), 77, 520, pris);
+    private static CarSpec bil(String namn, double kwh, int km, int pris) {
+        return new CarSpec(namn, 11, 100, List.of("CCS"), kwh, km, pris);
     }
 
-    private static ElbilsmarknadService.Marknadsbild bild(String namn, int antal, Integer snitt) {
-        return new ElbilsmarknadService.Marknadsbild(namn, "x", ElbilsmarknadService.Prisdel.tom(),
-                new ElbilsmarknadService.Prisdel(antal, snitt, snitt, 2021, 2024, snitt), 1_000L);
+    private static JsonNode annons(String make, String model, int pris, String spec, Integer rackvidd) {
+        return JSON.readTree("{\"id\":\"a" + ID.incrementAndGet() + "\",\"make\":\"" + make + "\",\"model\":\"" + model
+                + "\",\"fuel\":\"El\",\"price\":{\"amount\":" + pris + "},\"year\":2020,\"mileage\":5000"
+                + ",\"model_specification\":\"" + spec + "\""
+                + (rackvidd == null ? "" : ",\"driving_range\":" + rackvidd) + "}");
     }
+
+    private static final List<CarSpec> LEAF = List.of(
+            bil("Nissan Leaf", 75.1, 624, 448_000), bil("Nissan Leaf 24 kWh", 24, 120, 0),
+            bil("Nissan Leaf 30 kWh", 30, 150, 0), bil("Nissan Leaf 40 kWh", 40, 270, 0),
+            bil("Nissan Leaf e+ 62 kWh", 62, 385, 0));
+
+    private static final List<CarSpec> MODEL_3 = List.of(
+            bil("Tesla Model 3", 60, 534, 499_000), bil("Tesla Model 3 Long Range 82 kWh", 82, 614, 0),
+            bil("Tesla Model 3 Performance (Highland)", 79, 600, 673_000),
+            bil("Tesla Model 3 Premium AWD (Highland)", 79, 660, 586_000),
+            bil("Tesla Model 3 Premium RWD (Highland)", 79, 750, 529_000),
+            bil("Tesla Model 3 RWD (Highland)", 60, 534, 425_000),
+            bil("Tesla Model 3 Standard Range Plus 55 kWh", 55.4, 430, 0));
+
+    private static final List<CarSpec> ZOE = List.of(
+            bil("Renault Zoe", 50, 395, 270_000), bil("Renault Zoe 22 kWh", 22, 130, 0),
+            bil("Renault Zoe ZE40 41 kWh", 41, 300, 0));
 
     @BeforeEach
     void setUp() {
-        marknad = mock(ElbilsmarknadService.class);
+        blocket = mock(BlocketUsedPriceClient.class);
         cars = mock(CarSpecService.class);
         repo = mock(EvBegagnatprisRepository.class);
-        synk = new BegagnatprisSyncService(marknad, cars, repo);
+        synk = new BegagnatprisSyncService(blocket, cars, repo);
         synk.pausMs = 0;
+        synk.sidpausMs = 0;
+    }
+
+    // --- Vilken version annonsen gäller ---
+
+    @Test
+    void batterietIVersionstextenValjerVersionen() {
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Nissan", "Leaf", 220_000, "62 kWh Tekna BOSE", 385), LEAF))
+                .containsExactly("Nissan Leaf e+ 62 kWh");
+        // Nissan säljer 40 kWh-batteriet som "39kWh" — inom toleransen.
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Nissan", "Leaf", 159_000, "Acenta 39kWh", null), LEAF))
+                .containsExactly("Nissan Leaf 40 kWh");
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    void enSokningPerModellOchSyskonenUrCachen() {
-        when(cars.getCars()).thenReturn(List.of(
-                bil("Volkswagen ID.4", 500_000), bil("Volkswagen ID.4 Pro 77 kWh", 520_000), bil("MG ZS EV", 300_000)));
+    void rackviddenValjerVersionenNarTextenInteSagerNagot() {
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Nissan", "Leaf", 139_900, "undefined", 270), LEAF))
+                .containsExactly("Nissan Leaf 40 kWh");
+    }
+
+    @Test
+    void ingenSignalGerAllaVersioner() {
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Nissan", "Leaf", 199_900, "Apple Carplay / 360° kamera", null), LEAF))
+                .hasSize(LEAF.size());
+    }
+
+    @Test
+    void ettBatteriSomInteFinnsIListanGerIngenVersion() {
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Nissan", "Leaf", 180_000, "48 kWh", null), LEAF)).isEmpty();
+    }
+
+    @Test
+    void versionsnamnetValjerVersionen() {
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Tesla", "Model 3", 300_000, "Standard Range Plus", null), MODEL_3))
+                .containsExactly("Tesla Model 3 Standard Range Plus 55 kWh");
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Tesla", "Model 3", 330_000, "Long Range AWD Pano Drag", null), MODEL_3))
+                .containsExactly("Tesla Model 3 Long Range 82 kWh");
+    }
+
+    // --- Priset per version ---
+
+    @Test
+    void versionMedTreAnnonserFarEgetSnittAnnarsModellens() {
+        List<JsonNode> beg = List.of(
+                annons("Renault", "Zoe", 150_000, "R110 52 kWh", null),
+                annons("Renault", "Zoe", 160_000, "R110 52 kWh ZEN", null),
+                annons("Renault", "Zoe", 170_000, "R135 52 kWh", null),
+                annons("Renault", "Zoe", 120_000, "R90 41 kWh 92hk", null),
+                annons("Renault", "Zoe", 130_000, "R110 41 kWh", null),
+                annons("Renault", "Zoe", 100_000, "", null));
+
+        List<EvBegagnatpris> rader = BegagnatprisSyncService.raknaGrupp(ZOE, List.of(), beg, 1L);
+
+        EvBegagnatpris ze50 = rader.get(0), ze22 = rader.get(1), ze40 = rader.get(2);
+        assertThat(ze50.getNiva()).isEqualTo("version");
+        assertThat(ze50.getSnittKr()).isEqualTo(160_000);
+        assertThat(ze50.getAntal()).isEqualTo(3);
+        // Två annonser räcker inte: modellens snitt av alla sex står i stället, märkt "modell".
+        assertThat(ze40.getNiva()).isEqualTo("modell");
+        assertThat(ze40.getSnittKr()).isEqualTo(138_333);
+        assertThat(ze22.getNiva()).isEqualTo("modell");
+        assertThat(rader).allMatch(r -> r.getMetod() == BegagnatprisSyncService.METOD);
+    }
+
+    @Test
+    void enModellMedEnVersionFarAllaAnnonser() {
+        List<CarSpec> en = List.of(bil("MG ZS EV", 44.5, 320, 300_000));
+        List<JsonNode> beg = List.of(annons("MG", "ZS", 150_000, "", null), annons("MG", "ZS", 160_000, "", null),
+                annons("MG", "ZS", 170_000, "", null));
+
+        EvBegagnatpris r = BegagnatprisSyncService.raknaGrupp(en, List.of(), beg, 1L).get(0);
+        assertThat(r.getNiva()).isEqualTo("version");
+        assertThat(r.getSnittKr()).isEqualTo(160_000);
+    }
+
+    // --- Vad det kostar Blocket ---
+
+    @Test
+    void flerVersionerBladdrarTillsSidanInteArFull() {
+        when(cars.getCars()).thenReturn(ZOE);
         when(repo.findAll()).thenReturn(List.of());
-        when(marknad.forBil(eq("Volkswagen ID.4"), anyBoolean())).thenReturn(Optional.of(bild("Volkswagen ID.4", 40, 330_000)));
-        when(marknad.cachad(eq("Volkswagen ID.4 Pro 77 kWh"), anyBoolean())).thenReturn(Optional.of(bild("Volkswagen ID.4 Pro 77 kWh", 40, 330_000)));
-        when(marknad.forBil(eq("MG ZS EV"), anyBoolean())).thenReturn(Optional.of(bild("MG ZS EV", 50, 155_000)));
+        when(blocket.elbilsannonser(anyString(), eq(BlocketUsedPriceClient.SALES_FORM_NY), anyInt())).thenReturn(List.of());
+        List<JsonNode> full = new ArrayList<>();
+        for (int i = 0; i < 50; i++) full.add(annons("Renault", "Zoe", 150_000, "R110 52 kWh", null));
+        when(blocket.elbilsannonser(anyString(), eq(BlocketUsedPriceClient.SALES_FORM_BEGAGNAD), eq(0))).thenReturn(full);
+        when(blocket.elbilsannonser(anyString(), eq(BlocketUsedPriceClient.SALES_FORM_BEGAGNAD), eq(1)))
+                .thenReturn(List.of(annons("Renault", "Zoe", 120_000, "41 kWh", null)));
 
         assertThat(synk.synka()).isEqualTo(3);
-
-        verify(marknad, times(2)).forBil(anyString(), anyBoolean());
-        verify(marknad, never()).forBil(eq("Volkswagen ID.4 Pro 77 kWh"), anyBoolean());
-        ArgumentCaptor<List<EvBegagnatpris>> sparat = ArgumentCaptor.forClass(List.class);
-        verify(repo, times(2)).saveAll(sparat.capture());
-        List<EvBegagnatpris> alla = new ArrayList<>();
-        sparat.getAllValues().forEach(alla::addAll);
-        assertThat(alla).extracting(EvBegagnatpris::getBil)
-                .containsExactly("Volkswagen ID.4", "Volkswagen ID.4 Pro 77 kWh", "MG ZS EV");
-        assertThat(alla.get(2).getSnittKr()).isEqualTo(155_000);
+        verify(blocket).elbilsannonser("Renault Zoe", BlocketUsedPriceClient.SALES_FORM_BEGAGNAD, 1);
+        verify(blocket, never()).elbilsannonser(anyString(), eq(BlocketUsedPriceClient.SALES_FORM_BEGAGNAD), eq(2));
     }
 
     @Test
-    void farskaRaderHamtasInteIgen() {
-        when(cars.getCars()).thenReturn(List.of(bil("MG ZS EV", 300_000)));
+    void enVersionLaserBaraForstaSidan() {
+        when(cars.getCars()).thenReturn(List.of(bil("MG ZS EV", 44.5, 320, 300_000)));
+        when(repo.findAll()).thenReturn(List.of());
+        List<JsonNode> full = new ArrayList<>();
+        for (int i = 0; i < 50; i++) full.add(annons("MG", "ZS", 150_000, "", null));
+        when(blocket.elbilsannonser(anyString(), anyInt(), anyInt())).thenReturn(full);
+
+        synk.synka();
+        verify(blocket, never()).elbilsannonser(anyString(), anyInt(), eq(1));
+    }
+
+    @Test
+    void farskaRaderMedSammaMetodHamtasInteIgen() {
+        when(cars.getCars()).thenReturn(List.of(bil("MG ZS EV", 44.5, 320, 300_000)));
         when(repo.findAll()).thenReturn(List.of(new EvBegagnatpris("MG ZS EV", 50, 155_000, 154_900, 129_800,
-                2020, 2022, System.currentTimeMillis() - 60_000)));
+                2020, 2022, System.currentTimeMillis() - 60_000, "version", BegagnatprisSyncService.METOD)));
 
         assertThat(synk.synka()).isZero();
-        verify(marknad, never()).forBil(anyString(), anyBoolean());
+        verify(blocket, never()).elbilsannonser(anyString(), anyInt(), anyInt());
     }
 
     @Test
-    void gamlaRaderHamtasOm() {
-        when(cars.getCars()).thenReturn(List.of(bil("MG ZS EV", 300_000)));
+    void raderRaknadeMedAldreMetodHamtasOm() {
+        // De 332 raderna från första körningen 2026-12-13 var modellsnitt (metod saknas = 0).
+        when(cars.getCars()).thenReturn(List.of(bil("MG ZS EV", 44.5, 320, 300_000)));
         when(repo.findAll()).thenReturn(List.of(new EvBegagnatpris("MG ZS EV", 50, 155_000, 154_900, 129_800,
-                2020, 2022, System.currentTimeMillis() - BegagnatprisSyncService.FARSK_MS - 1)));
-        when(marknad.forBil(eq("MG ZS EV"), anyBoolean())).thenReturn(Optional.of(bild("MG ZS EV", 48, 150_000)));
+                2020, 2022, System.currentTimeMillis() - 60_000)));
+        when(blocket.elbilsannonser(anyString(), anyInt(), anyInt())).thenReturn(List.of());
 
-        assertThat(synk.synka()).isEqualTo(1);
+        synk.synka();
+        verify(blocket).elbilsannonser("MG ZS", BlocketUsedPriceClient.SALES_FORM_BEGAGNAD, 0);
     }
 
     @Test
     void blocketSomInteSvararStopparKorningenOchSpararIngenting() {
         List<CarSpec> lista = new ArrayList<>();
-        for (int i = 0; i < 10; i++) lista.add(bil("Marke" + i + " Modell", 400_000));
+        for (int i = 0; i < 10; i++) lista.add(bil("Marke" + i + " Modell", 50, 400, 400_000));
         when(cars.getCars()).thenReturn(lista);
         when(repo.findAll()).thenReturn(List.of());
-        when(marknad.forBil(anyString(), anyBoolean())).thenReturn(Optional.empty());
+        when(blocket.elbilsannonser(anyString(), anyInt(), anyInt())).thenReturn(null);
 
         assertThat(synk.synka()).isZero();
-        verify(marknad, times(BegagnatprisSyncService.MAX_FEL_I_FOLJD)).forBil(anyString(), anyBoolean());
+        verify(blocket, times(BegagnatprisSyncService.MAX_FEL_I_FOLJD))
+                .elbilsannonser(anyString(), eq(BlocketUsedPriceClient.SALES_FORM_NY), anyInt());
         verify(repo, never()).saveAll(anyList());
     }
 

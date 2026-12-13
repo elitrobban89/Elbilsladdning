@@ -465,7 +465,8 @@ BUDGET-REGLER (följ dessa exakt):
             // Begagnatsnittet från Blocket — samma tal som appens jämförelsetabeller.
             java.util.function.Function<CarSpec, String> pris = c -> {
                 var p = beg.get(c.name());
-                return p == null ? "inga begagnade på Blocket" : "begagnad ~" + (p.getSnittKr() / 1000) + " tkr i snitt";
+                if (p == null) return "inga begagnade på Blocket";
+                return "begagnad ~" + (p.getSnittKr() / 1000) + " tkr i snitt" + ("modell".equals(p.getNiva()) ? " (snitt för hela modellen)" : "");
             };
             cars.stream().filter(c -> c.maxDcKw() > 0)
                 .sorted((a, b) -> Double.compare(b.maxDcKw(), a.maxDcKw())).limit(5)

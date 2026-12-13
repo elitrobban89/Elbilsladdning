@@ -118,7 +118,10 @@ public class ElbilsmarknadService {
      */
     static final int GENERATIONSGLAPP_AR = 3;
 
-    private record Fynd(int pris, Integer ar) {}
+    private record Fynd(int pris, Integer ar, JsonNode annons) {}
+
+    /** Urvalet för en bil: annonserna som räknas, efter modell, pris, mil och generationsskifte. */
+    private record Urval(String modell, List<Fynd> ny, List<Fynd> beg) {}
 
     /**
      * Räknar fram marknadsbilden ur två annonslistor. Paketsynlig så den går att pröva utan HTTP.
@@ -138,13 +141,37 @@ public class ElbilsmarknadService {
      */
     static Marknadsbild berakna(String bilnamn, boolean saljsNy, List<JsonNode> nya,
                                 List<JsonNode> begagnade, long hamtadMs) {
+        Urval u = urval(bilnamn, saljsNy, nya, begagnade);
+        return new Marknadsbild(bilnamn, u.modell(), prisdel(u.ny()), prisdel(u.beg()), hamtadMs);
+    }
+
+    /**
+     * De begagnade annonser som räknas för bilen — exakt samma urval som {@link #berakna}, men
+     * som annonser, så att {@code BegagnatprisSyncService} kan fördela dem på versionerna.
+     */
+    public static List<JsonNode> begagnadeFor(String bilnamn, boolean saljsNy, List<JsonNode> nya,
+                                              List<JsonNode> begagnade) {
+        return urval(bilnamn, saljsNy, nya, begagnade).beg().stream().map(Fynd::annons).toList();
+    }
+
+    /** Snitt, median, billigast och årsmodeller för ett urval begagnade annonser. */
+    public static Prisdel begagnadPrisdel(List<JsonNode> annonser) {
+        List<Fynd> f = new ArrayList<>();
+        for (JsonNode a : annonser) {
+            Integer p = pris(a, BEGAGNAD_LAGSTA_PRIS_KR);
+            if (p != null) f.add(new Fynd(p, ar(a), a));
+        }
+        return prisdel(f);
+    }
+
+    private static Urval urval(String bilnamn, boolean saljsNy, List<JsonNode> nya, List<JsonNode> begagnade) {
         String modell = null;
         List<Fynd> nyFynd = new ArrayList<>();
         for (JsonNode a : nya) {
             if (!sammaModell(bilnamn, a)) continue;
             Integer pris = pris(a, NY_LAGSTA_PRIS_KR);
             if (pris == null || mil(a) > NY_MAX_MIL) continue;
-            nyFynd.add(new Fynd(pris, ar(a)));
+            nyFynd.add(new Fynd(pris, ar(a), a));
             if (modell == null) modell = visningsnamn(a);
         }
         List<Fynd> begFynd = new ArrayList<>();
@@ -153,7 +180,7 @@ public class ElbilsmarknadService {
             Integer pris = pris(a, BEGAGNAD_LAGSTA_PRIS_KR);
             // Saknad mätarställning på en begagnad bil går inte att pröva mot milgränsen.
             if (pris == null || !a.path("mileage").isNumber() || mil(a) > BEGAGNAD_MAX_MIL) continue;
-            begFynd.add(new Fynd(pris, ar(a)));
+            begFynd.add(new Fynd(pris, ar(a), a));
             if (modell == null) modell = visningsnamn(a);
         }
 
@@ -163,7 +190,7 @@ public class ElbilsmarknadService {
             begFynd.removeIf(f -> f.ar() != null && (f.ar() >= grans) != saljsNy);
         }
         if (!saljsNy) nyFynd.clear();
-        return new Marknadsbild(bilnamn, modell, prisdel(nyFynd), prisdel(begFynd), hamtadMs);
+        return new Urval(modell, nyFynd, begFynd);
     }
 
     /**

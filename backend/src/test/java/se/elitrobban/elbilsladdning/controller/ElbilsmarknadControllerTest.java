@@ -32,7 +32,7 @@ class ElbilsmarknadControllerTest {
     @Test
     void begagnatprisernaForAllaBilarSvararPaSinAdress() throws Exception {
         when(begagnatpris.visbara()).thenReturn(Map.of("MG ZS EV",
-                new EvBegagnatpris("MG ZS EV", 50, 155_000, 154_900, 129_800, 2020, 2022, 1_797_000_000_000L)));
+                new EvBegagnatpris("MG ZS EV", 50, 155_000, 154_900, 129_800, 2020, 2022, 1_797_000_000_000L, "version", 2)));
 
         mvc.perform(get("/api/car-market/begagnat"))
                 .andExpect(status().isOk())
@@ -40,6 +40,7 @@ class ElbilsmarknadControllerTest {
                 .andExpect(jsonPath("$.hamtad").value(1_797_000_000_000L))
                 .andExpect(jsonPath("$.bilar['MG ZS EV'].snittKr").value(155_000))
                 .andExpect(jsonPath("$.bilar['MG ZS EV'].antal").value(50))
-                .andExpect(jsonPath("$.bilar['MG ZS EV'].arsFran").value(2020));
+                .andExpect(jsonPath("$.bilar['MG ZS EV'].arsFran").value(2020))
+                .andExpect(jsonPath("$.bilar['MG ZS EV'].niva").value("version"));
     }
 }

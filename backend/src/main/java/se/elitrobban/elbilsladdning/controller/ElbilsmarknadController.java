@@ -47,6 +47,7 @@ public class ElbilsmarknadController {
             rad.put("antal", p.getAntal());
             rad.put("arsFran", p.getArsFran());
             rad.put("arsTill", p.getArsTill());
+            rad.put("niva", p.getNiva() == null ? "modell" : p.getNiva());
             bilar.put(p.getBil(), rad);
             senast = Math.max(senast, p.getHamtadMs());
         }

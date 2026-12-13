@@ -1692,7 +1692,12 @@
         if (d && d.ny && d.ny.antal > 0) {
           delar.push(`<span class="ev-spec-badge badge-price" title="Nya bilar till salu hos handlare på Blocket idag. Median ${tkr(d.ny.medianKr)} bland ${d.ny.antal} annonser.">🆕 Ny från ${tkr(d.ny.billigastKr)}</span>`);
         }
-        if (d && d.begagnad && d.begagnad.antal > 0) {
+        // Versionens begagnatsnitt ur veckosynken går före modellens: samma tal som tabellerna.
+        const egen = state.begPris && state.begPris.bilar && state.begPris.bilar[car.name];
+        if (egen && egen.niva === 'version') {
+          const ar = egen.arsFran ? (egen.arsFran === egen.arsTill ? ` · ${egen.arsFran}` : ` · ${egen.arsFran}–${egen.arsTill}`) : "";
+          delar.push(`<span class="ev-spec-badge badge-price" title="Genomsnittspris för begagnade av just den här versionen på Blocket, högst 15 000 mil (median ${tkr(egen.medianKr)}). Uppdateras varje vecka.">🔁 Begagnad snitt ~${tkr(egen.snittKr)} (${egen.antal} st${ar})</span>`);
+        } else if (d && d.begagnad && d.begagnad.antal > 0) {
           const ar = d.begagnad.arsmodellFran
             ? (d.begagnad.arsmodellFran === d.begagnad.arsmodellTill
                 ? ` · ${d.begagnad.arsmodellFran}`
@@ -2018,10 +2023,15 @@
         const p = state.begPris && state.begPris.bilar && state.begPris.bilar[name];
         return p && p.snittKr > 0 ? p.snittKr : null;
       };
+      // "modell": versionen hade för få egna annonser, och snittet gäller hela modellen (≈).
+      const begModell = name => {
+        const p = state.begPris && state.begPris.bilar && state.begPris.bilar[name];
+        return !!(p && p.niva === 'modell');
+      };
       const medRackvidd = state.cars.filter(c => c.rangeKm > 0);
       const medBegPris  = medRackvidd.filter(c => begKr(c.name));
       const prisKalla = state.begPris
-        ? 'Pris = genomsnittet för begagnade på Blocket (högst 15 000 mil), uppdateras varje vecka. – betyder färre än tre annonser.'
+        ? 'Pris = genomsnittet för begagnade av just den versionen på Blocket (högst 15 000 mil), uppdateras varje vecka. ≈ = för få annonser för versionen, snittet gäller hela modellen. – = färre än tre annonser.'
         : 'Begagnatpriserna från Blocket hämtas…';
       const tkrText = kr => Math.round(kr / 1000).toLocaleString('sv-SE') + ' tkr';
       const kostar = kr => kr ? ` – begagnad kostar den ~${tkrText(kr)} i snitt på Blocket.` : ' – inga begagnade till salu på Blocket just nu.';
@@ -2029,7 +2039,7 @@
       // Värdemeningen räknas här och inte i backenden, så att den bygger på samma priser som
       // tabellen under den. Chatten får samma mening (state.vardeFakta).
       const vardeLista = medBegPris
-        .map(c => ({ name: c.name, val: Math.round(c.rangeKm * 100000 / begKr(c.name)), price: begKr(c.name) }))
+        .map(c => ({ name: c.name, val: Math.round(c.rangeKm * 100000 / begKr(c.name)), price: begKr(c.name), prisModell: begModell(c.name) }))
         .sort((a, b) => b.val - a.val);
       const minPlats = vardeLista.findIndex(c => c.name === selectedName);
       const vardeFakta = vardeLista.length
@@ -2095,14 +2105,14 @@
         },
         {
           icon: '⚡', label: 'Snabbast DC-laddning', colHeader: 'DC max',
-          data: state.cars.filter(c => c.maxDcKw > 0).map(c => ({ name: c.name, val: c.maxDcKw, price: begKr(c.name) })).sort((a, b) => b.val - a.val),
+          data: state.cars.filter(c => c.maxDcKw > 0).map(c => ({ name: c.name, val: c.maxDcKw, price: begKr(c.name), prisModell: begModell(c.name) })).sort((a, b) => b.val - a.val),
           kalla: prisKalla,
           formatVal: v => `${v} kW`,
           factFn: (best) => `Snabbaste DC-laddning: ${best.name} med ${best.val} kW${kostar(best.price)}`
         },
         {
           icon: '🛣️', label: 'Längst räckvidd (WLTP)', colHeader: 'Räckvidd',
-          data: medRackvidd.map(c => ({ name: c.name, val: c.rangeKm, price: begKr(c.name) })).sort((a, b) => b.val - a.val),
+          data: medRackvidd.map(c => ({ name: c.name, val: c.rangeKm, price: begKr(c.name), prisModell: begModell(c.name) })).sort((a, b) => b.val - a.val),
           kalla: prisKalla,
           formatVal: v => `${v} km`,
           factFn: (best) => `Längst räckvidd: ${best.name} med ${best.val} km WLTP${kostar(best.price)}`
@@ -2152,7 +2162,7 @@
               <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
               <td style="${td}">${namn}</td>
               <td style="${td}text-align:right;color:#1d4ed8;">${formatVal(c.val)}</td>
-              <td style="${td}text-align:right;color:#374151;">${c.price ? Math.round(c.price / 1000) + ' tkr' : '<span style="color:#9ca3af;">–</span>'}</td>
+              <td style="${td}text-align:right;color:#374151;">${c.price ? (c.prisModell ? '<span title="För få annonser för just den här versionen — snittet gäller hela modellen">≈' + Math.round(c.price / 1000) + ' tkr</span>' : Math.round(c.price / 1000) + ' tkr') : '<span style="color:#9ca3af;">–</span>'}</td>
             </tr>`;
       };
 

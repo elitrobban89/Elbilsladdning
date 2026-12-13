@@ -1,5 +1,6 @@
 package se.elitrobban.elbilsladdning.service;
 
+import tools.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -9,28 +10,39 @@ import org.springframework.stereotype.Service;
 import se.elitrobban.elbilsladdning.model.CarSpec;
 import se.elitrobban.elbilsladdning.model.EvBegagnatpris;
 import se.elitrobban.elbilsladdning.repository.EvBegagnatprisRepository;
+import se.elitrobban.elbilsladdning.scraper.BlocketUsedPriceClient;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * Begagnatpriset från Blocket för varje bil i billistan, till appens jämförelsetabeller.
+ * Begagnatpriset från Blocket för varje bil i billistan, till appens jämförelsetabeller och chatten.
  *
  * <p><b>Bakgrund (2026-12-13).</b> Tabellerna "Räckvidd per 100 000 kr", "Snabbast DC-laddning"
  * och "Längst räckvidd" räknade på {@code ev_spec.price_kr}, ett europeiskt listpris omräknat
- * från euro en gång och aldrig uppdaterat: MG ZS EV stod på 300 tkr och Renault Zoe på 270 tkr,
- * medan begagnade låg på ~155 tkr på Blocket. Nu räknar de på genomsnittspriset för begagnade.
+ * från euro en gång och aldrig uppdaterat: MG ZS EV stod på 300 tkr och Renault Zoe på 270 tkr.
+ * Nu räknar de på genomsnittspriset för begagnade på Blocket.
  *
- * <p><b>Hur.</b> Bilar med samma sökord (alla versioner av "Volkswagen ID.4") delar en sökning:
- * den första hämtas via {@link ElbilsmarknadService#forBil}, syskonen räknas ur dess cache.
- * Paus mellan sökningarna så att Blocket inte får en skur. Bara bilar vars rad saknas eller är
- * äldre än {@link #FARSK_MS} hämtas, och varje rad sparas direkt: somnar instansen mitt i
- * körningen fortsätter nästa uppvakning där den slutade.
+ * <p><b>Per version, inte bara per modell.</b> Blocket söks per modell ("Nissan Leaf"), men
+ * billistan har versionerna (Leaf 24, 30, 40 och e+ 62 kWh), och de kostar olika. Varje annons
+ * fördelas därför på de versioner den stämmer med ({@link #versionerFor}) — batteriet ur
+ * versionstexten ("62 kWh Tekna"), räckvidden ur Blockets fält {@code driving_range} och
+ * versionsnamnet ("Long Range", "GTX"). Har versionen minst {@link #MIN_ANNONSER} egna annonser
+ * blir det dess pris; annars står modellens snitt, märkt {@code niva = "modell"}. För modeller med
+ * flera versioner bläddras upp till {@link #MAX_SIDOR} sidor, så att varje version får underlag.
+ *
+ * <p><b>Hur.</b> En sökning per modell med paus emellan, så att Blocket inte får en skur. Bara
+ * modeller med en saknad, gammal eller med äldre metod räknad rad hämtas, och raderna sparas
+ * direkt: somnar instansen mitt i körningen fortsätter nästa uppvakning där den slutade.
  *
  * @author Robert Andersson Kopler
  */
@@ -45,17 +57,24 @@ public class BegagnatprisSyncService {
     public static final int MIN_ANNONSER = 3;
     /** Så många misslyckade sökningar i följd betyder att Blocket inte svarar; försök nästa gång. */
     static final int MAX_FEL_I_FOLJD = 5;
+    /** Sidor à 50 annonser för en modell med flera versioner. En version räcker en sida. */
+    static final int MAX_SIDOR = 4;
+    /** Räknemetoden. 2 = per version (2026-12-13). Rader med lägre metod hämtas om. */
+    static final int METOD = 2;
+    /** Batteri och räckvidd får skilja så mycket mellan annonsen och databasen (brutto/netto, WLTP-revisioner). */
+    static final double TOLERANS = 0.10;
 
-    private final ElbilsmarknadService marknad;
+    private final BlocketUsedPriceClient blocket;
     private final CarSpecService carSpecService;
     private final EvBegagnatprisRepository repo;
     private final AtomicBoolean kor = new AtomicBoolean(false);
     /** Paus mellan Blocket-sökningar. Paketsynlig så att proven kan sätta 0. */
     long pausMs = 1_500;
+    long sidpausMs = 700;
 
-    public BegagnatprisSyncService(ElbilsmarknadService marknad, CarSpecService carSpecService,
+    public BegagnatprisSyncService(BlocketUsedPriceClient blocket, CarSpecService carSpecService,
                                    EvBegagnatprisRepository repo) {
-        this.marknad = marknad;
+        this.blocket = blocket;
         this.carSpecService = carSpecService;
         this.repo = repo;
     }
@@ -77,7 +96,7 @@ public class BegagnatprisSyncService {
         Thread.ofVirtual().name("begagnatpris-start").start(this::synka);
     }
 
-    /** Hämtar de bilar som saknar ett färskt pris. Returnerar antalet hämtade bilar. */
+    /** Hämtar de modeller där någon version saknar ett färskt pris. Returnerar antalet sparade bilar. */
     public int synka() {
         if (!kor.compareAndSet(false, true)) return 0;
         try {
@@ -86,23 +105,24 @@ public class BegagnatprisSyncService {
                     .collect(Collectors.toMap(EvBegagnatpris::getBil, p -> p, (a, b) -> a));
             Map<String, List<CarSpec>> perSokord = new LinkedHashMap<>();
             for (CarSpec c : carSpecService.getCars()) {
-                EvBegagnatpris p = finns.get(c.name());
-                if (p != null && nu - p.getHamtadMs() < FARSK_MS) continue;
                 perSokord.computeIfAbsent(ElbilsmarknadService.sokord(c.name()), k -> new ArrayList<>()).add(c);
             }
+            perSokord.values().removeIf(grupp -> grupp.stream().allMatch(c -> {
+                EvBegagnatpris p = finns.get(c.name());
+                return p != null && p.getMetod() >= METOD && nu - p.getHamtadMs() < FARSK_MS;
+            }));
             if (perSokord.isEmpty()) return 0;
-            log.info("Begagnatpriser: {} sökningar mot Blocket", perSokord.size());
+            log.info("Begagnatpriser: {} modeller att söka på Blocket", perSokord.size());
 
-            int hamtade = 0, felIFoljd = 0;
+            int sparade = 0, felIFoljd = 0;
             boolean forsta = true;
-            for (List<CarSpec> grupp : perSokord.values()) {
-                if (!forsta && pausMs > 0) {
-                    try { Thread.sleep(pausMs); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
-                }
+            for (Map.Entry<String, List<CarSpec>> e : perSokord.entrySet()) {
+                if (!forsta && !sov(pausMs)) break;
                 forsta = false;
-                CarSpec forstaBil = grupp.get(0);
-                Optional<ElbilsmarknadService.Marknadsbild> bild = marknad.forBil(forstaBil.name(), forstaBil.priceKr() > 0);
-                if (bild.isEmpty()) {
+                List<CarSpec> grupp = e.getValue();
+                List<JsonNode> nya = blocket.elbilsannonser(e.getKey(), BlocketUsedPriceClient.SALES_FORM_NY, 0);
+                List<JsonNode> beg = hamtaBegagnade(e.getKey(), grupp.size() > 1 ? MAX_SIDOR : 1);
+                if (nya == null || beg == null) {
                     if (++felIFoljd >= MAX_FEL_I_FOLJD) {
                         log.warn("Begagnatpriser: Blocket svarade inte {} gånger i följd — avbryter, nästa körning tar resten", felIFoljd);
                         break;
@@ -110,23 +130,125 @@ public class BegagnatprisSyncService {
                     continue;
                 }
                 felIFoljd = 0;
-                List<EvBegagnatpris> rader = new ArrayList<>();
-                for (CarSpec c : grupp) {
-                    // Syskonen ur cachen: samma annonser, men generationsdelningen beror på bilen.
-                    Optional<ElbilsmarknadService.Marknadsbild> b = c == forstaBil ? bild : marknad.cachad(c.name(), c.priceKr() > 0);
-                    if (b.isEmpty()) continue;
-                    ElbilsmarknadService.Prisdel beg = b.get().begagnad();
-                    rader.add(new EvBegagnatpris(c.name(), beg.antal(), beg.snittKr(), beg.medianKr(),
-                            beg.billigastKr(), beg.arsmodellFran(), beg.arsmodellTill(), b.get().hamtadMs()));
-                }
+                List<EvBegagnatpris> rader = raknaGrupp(grupp, nya, beg, System.currentTimeMillis());
                 repo.saveAll(rader);
-                hamtade += rader.size();
+                sparade += rader.size();
             }
-            log.info("Begagnatpriser: {} bilar uppdaterade", hamtade);
-            return hamtade;
+            log.info("Begagnatpriser: {} bilar uppdaterade", sparade);
+            return sparade;
         } finally {
             kor.set(false);
         }
+    }
+
+    /** Sidorna i följd tills en sida inte är full. Null om första sidan misslyckas. */
+    private List<JsonNode> hamtaBegagnade(String sokord, int maxSidor) {
+        List<JsonNode> alla = new ArrayList<>();
+        Set<String> sedda = new LinkedHashSet<>();
+        for (int sida = 0; sida < maxSidor; sida++) {
+            if (sida > 0 && !sov(sidpausMs)) break;
+            List<JsonNode> s = blocket.elbilsannonser(sokord, BlocketUsedPriceClient.SALES_FORM_BEGAGNAD, sida);
+            if (s == null) return sida == 0 ? null : alla;
+            for (JsonNode a : s) {
+                // Samma annons kan dyka upp på två sidor när en ny läggs in medan vi bläddrar.
+                String id = a.path("id").asString(a.path("ad_id").asString(""));
+                if (id.isEmpty() || sedda.add(id)) alla.add(a);
+            }
+            if (s.size() < 50) break;
+        }
+        return alla;
+    }
+
+    /** Priset för varje version i en modell, ur samma annonser. Paketsynlig för proven. */
+    static List<EvBegagnatpris> raknaGrupp(List<CarSpec> grupp, List<JsonNode> nya, List<JsonNode> beg, long tid) {
+        List<EvBegagnatpris> rader = new ArrayList<>();
+        for (CarSpec c : grupp) {
+            List<JsonNode> mina = ElbilsmarknadService.begagnadeFor(c.name(), c.priceKr() > 0, nya, beg);
+            List<JsonNode> version = grupp.size() == 1 ? mina : mina.stream()
+                    .filter(a -> {
+                        Set<String> v = versionerFor(a, grupp);
+                        return v.contains(c.name()) && v.size() < grupp.size();
+                    })
+                    .toList();
+            ElbilsmarknadService.Prisdel vp = ElbilsmarknadService.begagnadPrisdel(version);
+            boolean egen = vp.antal() >= MIN_ANNONSER;
+            ElbilsmarknadService.Prisdel p = egen ? vp : ElbilsmarknadService.begagnadPrisdel(mina);
+            rader.add(new EvBegagnatpris(c.name(), p.antal(), p.snittKr(), p.medianKr(), p.billigastKr(),
+                    p.arsmodellFran(), p.arsmodellTill(), tid, egen ? "version" : "modell", METOD));
+        }
+        return rader;
+    }
+
+    private static final Pattern KWH = Pattern.compile("(\\d{2,3}(?:[.,]\\d)?)\\s?kwh", Pattern.CASE_INSENSITIVE);
+    /** Ord som inte skiljer versioner åt: enheter och tal (batteriet jämförs för sig). */
+    private static final Set<String> BRUS = Set.of("kwh", "kw", "hk", "km", "ah");
+
+    /**
+     * De versioner i modellen som annonsen stämmer med, i tre steg som vart och ett bara smalnar av:
+     * <ol>
+     *   <li><b>Batteri</b> ur versionstexten ("Acenta 39kWh"): versionerna inom {@link #TOLERANS}.
+     *       Stämmer ingen är annonsen en version som inte finns i listan (Leaf 75 kWh 2026), och den
+     *       räknas inte för någon version.</li>
+     *   <li><b>Räckvidd</b> ur {@code driving_range} (WLTP, km): de närmaste, om den bästa ligger
+     *       inom toleransen. Ligger ingen nära struntar vi i signalen hellre än att gissa.</li>
+     *   <li><b>Versionsnamn</b>: ord som bara vissa versioner har ("long", "performance", "gtx");
+     *       versionerna med flest sådana ord i annonsens text vinner.</li>
+     * </ol>
+     * Utan någon signal blir svaret alla versioner, och annonsen räknas bara i modellens snitt.
+     */
+    static Set<String> versionerFor(JsonNode annons, List<CarSpec> versioner) {
+        List<CarSpec> kand = new ArrayList<>(versioner);
+        String text = annons.path("model_specification").asString("");
+        if ("undefined".equals(text)) text = "";
+
+        Matcher m = KWH.matcher(text);
+        if (m.find()) {
+            double kwh = Double.parseDouble(m.group(1).replace(',', '.'));
+            if (kwh >= 15 && kwh <= 250) {
+                kand.removeIf(c -> c.batteryKwh() <= 0 || Math.abs(kwh - c.batteryKwh()) / c.batteryKwh() > TOLERANS);
+                if (kand.isEmpty()) return Set.of();
+            }
+        }
+
+        int rackvidd = rackvidd(annons);
+        if (rackvidd > 0 && kand.size() > 1) {
+            double bast = kand.stream().filter(c -> c.rangeKm() > 0)
+                    .mapToDouble(c -> Math.abs(rackvidd - c.rangeKm()) / (double) c.rangeKm()).min().orElse(1);
+            if (bast <= TOLERANS) {
+                kand.removeIf(c -> c.rangeKm() <= 0 || Math.abs(rackvidd - c.rangeKm()) / (double) c.rangeKm() > bast + 0.03);
+            }
+        }
+
+        if (kand.size() > 1 && !text.isBlank()) {
+            Set<String> annonsOrd = Set.of(ElbilsmarknadService.norm(text).split(" "));
+            Map<CarSpec, Set<String>> ord = new LinkedHashMap<>();
+            for (CarSpec c : kand) ord.put(c, new LinkedHashSet<>(Arrays.asList(ElbilsmarknadService.norm(c.name()).split(" "))));
+            Set<String> gemensamma = new LinkedHashSet<>(ord.get(kand.get(0)));
+            ord.values().forEach(gemensamma::retainAll);
+            Map<CarSpec, Long> poang = new LinkedHashMap<>();
+            for (CarSpec c : kand) {
+                poang.put(c, ord.get(c).stream()
+                        .filter(w -> !gemensamma.contains(w) && !BRUS.contains(w) && !w.matches("\\d+"))
+                        .filter(annonsOrd::contains).count());
+            }
+            long max = poang.values().stream().mapToLong(Long::longValue).max().orElse(0);
+            if (max > 0) kand.removeIf(c -> poang.get(c) < max);
+        }
+
+        Set<String> ut = new LinkedHashSet<>();
+        kand.forEach(c -> ut.add(c.name()));
+        return ut;
+    }
+
+    private static int rackvidd(JsonNode annons) {
+        JsonNode r = annons.path("driving_range");
+        int v = r.isNumber() ? r.asInt(0) : r.isString() && r.asString("").matches("\\d+") ? Integer.parseInt(r.asString("")) : 0;
+        return v >= 80 && v <= 1200 ? v : 0;
+    }
+
+    private static boolean sov(long ms) {
+        if (ms <= 0) return true;
+        try { Thread.sleep(ms); return true; } catch (InterruptedException e) { Thread.currentThread().interrupt(); return false; }
     }
 
     /** Priserna med tillräckligt underlag, per bilnamn — det appen visar. */

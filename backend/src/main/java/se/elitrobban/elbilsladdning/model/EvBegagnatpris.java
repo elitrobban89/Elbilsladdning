@@ -36,8 +36,23 @@ public class EvBegagnatpris {
     private Integer arsTill;
     /** När Blocket tillfrågades, i millisekunder sedan epoken. */
     private long hamtadMs;
+    /**
+     * "version" när priset bygger på annonser för just den versionen (batteri, räckvidd eller
+     * versionsnamn stämmer), "modell" när versionen hade för få och modellens snitt står i stället.
+     */
+    @Column(length = 10)
+    private String niva;
+    /** Vilken räknemetod raden gjordes med; en äldre metod räknas som inaktuell och hämtas om. */
+    private Integer metod;
 
     public EvBegagnatpris() {}
+
+    public EvBegagnatpris(String bil, int antal, Integer snittKr, Integer medianKr, Integer billigastKr,
+                          Integer arsFran, Integer arsTill, long hamtadMs, String niva, int metod) {
+        this(bil, antal, snittKr, medianKr, billigastKr, arsFran, arsTill, hamtadMs);
+        this.niva = niva;
+        this.metod = metod;
+    }
 
     public EvBegagnatpris(String bil, int antal, Integer snittKr, Integer medianKr, Integer billigastKr,
                           Integer arsFran, Integer arsTill, long hamtadMs) {
@@ -59,4 +74,6 @@ public class EvBegagnatpris {
     public Integer getArsFran() { return arsFran; }
     public Integer getArsTill() { return arsTill; }
     public long getHamtadMs() { return hamtadMs; }
+    public String getNiva() { return niva; }
+    public int getMetod() { return metod == null ? 0 : metod; }
 }
