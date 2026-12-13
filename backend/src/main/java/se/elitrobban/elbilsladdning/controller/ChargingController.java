@@ -49,7 +49,9 @@ public class ChargingController {
 
     private static final int  CHAT_RATE_LIMIT     = 10;
     private static final long WINDOW_MS            = 60_000L;
-    private static final int  STATIONS_RATE_LIMIT  = 10;
+    // 30 sökningar per timme och IP (höjt från 10 den 2026-12-13): varje bilbyte, sortering och
+    // omladdning är en sökning, och 10 tog slut för en vanlig användare som provade sig fram.
+    private static final int  STATIONS_RATE_LIMIT  = 30;
     private static final long STATIONS_WINDOW_MS   = 3_600_000L;
     private static final int  PRICE_RATE_LIMIT     = 30;
 

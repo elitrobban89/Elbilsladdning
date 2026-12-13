@@ -1793,7 +1793,7 @@
       const resp = await fetch(url);
       if (!resp.ok) {
         // 429 bär ett svenskt besked ("För många förfrågningar ...") - visa det i stället för
-        // en statuskod. Sökningen tillåter 10 per timme och IP-adress.
+        // en statuskod. Sökningen tillåter 30 per timme och IP-adress.
         let msg = "HTTP " + resp.status;
         try { const j = await resp.json(); if (j && j.error) msg = j.error; } catch (_) {}
         throw new Error(msg);
