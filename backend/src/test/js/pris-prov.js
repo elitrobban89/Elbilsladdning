@@ -36,7 +36,8 @@ if (i < 0 || j < 0) {
 // är att köra PRODUKTIONSKODEN, inte en avskrift av den.
 const block = kalla.slice(i, j + SLUT.length);
 const hamta = new Function(block + `
-  return { EUR_SEK, HEMMA_KR_PER_KWH, tolkaLaddpris, fullLaddningKr, verkligaMil, krPerMilAv, merKostnadMotHemma };
+  return { EUR_SEK, HEMMA_KR_PER_KWH, tolkaLaddpris, fullLaddningKr, verkligaMil, krPerMilAv, merKostnadMotHemma,
+           ENERGISKATT_KR, ELNAT_RORLIG_KR, hemmaprisKr, elzonFranPosition };
 `);
 const P = hamta();
 
@@ -127,6 +128,36 @@ prov("noll kr/kWh behandlas som okänt, inte som gratis-0", () => {
   // Gratis ska komma från ORDET gratis/free, och det provas för sig ovan.
   lika(P.fullLaddningKr(64, 0, false), null);
 });
+
+// ---- elprisremsan: hemmapris och elzon (2026-12-13) ----
+prov("hemmapriset = (spot + skatt + rörlig nätavgift) × 1,25", () => {
+  // 2,02 kr spot i SE3 en decemberkväll: (2,02 + 0,36 + 0,28) × 1,25 = 3,325 → 3,33
+  lika(P.hemmaprisKr(2.02), 3.33);
+});
+prov("hemmapriset tar rutinens skatt och nätavgift när de finns", () => {
+  lika(P.hemmaprisKr(1.0, 0.40, 0.20), 2.0);
+});
+prov("hemmapriset utan spotpris är okänt, inte 0", () => {
+  lika(P.hemmaprisKr(null), null);
+  lika(P.hemmaprisKr(NaN), null);
+});
+prov("reservkonstanterna är 2026 års nivå", () => {
+  if (P.ENERGISKATT_KR !== 0.36) throw new Error("energiskatten har ändrats — uppdatera provet medvetet");
+  if (P.ELNAT_RORLIG_KR !== 0.28) throw new Error("nätavgiften har ändrats — uppdatera provet medvetet");
+});
+const ZONER = [
+  ["Kungsbacka", 57.49, 12.08, "SE3"], ["Göteborg", 57.71, 11.97, "SE3"], ["Stockholm", 59.33, 18.07, "SE3"],
+  ["Varberg", 57.11, 12.25, "SE3"], ["Jönköping", 57.78, 14.16, "SE3"], ["Visby", 57.64, 18.30, "SE3"],
+  ["Gävle", 60.67, 17.14, "SE3"],
+  ["Malmö", 55.60, 13.00, "SE4"], ["Halmstad", 56.67, 12.86, "SE4"], ["Falkenberg", 56.90, 12.49, "SE4"],
+  ["Växjö", 56.88, 14.81, "SE4"], ["Kalmar", 56.66, 16.36, "SE4"],
+  ["Sundsvall", 62.39, 17.31, "SE2"], ["Östersund", 63.18, 14.64, "SE2"], ["Umeå", 63.83, 20.26, "SE2"],
+  ["Skellefteå", 64.75, 20.95, "SE2"], ["Sorsele", 65.53, 17.53, "SE2"],
+  ["Luleå", 65.58, 22.15, "SE1"], ["Piteå", 65.32, 21.48, "SE1"], ["Arjeplog", 66.05, 17.89, "SE1"], ["Kiruna", 67.86, 20.23, "SE1"]
+];
+for (const [stad, lat, lon, zon] of ZONER)
+  prov("elzon " + stad + " = " + zon, () => lika(P.elzonFranPosition(lat, lon), zon));
+prov("utan position finns ingen zon att gissa", () => lika(P.elzonFranPosition(null, null), null));
 
 console.log(fel === 0 ? "\nAlla prov gröna\n" : "\n" + fel + " prov föll\n");
 process.exit(fel === 0 ? 0 : 1);

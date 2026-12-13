@@ -161,7 +161,7 @@
     }, TAK_MS);
   })();
 
-  let state = { lat: null, lon: null, city: "", sort: "speed", carIndex: null, cars: [], filter: "all", operatorFilter: null, lastData: null, lastRoute: null, lastCalc: null, favorites: [], evSalesRank: [], stationsOpen: false, valueRetention: [], valueRetentionKalla: "", laddpriser: null, elzoner: [], vroomTopp: null, vroomNyheter: null, bilvideor: null };
+  let state = { lat: null, lon: null, city: "", sort: "speed", carIndex: null, cars: [], filter: "all", operatorFilter: null, lastData: null, lastRoute: null, lastCalc: null, favorites: [], evSalesRank: [], stationsOpen: false, valueRetention: [], valueRetentionKalla: "", laddpriser: null, elzoner: [], elprisZon: {}, elprisHamtar: {}, elkostnad: null, vroomTopp: null, vroomNyheter: null, bilvideor: null };
   // ===== PRISLOGIK BÖRJAR — ren, testas av backend/src/test/js/pris-prov.js =====
   //
   // Låg förut inline på TRE ställen (stationskorten, chattens stationskontext och
@@ -237,6 +237,47 @@
     if (!batteryKwh || !fullKr) return null;
     const hemma = Math.round(batteryKwh * HEMMA_KR_PER_KWH);
     return fullKr > hemma ? fullKr - hemma : null;
+  }
+
+  /**
+   * Energiskatt på el 2026, kr/kWh EXKL moms (Skatteverket: 36,0 öre från 2026-01-01).
+   * Vissa kommuner i norra Sverige har 9,6 öre lägre skatt; det skiljer för lite för att
+   * motivera en kommunlista, och hemmapriset är ändå en uppskattning.
+   */
+  const ENERGISKATT_KR = 0.36;
+
+  /**
+   * Rörlig överföringsavgift på elnätet, kr/kWh EXKL moms. Varierar per nätbolag, ungefär
+   * 0,20–0,36 kr exkl moms för en villa 2026 (Vattenfalls enkeltariff 44,5 öre inkl moms,
+   * Ellevio 26 öre inkl moms). Den FASTA nätavgiften räknas inte: den ändras inte av att
+   * man laddar bilen, och det är marginalpriset kalkylatorn frågar efter.
+   */
+  const ELNAT_RORLIG_KR = 0.28;
+
+  /**
+   * Ungefärligt hemmapris per kWh: spot + energiskatt + rörlig nätavgift, plus 25 % moms.
+   * Skatt och nätavgift kommer från CarAdvices {@code /api/elkostnad} (nattrutinen
+   * kontrollerar dem varje måndag); konstanterna ovan är reserven när den inte svarar.
+   */
+  function hemmaprisKr(spotKr, skattKr, elnatKr) {
+    if (spotKr == null || !isFinite(spotKr)) return null;
+    const skatt = isFinite(skattKr) ? skattKr : ENERGISKATT_KR;
+    const elnat = isFinite(elnatKr) ? elnatKr : ELNAT_RORLIG_KR;
+    return Math.round((spotKr + skatt + elnat) * 1.25 * 100) / 100;
+  }
+
+  /**
+   * Elområde uppskattat ur GPS-positionen. Gränserna följer inte breddgrader, så det här
+   * är en grov karta, och därför går zonen att byta för hand i remsan. Ankarpunkterna:
+   * Piteå/Arvidsjaur/Arjeplog SE1 men Skellefteå/Sorsele/Tärnaby SE2; Sundsvall SE2 och
+   * Gävle SE3; Varberg/Jönköping/Västervik SE3 men Falkenberg/Halmstad/Växjö/Kalmar SE4.
+   */
+  function elzonFranPosition(lat, lon) {
+    if (lat == null || lon == null || !isFinite(lat) || !isFinite(lon)) return null;
+    if (lat >= 66.0 || (lat >= 65.0 && lon >= 18.0)) return "SE1";
+    if (lat >= 61.5) return "SE2";
+    if (lat >= 57.0) return "SE3";
+    return "SE4";
   }
   // ===== PRISLOGIK SLUTAR =====
 
@@ -383,6 +424,70 @@
     ".ev-calc-svar{background:linear-gradient(135deg,rgba(59,130,246,.13),rgba(59,130,246,.05));"
       + "border:1px solid rgba(59,130,246,.28);border-radius:11px;padding:12px 15px;}" +
     ".ev-calc-kalla{font-size:11px;color:rgba(170,196,240,.6);margin-top:10px;line-height:1.45;}" +
+
+    // Elprisremsan under kalkylatorn: tre rutor (spot just nu, hemma, publik närmast) i var
+    // sin färg, så att de tre priserna går att jämföra med en blick.
+    // Ramen är en tunn bärnstensglöd som tonar mot blått: elpriset är remsans ämne, men den ska
+    // fortfarande se ut att höra till kalkylatorn ovanför.
+    ".ev-elpris-remsa{position:relative;margin-top:12px;border-radius:14px;padding:14px 16px 12px;"
+      + "background:radial-gradient(120% 140% at 0% 0%,rgba(251,191,36,.10),transparent 55%),"
+      + "linear-gradient(135deg,#111c31,#0a1422);"
+      + "border:1px solid rgba(251,191,36,.28);"
+      + "box-shadow:0 0 0 1px rgba(59,130,246,.06),0 8px 24px -12px rgba(251,191,36,.35),"
+      + "inset 0 1px 0 rgba(255,255,255,.05);}" +
+    ".ev-elpris-topp{display:flex;align-items:center;justify-content:space-between;gap:12px;"
+      + "flex-wrap:wrap;margin-bottom:12px;}" +
+    ".ev-elpris-huvud{display:flex;align-items:center;gap:10px;min-width:0;}" +
+    ".ev-elpris-ikon{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;"
+      + "font-size:17px;background:linear-gradient(135deg,#fbbf24,#f59e0b);"
+      + "box-shadow:0 0 14px rgba(251,191,36,.45);}" +
+    ".ev-elpris-rubrik{font-size:13.5px;font-weight:800;color:#fde68a;letter-spacing:.01em;}" +
+    ".ev-elpris-plats{font-size:11px;color:rgba(205,222,255,.62);margin-top:1px;}" +
+    ".ev-elpris-plats b{color:#fcd34d;font-weight:800;}" +
+    // Zonväljaren som en segmenterad kontroll, inte fyra lösa knappar.
+    ".ev-elpris-zoner{display:inline-flex;padding:3px;gap:2px;border-radius:99px;"
+      + "background:rgba(0,0,0,.28);border:1px solid rgba(251,191,36,.18);}" +
+    ".ev-elpris-zon{font:inherit;font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;"
+      + "cursor:pointer;background:none;border:0;color:rgba(253,230,170,.6);"
+      + "transition:background .15s,color .15s;}" +
+    ".ev-elpris-zon:hover{color:#fde68a;background:rgba(251,191,36,.10);}" +
+    ".ev-elpris-zon.aktiv{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1305;"
+      + "box-shadow:0 2px 8px rgba(251,191,36,.35);}" +
+    ".ev-elpris-rutor{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}" +
+    "@media (max-width:560px){.ev-elpris-rutor{grid-template-columns:1fr;}}" +
+    // Varje ruta tonas i sin egen färg uppifrån, så färgen bär betydelsen även utan etiketten.
+    ".ev-elpris-ruta{position:relative;overflow:hidden;border-radius:11px;padding:10px 12px 11px;"
+      + "background:linear-gradient(180deg,color-mix(in srgb,var(--ton) 13%,transparent),rgba(255,255,255,.015) 70%);"
+      + "border:1px solid color-mix(in srgb,var(--ton) 26%,transparent);}" +
+    ".ev-elpris-ruta::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;"
+      + "background:linear-gradient(90deg,var(--ton),transparent);}" +
+    ".ev-elpris-etikett{font-size:11px;font-weight:600;color:rgba(215,228,255,.78);margin-bottom:4px;}" +
+    ".ev-elpris-varde{font-size:1.45rem;font-weight:800;color:var(--ton);line-height:1.15;"
+      + "font-variant-numeric:tabular-nums;letter-spacing:-.01em;}" +
+    ".ev-elpris-varde small{font-size:11px;font-weight:600;color:rgba(205,222,255,.6);letter-spacing:0;}" +
+    ".ev-elpris-not{font-size:11px;color:rgba(190,210,245,.72);margin-top:4px;line-height:1.45;}" +
+    ".ev-elpris-not strong{color:#e6efff;}" +
+    // Jämförelsen hemma mot publik: staplar i rutornas färger och vad man sparar i kronor.
+    ".ev-elpris-jmf{margin-top:10px;padding:10px 12px;border-radius:11px;"
+      + "background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);}" +
+    ".ev-elpris-stapel{display:grid;grid-template-columns:78px 1fr 64px;align-items:center;gap:10px;"
+      + "font-size:11.5px;color:rgba(215,228,255,.8);margin:4px 0;}" +
+    ".ev-elpris-stapel span{white-space:nowrap;}" +
+    ".ev-elpris-stapel b{text-align:right;color:#fff;font-variant-numeric:tabular-nums;}" +
+    ".ev-elpris-spar-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;}" +
+    ".ev-elpris-spar-bar i{display:block;height:100%;border-radius:99px;}" +
+    ".ev-elpris-spar{margin-top:7px;font-size:12px;color:#bbf7d0;}" +
+    ".ev-elpris-spar strong{color:#86efac;font-size:13px;}" +
+    ".ev-elpris-eget{margin-top:8px;font-size:11px;color:rgba(190,210,245,.75);display:flex;"
+      + "align-items:center;gap:6px;flex-wrap:wrap;}" +
+    ".ev-elpris-eget label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}" +
+    ".ev-elpris-eget input{width:52px;font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;"
+      + "background:rgba(0,0,0,.25);border:1px solid rgba(134,239,172,.35);color:#fff;}" +
+    ".ev-elpris-eget input:focus{outline:none;border-color:#86efac;}" +
+    ".ev-elpris-eget button{font:inherit;font-size:11px;padding:2px 7px;border-radius:6px;cursor:pointer;"
+      + "background:none;border:1px solid rgba(134,239,172,.35);color:#86efac;}" +
+    ".ev-elpris-kalla{font-size:10.5px;color:rgba(170,196,240,.5);margin-top:9px;line-height:1.45;}" +
+    ".ev-elpris-kalla a{color:rgba(170,196,240,.75);}" +
     // Korten inne i området behöver luft mellan sig, annars ser de ut som ett enda långt kort.
     ".ev-carousel-area .ev-funfact-card{margin-bottom:12px;}" +
     ".ev-stations-toggle{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,rgba(59,130,246,0.16),rgba(37,99,235,0.10));border:1.5px solid rgba(59,130,246,0.38);border-radius:12px;color:#93c5fd;font-size:13.5px;font-weight:700;font-family:inherit;padding:13px 16px;cursor:pointer;transition:background .2s,border-color .2s,color .2s;margin:4px 0 14px;}" +
@@ -1377,9 +1482,22 @@
 
   fetch(BILRESA_API + "/api/electricity-price?zone=alla")
     .then(r => (r.ok ? r.json() : null))
-    .then(d => { if (d && Array.isArray(d.zones) && d.zones.length >= 2) state.elzoner = d.zones; })
+    .then(d => { if (d && Array.isArray(d.zones) && d.zones.length >= 2) { state.elzoner = d.zones; evElprisRemsa(); } })
     .catch(() => {})
     .finally(() => renderTipsOnly());
+
+  // Energiskatt och rörlig nätavgift för hemmapriset, belagda av CarAdvices nattrutin.
+  // Svarar den inte räknar remsan på reservkonstanterna i prislogiken.
+  fetch(CARADVICE + "/api/elkostnad")
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => {
+      if (d && isFinite(d.energiskattOre) && isFinite(d.elnatRorligOre)
+          && d.energiskattOre >= 20 && d.energiskattOre <= 80 && d.elnatRorligOre >= 5 && d.elnatRorligOre <= 100) {
+        state.elkostnad = { skattKr: d.energiskattOre / 100, elnatKr: d.elnatRorligOre / 100, kontrollerad: d.kontrollerad || '' };
+        evElprisRemsa();
+      }
+    })
+    .catch(() => {});
 
   // Värdetappslistan: nypris ur Kvdbils artikel, medianpriset räknat på Blocket varje vecka.
   // Tom före första synken — då visas varken fyndtabellen eller faktaraden.
@@ -2129,7 +2247,8 @@
             </div>
             <div id="ev-calc-result" class="ev-calc-svar"></div>
             <div class="ev-calc-kalla">📍 ${stLabel} · effektiv laddning ${Math.round(effKw)} kW</div>
-          </div>`;
+          </div>
+          <div id="ev-elpris-remsa" class="ev-elpris-remsa"></div>`;
       }
     }
 
@@ -4014,7 +4133,10 @@
     state.lastCalc = {
       carName: car.name, fromPct, toPct, kwhCharge: Math.round(kwhCharge * 10) / 10,
       effKw: Math.round(effKw), timeStr, cost: cost != null ? cost : null, prisSnitt: arSnitt, rangeAdded: rangeAdded || null,
-      stationName: dcStation?.name || null
+      stationName: dcStation?.name || null,
+      stationKm: dcStation ? dcStation.distanceKm : null,
+      stationKw: dcStation ? Math.round(dcStation.maxEffKw) : null,
+      krPerKwh: pris.gratis ? 0 : (krPerKwh != null ? krPerKwh : null)
     };
 
     const cols = rangeAdded ? 3 : 2;
@@ -4032,6 +4154,179 @@
         <div style="font-size:11px;color:rgba(147,197,253,0.5);margin-top:2px">Räckvidd</div>
       </div>` : ''}
     </div>`;
+    evElprisRemsa();
+  };
+
+  // ===== ELPRISREMSAN under laddtidskalkylatorn =====
+  //
+  // Tre priser sida vid sida: spotpriset just nu i användarens elzon, vad samma kWh
+  // ungefär kostar hemma (spot + skatt + rörlig nätavgift + moms) och närmaste publika
+  // snabbladdare. Spotpriset hämtas från Bilresa (elprisetjustnu.se med timcache), samma
+  // källa som faktakarusellens zonrad. Sover Bilresa visas remsan utan spotdelen tills
+  // svaret kommer, i stället för att vänta på det.
+
+  /** Zonen användaren valt för hand, annars den uppskattade ur positionen. */
+  function aktuellElzon() {
+    let vald = null;
+    try { vald = localStorage.getItem('ev-elzon'); } catch (_) {}
+    if (vald && /^SE[1-4]$/.test(vald)) return { zon: vald, hand: true };
+    const auto = elzonFranPosition(state.lat, state.lon);
+    return { zon: auto || 'SE3', hand: false, gissad: !auto };
+  }
+
+  function hamtaZonpris(zon) {
+    if (state.elprisHamtar[zon]) return;
+    state.elprisHamtar[zon] = true;
+    fetch(BILRESA_API + '/api/electricity-price?zone=' + zon)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => {
+        // Bilresas schablon (_source "fallback") visas aldrig som ett riktigt pris.
+        if (d && d._source === 'elprisetjustnu' && isFinite(d.spot)) state.elprisZon[zon] = d;
+      })
+      .catch(() => {})
+      .finally(() => evElprisRemsa());
+  }
+
+  window.evValjElzon = function evValjElzon(zon) {
+    try {
+      if (zon === elzonFranPosition(state.lat, state.lon)) localStorage.removeItem('ev-elzon');
+      else localStorage.setItem('ev-elzon', zon);
+    } catch (_) {}
+    evElprisRemsa();
+  };
+
+  function evElprisRemsa() {
+    const el = document.getElementById('ev-elpris-remsa');
+    if (!el) return;
+    // Rita inte om medan någon skriver sitt eget pris: ett elpris som kommer in under tiden
+    // hade tömt fältet. Fältets onchange ritar om när användaren är klar.
+    if (document.activeElement && document.activeElement.id === 'ev-eget-elpris') return;
+    const kr = (n) => n.toFixed(2).replace('.', ',');
+    const { zon, hand, gissad } = aktuellElzon();
+    const egen = state.elprisZon[zon];
+    if (!egen) hamtaZonpris(zon);
+    const ur = (state.elzoner || []).find(z => z.zone === zon);
+    const spot = egen ? egen.spot : (ur ? ur.spot : null);
+    const ek = state.elkostnad || {};
+    const skattKr = isFinite(ek.skattKr) ? ek.skattKr : ENERGISKATT_KR;
+    const elnatKr = isFinite(ek.elnatKr) ? ek.elnatKr : ELNAT_RORLIG_KR;
+    const eget = egetElpris();
+    const hemma = eget != null ? eget : hemmaprisKr(spot, skattKr, elnatKr);
+    const calc = state.lastCalc || {};
+
+    const plats = hand ? 'vald för hand'
+      : gissad ? 'ingen position, välj din zon'
+      : (state.city ? esc(state.city) + ' · uppskattad från din position' : 'uppskattad från din position');
+
+    // Billigaste kommande kvarten, som ett hemmapris: det är DEN siffran som säger när det
+    // lönar sig att schemalägga laddboxen.
+    let billigast = '';
+    if (eget == null && egen && egen.cheapest && egen.cheapest.start) {
+      const start = String(egen.cheapest.start);
+      const idag = String(egen.updated || '').slice(0, 10);
+      const tim = parseInt(start.slice(11, 13), 10);
+      const nar = start.slice(0, 10) === idag ? 'i dag' : (tim < 7 ? 'i natt' : 'i morgon');
+      billigast = `${nar === 'i natt' ? '🌙' : '⏰'} Billigast ${nar} kl <strong>${start.slice(11, 16)}</strong>: ~${kr(hemmaprisKr(egen.cheapest.spot, skattKr, elnatKr))} kr/kWh`;
+    }
+
+    const hemmaNot = eget != null ? 'Ditt pris ur elräkningen' : 'Spot + skatt + nätavgift + moms';
+
+    // Eget pris ur elräkningen, t.ex. ett E.ON-avtal: det enda som stämmer på öret för just
+    // den användaren. Sparas bara i webbläsaren.
+    const egetFalt = `<div class="ev-elpris-eget">
+        <label>Eget pris <input type="text" inputmode="decimal" id="ev-eget-elpris"
+          value="${eget != null ? kr(eget) : ''}" placeholder="t.ex. 2,40"
+          onchange="evSattEgetElpris(this.value)" aria-label="Eget elpris inklusive allt, i kronor per kWh"> kr/kWh</label>
+        ${eget != null ? '<button type="button" onclick="evSattEgetElpris(\'\')">Återställ</button>' : ''}
+      </div>`;
+
+    let publik = '<div class="ev-elpris-varde">–</div><div class="ev-elpris-not">Ingen snabbladdare hittad</div>';
+    if (calc.stationName) {
+      const namn = calc.stationName.length > 28 ? calc.stationName.slice(0, 26) + '…' : calc.stationName;
+      const avst = calc.stationKm != null ? ' · ' + calc.stationKm.toFixed(1).replace('.', ',') + ' km' : '';
+      const varde = calc.krPerKwh === 0 ? 'Gratis'
+        : calc.krPerKwh != null ? `${kr(calc.krPerKwh)} <small>kr/kWh</small>` : 'Pris saknas';
+      publik = `<div class="ev-elpris-varde">${varde}</div>
+        <div class="ev-elpris-not">${esc(namn)}${avst}${calc.stationKw ? ' · ' + calc.stationKw + ' kW' : ''}${calc.prisSnitt ? ' · riksnitt, stationens pris saknas' : ''}</div>`;
+    }
+
+    const knappar = ['SE1', 'SE2', 'SE3', 'SE4'].map(z =>
+      `<button type="button" class="ev-elpris-zon${z === zon ? ' aktiv' : ''}" onclick="evValjElzon('${z}')" aria-pressed="${z === zon}">${z}</button>`).join('');
+
+    // Billigaste zonen just nu, ur samma timme: säger varför priset skiljer mot en vän i Luleå.
+    let zonJmf = '';
+    if (spot != null && state.elzoner && state.elzoner.length >= 2) {
+      const lagst = state.elzoner.slice().sort((x, y) => x.spot - y.spot)[0];
+      zonJmf = lagst.zone === zon
+        ? '<br>🏆 Lägst i landet just nu'
+        : `<br>Lägst just nu: <strong>${lagst.zone}</strong> ${kr(lagst.spot)} kr`;
+    }
+
+    // Hemma mot publik för just den här laddningen. Bara när båda priserna finns och den
+    // publika stationen faktiskt tar betalt — gratis eller okänt pris ger ingen jämförelse.
+    let jmf = '';
+    const pub = calc.krPerKwh;
+    if (hemma != null && pub > 0 && calc.kwhCharge) {
+      const max = Math.max(hemma, pub);
+      const spar = Math.round(calc.kwhCharge * (pub - hemma));
+      const kwhTxt = String(calc.kwhCharge).replace('.', ',');
+      jmf = `<div class="ev-elpris-jmf">
+          <div class="ev-elpris-stapel"><span>🏠 Hemma</span><div class="ev-elpris-spar-bar"><i style="width:${Math.round(hemma / max * 100)}%;background:linear-gradient(90deg,#22c55e,#86efac)"></i></div><b>${Math.round(calc.kwhCharge * hemma)} kr</b></div>
+          <div class="ev-elpris-stapel"><span>🔌 Publik</span><div class="ev-elpris-spar-bar"><i style="width:${Math.round(pub / max * 100)}%;background:linear-gradient(90deg,#3b82f6,#93c5fd)"></i></div><b>${Math.round(calc.kwhCharge * pub)} kr</b></div>
+          <div class="ev-elpris-spar">${spar > 0
+            ? `Ladda hemma och spara <strong>~${spar} kr</strong> på ${kwhTxt} kWh`
+            : `Publik laddning är <strong>~${-spar} kr</strong> billigare just nu på ${kwhTxt} kWh`}</div>
+        </div>`;
+    }
+
+    el.innerHTML = `
+      <div class="ev-elpris-topp">
+        <div class="ev-elpris-huvud">
+          <div class="ev-elpris-ikon" aria-hidden="true">⚡</div>
+          <div>
+            <div class="ev-elpris-rubrik">Elpriset just nu</div>
+            <div class="ev-elpris-plats"><b>${zon}</b> · ${plats}</div>
+          </div>
+        </div>
+        <div class="ev-elpris-zoner" role="group" aria-label="Välj elzon">${knappar}</div>
+      </div>
+      <div class="ev-elpris-rutor">
+        <div class="ev-elpris-ruta" style="--ton:#fbbf24">
+          <div class="ev-elpris-etikett">⚡ Spotpris ${zon}</div>
+          <div class="ev-elpris-varde">${spot != null ? `${kr(spot)} <small>kr/kWh</small>` : '…'}</div>
+          <div class="ev-elpris-not">${spot != null ? 'Före skatt, nätavgift och moms' : 'Hämtar elpriset…'}${zonJmf}</div>
+        </div>
+        <div class="ev-elpris-ruta" style="--ton:#86efac">
+          <div class="ev-elpris-etikett">🏠 Hemmaladdning, ${eget != null ? 'ditt pris' : 'snitt just nu'}</div>
+          <div class="ev-elpris-varde">${hemma != null ? `${eget != null ? '' : '~'}${kr(hemma)} <small>kr/kWh</small>` : '…'}</div>
+          <div class="ev-elpris-not">${hemmaNot}${billigast ? '<br>' + billigast : ''}</div>
+          ${egetFalt}
+        </div>
+        <div class="ev-elpris-ruta" style="--ton:#93c5fd">
+          <div class="ev-elpris-etikett">🔌 Publik laddning, närmast</div>
+          ${publik}
+        </div>
+      </div>
+      ${jmf}
+      <div class="ev-elpris-kalla">Spotpris från <a href="https://www.elprisetjustnu.se" target="_blank" rel="noopener">elprisetjustnu.se</a>.
+        Hemmapriset räknar med energiskatt ${Math.round(skattKr * 125)} öre och typisk rörlig nätavgift ${Math.round(elnatKr * 125)} öre per kWh inkl. moms${ek.kontrollerad ? ' (kontrollerat ' + esc(ek.kontrollerad) + ')' : ''}; ditt elnätsbolag och elavtal avgör exakt pris.</div>`;
+  }
+
+  /** Användarens eget elpris i kr/kWh, eller null. Rimlighetsspärr 0,10–10 kr. */
+  function egetElpris() {
+    let v = null;
+    try { v = localStorage.getItem('ev-eget-elpris'); } catch (_) {}
+    const n = v != null ? parseFloat(String(v).replace(',', '.')) : NaN;
+    return isFinite(n) && n >= 0.1 && n <= 10 ? n : null;
+  }
+
+  window.evSattEgetElpris = function evSattEgetElpris(varde) {
+    const n = parseFloat(String(varde || '').replace(',', '.'));
+    try {
+      if (isFinite(n) && n >= 0.1 && n <= 10) localStorage.setItem('ev-eget-elpris', String(n));
+      else localStorage.removeItem('ev-eget-elpris');
+    } catch (_) {}
+    evElprisRemsa();
   };
 
   // ===== RUTTPLANERING =====
