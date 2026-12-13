@@ -1,0 +1,191 @@
+name: Uppgradering auto-merge
+
+# Uppgraderingsjobbet (ett schemalagt Claude-jobb, dag 02 och 16 varje månad) höjer patch- och
+# minor-versioner av beroenden på grenen auto/uppgradering och öppnar en PR. Instruktionerna och
+# gränserna står i CarAdvice: docs/versionsuppgradering.md.
+#
+# Den här filen mergar PR:en när CI ("Build & Test") gått grönt på exakt den commit som ligger överst,
+# men BARA om PR:en enbart ändrar versionsrader i byggfilerna: inga andra filer, ingen Java- eller
+# Node-version, ingen ny major, ingen nedgradering. Efter merge väntar den tills den nya commiten
+# syns i drift och hälsokollen svarar - annars gör den en revert-commit på main.
+#
+# workflow_run körs alltid från main-versionen av filen, så en PR kan inte ändra sin egen vakt.
+# Samma fil ligger i alla sju live-repon; bara blocket "env" nedan skiljer.
+
+on:
+  workflow_run:
+    workflows: ["Build & Test"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  APP: "Elbilsladdning"
+  MERGA: "ja"              # "nej" = vakten kollar men en människa mergar (ingen deploykoll finns)
+  DEPLOY_URL: "https://elbilsladdning.onrender.com/api/system"    # sidan som visar den driftsatta commiten
+  COMMIT_RE: '"deployCommit":"[0-9a-f]+"'      # grep -oE-mönster som hittar commiten i DEPLOY_URL
+  HALSA_URL: "https://elbilsladdning.onrender.com/api/health"
+  HALSA_OK: '"status":"ok"'        # text som ska finnas i hälsosvaret (tomt = bara HTTP 200)
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_branch == 'auto/uppgradering' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Hitta PR:en
+        id: pr
+        run: |
+          nr=$(gh pr list -R "$REPO" --head auto/uppgradering --base main --state open --json number -q '.[0].number')
+          if [ -z "$nr" ]; then echo "Ingen öppen uppgraderings-PR"; exit 0; fi
+          echo "nr=$nr" >> "$GITHUB_OUTPUT"
+
+      - name: Vakt - bara versionsrader i byggfilerna
+        if: steps.pr.outputs.nr != ''
+        run: |
+          gh pr view "${{ steps.pr.outputs.nr }}" -R "$REPO" --json files -q '.files[].path' > filer.txt
+          gh pr diff "${{ steps.pr.outputs.nr }}" -R "$REPO" > pr.diff
+          cat filer.txt
+          node - <<'JS'
+          const fs = require('fs');
+          const filer = fs.readFileSync('filer.txt', 'utf8').split('\n').filter(Boolean);
+          const fel = [];
+          const tillatna = /^(([A-Za-z0-9_.-]+\/)*pom\.xml|package\.json|package-lock\.json)$/;
+          for (const f of filer) if (!tillatna.test(f)) fel.push('fil som inte är en byggfil: ' + f);
+          if (filer.length === 0) fel.push('PR:en ändrar inga filer');
+          if (filer.length > 6) fel.push(filer.length + ' filer, tak 6');
+
+          // Diffen fil för fil. Varje ändrad rad i pom.xml och package.json ska vara en versionsrad.
+          const diff = fs.readFileSync('pr.diff', 'utf8');
+          const delar = diff.split(/^diff --git /m).slice(1);
+          const FORBJUDNA_POM = /^(java\.version|maven\.compiler\..*|release|source|target)$/;
+          const FORBJUDNA_NPM = new Set(['node', 'npm', 'version', 'name']);
+          const major = v => { const m = String(v).replace(/^[\^~]/, '').match(/^(\d+)/); return m ? Number(m[1]) : null; };
+          const jamfor = (a, b) => {
+            const x = String(a).replace(/^[\^~]/, '').split(/[.\-]/), y = String(b).replace(/^[\^~]/, '').split(/[.\-]/);
+            for (let i = 0; i < Math.max(x.length, y.length); i++) {
+              const p = Number(x[i] ?? 0), q = Number(y[i] ?? 0);
+              if (isNaN(p) || isNaN(q)) return 0;
+              if (p !== q) return p < q ? -1 : 1;
+            }
+            return 0;
+          };
+          let versionsrader = 0;
+          for (const del of delar) {
+            const fil = (del.match(/^a\/(\S+)/) || [])[1] || '?';
+            const rader = del.split('\n').filter(r => /^[+-]/.test(r) && !/^(\+\+\+|---)( |$)/.test(r));
+            if (fil.endsWith('package-lock.json')) {
+              for (const r of rader) {
+                const m = r.match(/"resolved":\s*"([^"]+)"/);
+                if (m && !m[1].startsWith('https://registry.npmjs.org/')) fel.push('lockfilen hämtar från ' + m[1]);
+              }
+              continue;
+            }
+            const gamla = {}, nya = {};
+            for (const r of rader) {
+              const t = r.slice(1);
+              let nyckel, varde;
+              if (fil.endsWith('pom.xml')) {
+                const m = t.match(/^\s*<([A-Za-z0-9_.\-]+)>([^<]+)<\/\1>\s*$/);
+                if (!m || !(m[1] === 'version' || m[1].endsWith('.version')) || FORBJUDNA_POM.test(m[1])) {
+                  if (t.trim() !== '') fel.push(fil + ': inte en tillåten versionsrad: ' + t.trim());
+                  continue;
+                }
+                nyckel = m[1]; varde = m[2].trim();
+              } else {
+                const m = t.match(/^\s*"([^"]+)":\s*"([\^~]?\d[^"]*)",?\s*$/);
+                if (!m || FORBJUDNA_NPM.has(m[1])) {
+                  if (t.trim() !== '') fel.push(fil + ': inte en tillåten versionsrad: ' + t.trim());
+                  continue;
+                }
+                nyckel = m[1]; varde = m[2];
+              }
+              const lista = r[0] === '-' ? gamla : nya;
+              (lista[nyckel] = lista[nyckel] || []).push(varde);
+              versionsrader++;
+            }
+            // Para ihop gammal och ny i ordning per nyckel: ingen ny major, ingen nedgradering.
+            for (const n of new Set([...Object.keys(gamla), ...Object.keys(nya)])) {
+              const g = gamla[n] || [], y = nya[n] || [];
+              if (g.length !== y.length) { fel.push(fil + ': ' + n + ' har ' + g.length + ' borttagna och ' + y.length + ' tillagda rader'); continue; }
+              for (let i = 0; i < g.length; i++) {
+                if (major(g[i]) !== major(y[i])) fel.push(fil + ': ' + n + ' ' + g[i] + ' -> ' + y[i] + ' är en ny major');
+                else if (jamfor(y[i], g[i]) <= 0) fel.push(fil + ': ' + n + ' ' + g[i] + ' -> ' + y[i] + ' är ingen uppgradering');
+              }
+            }
+          }
+          if (versionsrader === 0 && !filer.every(f => f.endsWith('package-lock.json'))) fel.push('inga versionsrader hittades');
+          if (fel.length) {
+            console.log('::warning::Vakten stoppade auto-merge:\n' + fel.join('\n'));
+            process.exit(1);
+          }
+          console.log('Vakten godkände: ' + versionsrader + ' versionsrader, inga andra ändringar.');
+          JS
+
+      - name: Bara kommentar (ingen deploykoll i det här repot)
+        if: steps.pr.outputs.nr != '' && env.MERGA != 'ja'
+        run: |
+          markor="<!-- uppgradering-vakt -->"
+          if gh pr view "${{ steps.pr.outputs.nr }}" -R "$REPO" --json comments -q '.comments[].body' | grep -q "uppgradering-vakt"; then exit 0; fi
+          gh pr comment "${{ steps.pr.outputs.nr }}" -R "$REPO" --body "$markor
+          CI är grönt och vakten godkände PR:en: bara versionsrader i byggfilerna, ingen ny major. $APP har ingen sida som visar den driftsatta commiten, så den mergas inte automatiskt - merga för hand när du vill."
+
+      - name: Merga
+        id: merge
+        if: steps.pr.outputs.nr != '' && env.MERGA == 'ja'
+        run: |
+          # --match-head-commit: har grenen fått en ny commit sedan bygget startade mergas ingenting
+          gh pr merge "${{ steps.pr.outputs.nr }}" -R "$REPO" --merge --delete-branch --match-head-commit "$SHA"
+          merge=$(gh pr view "${{ steps.pr.outputs.nr }}" -R "$REPO" --json mergeCommit -q '.mergeCommit.oid')
+          echo "Mergad som $merge"
+          echo "sha=$merge" >> "$GITHUB_OUTPUT"
+
+      # Render deployar main av sig själv. Vänta tills den nya commiten syns i drift (gratisnivån
+      # bygger långsamt och sover - upp till 25 min) och läs hälsokollen. Kom den inte upp: revert.
+      - name: Kontrollera deployen
+        id: deploy
+        if: steps.merge.outputs.sha != ''
+        env:
+          MERGE: ${{ steps.merge.outputs.sha }}
+        run: |
+          kort=${MERGE:0:7}
+          for i in $(seq 1 75); do
+            commit=$(curl -s -m 30 "$DEPLOY_URL" | grep -oE "$COMMIT_RE" | grep -oE '[0-9a-f]{7,40}' | head -1)
+            if [ "${commit:0:7}" = "$kort" ]; then echo "Deployad: $commit efter $((i*20)) s"; break; fi
+            sleep 20
+          done
+          if [ "${commit:0:7}" != "$kort" ]; then
+            echo "::error::$kort syntes aldrig i drift inom 25 min (visar ${commit:-okänt}) - tjänsten startade troligen inte"
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          sleep 45
+          for i in 1 2 3; do
+            svar=$(curl -s -m 60 -w ' HTTP%{http_code}' "$HALSA_URL")
+            case "$svar" in *HTTP200) if [ -z "$HALSA_OK" ] || echo "$svar" | grep -q "$HALSA_OK"; then echo "Hälsan OK"; echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi ;; esac
+            sleep 20
+          done
+          echo "::error::Hälsokollen efter deployen: $(echo "$svar" | head -c 300)"
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+
+      - name: Revert om deployen inte höll
+        if: steps.deploy.outputs.ok == 'false'
+        env:
+          MERGE: ${{ steps.merge.outputs.sha }}
+        run: |
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" repo
+          cd repo
+          git config user.name "uppgradering-automerge"
+          git config user.email "actions@users.noreply.github.com"
+          git revert --no-edit -m 1 "$MERGE"
+          git commit --amend -q -m "Revert uppgradering $(echo $MERGE | cut -c1-7): deployen höll inte" -m "Automatisk revert från uppgradering-automerge.yml - tjänsten kom inte upp eller hälsokollen svarade inte efter merge. Uppgraderingsjobbet ser reverten nästa gång och försöker inte samma version igen."
+          git push origin HEAD:main
+          echo "::warning::Uppgraderingen revertad - se commit $(git rev-parse --short HEAD)"
