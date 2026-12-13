@@ -45,7 +45,10 @@ public class CarSpecService {
                         best.put(name, e);
                     }
                 }
-                cache = best.values().stream().map(this::toCarSpec).toList();
+                java.util.Set<String> namn = best.keySet();
+                cache = best.values().stream().map(this::toCarSpec)
+                        .map(c -> medVersionsnamn(c, namn))
+                        .toList();
                 cacheTime = now;
                 log.debug("CarSpecService: loaded {} unique EVs from database", cache.size());
                 return cache;
@@ -54,6 +57,29 @@ public class CarSpecService {
             log.warn("CarSpecService: DB unavailable, falling back to hardcoded list — {}", e.getMessage());
         }
         return CarDatabase.CARS;
+    }
+
+    /**
+     * Versionsnamn som ev_spec saknar. ev-database.org kallar MG ZS EV med 72,6 kWh bara
+     * "MG ZS EV", fast det är versionen som säljs som <b>Long Range</b> — och det är så den står
+     * på Blocket ("EV Long Range 70 kWh"), medan den lilla heter "MG ZS EV 44.5 kWh" (2026-12-13).
+     *
+     * <p>Varje regel är låst till ett batterispann: ändras raden i databasen får namnet aldrig
+     * hamna på en annan bil. Och finns det redan en rad med det nya namnet byts ingenting, så att
+     * två bilar aldrig får samma namn.
+     */
+    record Versionsnamn(String namn, double minKwh, double maxKwh, String nyttNamn) {}
+    static final List<Versionsnamn> VERSIONSNAMN = List.of(
+            new Versionsnamn("MG ZS EV", 65, 80, "MG ZS EV Long Range"));
+
+    static CarSpec medVersionsnamn(CarSpec c, java.util.Set<String> allaNamn) {
+        for (Versionsnamn v : VERSIONSNAMN) {
+            if (v.namn().equals(c.name()) && c.batteryKwh() >= v.minKwh() && c.batteryKwh() <= v.maxKwh()
+                    && !allaNamn.contains(v.nyttNamn())) {
+                return new CarSpec(v.nyttNamn(), c.maxAcKw(), c.maxDcKw(), c.connectors(), c.batteryKwh(), c.rangeKm(), c.priceKr());
+            }
+        }
+        return c;
     }
 
     private CarSpec toCarSpec(EvSpecEntity e) {

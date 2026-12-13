@@ -114,6 +114,20 @@ class BegagnatprisSyncServiceTest {
                 .containsExactly("Tesla Model 3 Long Range 82 kWh");
     }
 
+    @Test
+    void mgZsEvLongRangeOchStandardRangeBlandasInteIhop() {
+        List<CarSpec> mg = List.of(bil("MG ZS EV Long Range", 72.6, 440, 300_000), bil("MG ZS EV 44.5 kWh", 44.5, 263, 0));
+        assertThat(BegagnatprisSyncService.versionerFor(annons("MG", "ZS", 254_800, "EV Long Range 70 kWh LUXURY Panorama", 440), mg))
+                .containsExactly("MG ZS EV Long Range");
+        assertThat(BegagnatprisSyncService.versionerFor(annons("MG", "ZS", 249_900, "| 2,95% | Long Range Comfort", null), mg))
+                .containsExactly("MG ZS EV Long Range");
+        assertThat(BegagnatprisSyncService.versionerFor(annons("MG", "ZS", 139_900, "LUXURY 45 KWH", 263), mg))
+                .containsExactly("MG ZS EV 44.5 kWh");
+        // Den nyare Standard Range (51 kWh) finns inte i listan: "Range" får inte göra den till Long Range.
+        assertThat(BegagnatprisSyncService.versionerFor(annons("MG", "ZS", 199_900, "Standard Range Comfort", null), mg))
+                .hasSize(2);
+    }
+
     // --- Priset per version ---
 
     @Test

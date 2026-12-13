@@ -220,16 +220,28 @@ public class BegagnatprisSyncService {
         }
 
         if (kand.size() > 1 && !text.isBlank()) {
-            Set<String> annonsOrd = Set.of(ElbilsmarknadService.norm(text).split(" "));
-            Map<CarSpec, Set<String>> ord = new LinkedHashMap<>();
-            for (CarSpec c : kand) ord.put(c, new LinkedHashSet<>(Arrays.asList(ElbilsmarknadService.norm(c.name()).split(" "))));
+            String annonsNorm = " " + ElbilsmarknadService.norm(text) + " ";
+            Set<String> annonsOrd = Set.of(annonsNorm.trim().split(" "));
+            Map<CarSpec, List<String>> ord = new LinkedHashMap<>();
+            for (CarSpec c : kand) ord.put(c, Arrays.asList(ElbilsmarknadService.norm(c.name()).split(" ")));
             Set<String> gemensamma = new LinkedHashSet<>(ord.get(kand.get(0)));
             ord.values().forEach(gemensamma::retainAll);
             Map<CarSpec, Long> poang = new LinkedHashMap<>();
             for (CarSpec c : kand) {
-                poang.put(c, ord.get(c).stream()
-                        .filter(w -> !gemensamma.contains(w) && !BRUS.contains(w) && !w.matches("\\d+"))
-                        .filter(annonsOrd::contains).count());
+                List<String> w = ord.get(c);
+                long p = 0;
+                for (int i = 0; i < w.size(); i++) {
+                    String o = w.get(i);
+                    if (gemensamma.contains(o) || BRUS.contains(o) || o.matches("\\d+")) continue;
+                    // "Range" ensamt säger ingenting — "Standard Range" är inte "Long Range". Det
+                    // räknas bara när ordet före står med (2026-12-13, MG ZS EV Long Range mot
+                    // Blockets nyare Standard Range).
+                    boolean traff = "range".equals(o) && i > 0
+                            ? annonsNorm.contains(" " + w.get(i - 1) + " range ")
+                            : annonsOrd.contains(o);
+                    if (traff) p++;
+                }
+                poang.put(c, p);
             }
             long max = poang.values().stream().mapToLong(Long::longValue).max().orElse(0);
             if (max > 0) kand.removeIf(c -> poang.get(c) < max);

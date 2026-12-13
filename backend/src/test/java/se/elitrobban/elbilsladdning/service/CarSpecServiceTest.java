@@ -47,6 +47,28 @@ class CarSpecServiceTest {
     }
 
     @Test
+    void mgZsEvMedStoraBatterietHeterLongRange() {
+        // ev_spec kallar 72,6 kWh-versionen bara "MG ZS EV"; den säljs som Long Range (2026-12-13).
+        EvSpecEntity stor = entity("MG ZS EV", 11.0, 92.0, 440);
+        ReflectionTestUtils.setField(stor, "batteryKwh", 72.6);
+        EvSpecEntity liten = entity("MG ZS EV 44.5 kWh", 7.0, 76.0, 263);
+        ReflectionTestUtils.setField(liten, "batteryKwh", 44.5);
+        when(repo.findElbilar()).thenReturn(List.of(stor, liten));
+
+        assertThat(service().getCars()).extracting(CarSpec::name)
+                .containsExactly("MG ZS EV Long Range", "MG ZS EV 44.5 kWh");
+    }
+
+    @Test
+    void versionsnamnetSattsBaraPaRattBatteriOchAldrigSomDubblett() {
+        CarSpec liten = new CarSpec("MG ZS EV", 7, 76, List.of("type2", "ccs"), 44.5, 263, 0);
+        assertThat(CarSpecService.medVersionsnamn(liten, java.util.Set.of("MG ZS EV")).name()).isEqualTo("MG ZS EV");
+        CarSpec stor = new CarSpec("MG ZS EV", 11, 92, List.of("type2", "ccs"), 72.6, 440, 300_000);
+        assertThat(CarSpecService.medVersionsnamn(stor, java.util.Set.of("MG ZS EV", "MG ZS EV Long Range")).name())
+                .isEqualTo("MG ZS EV");
+    }
+
+    @Test
     void mapparEntitetTillCarSpec() {
         when(repo.findElbilar())
                 .thenReturn(List.of(entity("Tesla Model 3", 11.0, 250.0, 500)));
