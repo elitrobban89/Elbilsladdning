@@ -2302,6 +2302,10 @@
 
     if (state.lat && state.lon && top.length > 0)
       setTimeout(() => renderMap(state.lat, state.lon, top), 50);
+    else if (state.lat && state.lon && evMap)
+      // Tomt svar: töm kartan. Förut stod förra sökningens stationer kvar, och kartan och
+      // listan sa då olika saker om vad som finns i närheten.
+      setTimeout(() => renderMap(state.lat, state.lon, []), 50);
   }
   /**
    * Bygger "Visste du att"-kortet. Egen funktion sedan 2026-08-18 for att tipsen ska ga att
@@ -3855,6 +3859,11 @@
       contextParts.push(calcStr);
     }
 
+    // Elprisläget, samma siffror som elprisremsan. Med även utan vald bil eller sökning:
+    // "vad kostar elen nu?" behöver ingen bil.
+    const elpris = elprisKontext();
+    if (elpris) contextParts.push(elpris);
+
     // Carousel facts (top 3 per category from car database)
     if (state.cars.length > 0) {
       const allValid = state.cars.filter(c => c.priceKr > 0 && c.rangeKm > 0);
@@ -4195,16 +4204,14 @@
     evElprisRemsa();
   };
 
-  function evElprisRemsa() {
-    const el = document.getElementById('ev-elpris-remsa');
-    if (!el) return;
-    // Rita inte om medan någon skriver sitt eget pris: ett elpris som kommer in under tiden
-    // hade tömt fältet. Fältets onchange ritar om när användaren är klar.
-    if (document.activeElement && document.activeElement.id === 'ev-eget-elpris') return;
-    const kr = (n) => n.toFixed(2).replace('.', ',');
+  /**
+   * Elprisläget som ETT objekt, utan sidoeffekter: remsan ritar det och chatten får det som
+   * kontext. Två egna uträkningar hade förr eller senare sagt olika saker om samma pris.
+   * Alla kronor är inkl. moms utom `spot`, som är elbörsens pris exkl. moms.
+   */
+  function elprisLaget() {
     const { zon, hand, gissad } = aktuellElzon();
     const egen = state.elprisZon[zon];
-    if (!egen) hamtaZonpris(zon);
     const ur = (state.elzoner || []).find(z => z.zone === zon);
     const spot = egen ? egen.spot : (ur ? ur.spot : null);
     const ek = state.elkostnad || {};
@@ -4214,20 +4221,101 @@
     const hemma = eget != null ? eget : hemmaprisKr(spot, skattKr, elnatKr);
     const calc = state.lastCalc || {};
 
+    // Billigaste kommande kvarten, som ett hemmapris: det är DEN siffran som säger när det
+    // lönar sig att schemalägga laddboxen.
+    let billigast = null;
+    if (egen && egen.cheapest && egen.cheapest.start) {
+      const start = String(egen.cheapest.start);
+      const idag = String(egen.updated || '').slice(0, 10);
+      const tim = parseInt(start.slice(11, 13), 10);
+      billigast = {
+        nar: start.slice(0, 10) === idag ? 'i dag' : (tim < 7 ? 'i natt' : 'i morgon'),
+        kl: start.slice(11, 16),
+        kr: hemmaprisKr(egen.cheapest.spot, skattKr, elnatKr)
+      };
+    }
+
+    // Närmaste snabbladdare: kalkylatorns station i första hand. Saknas den — stationskällan
+    // (OpenChargeMap) svarar ibland tomt, och då står kartan kvar med förra sökningens
+    // markörer medan remsan sa "Ingen snabbladdare hittad" (2026-12-13, Kungsbacka) — används
+    // reserven ur /api/charging-price för positionen (hamtaNarmastLaddare).
+    let st = calc.stationName
+      ? { namn: calc.stationName, km: calc.stationKm, kw: calc.stationKw, kr: calc.krPerKwh, snitt: calc.prisSnitt }
+      : null;
+    const nyckel = state.lat != null ? state.lat.toFixed(3) + ',' + state.lon.toFixed(3) : null;
+    const reserv = state.narmastLaddare;
+    const reservKlar = !nyckel || !!(reserv && reserv.nyckel === nyckel);
+    if (!st && nyckel && reservKlar && reserv.namn) st = reserv;
+
+    return { zon, hand, gissad, egen, spot, ek, skattKr, elnatKr, eget, hemma, calc, billigast, st, nyckel, reservKlar };
+  }
+
+  /**
+   * Elprisläget som text till chatten, så den kan svara på "vad kostar elen nu?", "när är det
+   * billigast att ladda?" och "är det billigare hemma?" med samma siffror som remsan visar.
+   * Allt inkl. moms. Null när inget elpris hunnit hem — då ska chatten inte gissa ett.
+   */
+  function elprisKontext() {
+    const L = elprisLaget();
+    if (L.spot == null && L.eget == null) return null;
+    const kr = (n) => n.toFixed(2).replace('.', ',');
+    const rader = ['--- ELPRIS JUST NU (alla priser inkl. moms, kr/kWh) ---'];
+    rader.push('Elzon: ' + L.zon + (L.hand ? ' (vald för hand)'
+      : L.gissad ? ' (ingen position, standardzon)'
+      : ' (uppskattad från positionen' + (state.city ? ', ' + state.city : '') + ')'));
+    if (L.spot != null) {
+      let s = 'Spotpris ' + L.zon + ' just nu: ' + kr(L.spot * 1.25) + ' (bara elen, före energiskatt och nätavgift)';
+      const ovriga = (state.elzoner || []).filter(z => z.zone !== L.zon && isFinite(z.spot));
+      if (ovriga.length) s += '. Övriga zoner: ' + ovriga.map(z => z.zone + ' ' + kr(z.spot * 1.25)).join(', ');
+      rader.push(s);
+    }
+    if (L.eget != null) rader.push('Användarens eget elpris (ur elräkningen): ' + kr(L.eget));
+    else if (L.hemma != null) rader.push('Uppskattat hemmapris just nu: ~' + kr(L.hemma)
+      + ' (spot + energiskatt ' + Math.round(L.skattKr * 125) + ' öre + typisk rörlig nätavgift '
+      + Math.round(L.elnatKr * 125) + ' öre, allt inkl. moms; fast nätavgift och elhandlarens påslag ingår inte)');
+    if (L.billigast && L.billigast.kr != null)
+      rader.push('Billigast kommande: ' + L.billigast.nar + ' kl ' + L.billigast.kl + ', hemmapris ~' + kr(L.billigast.kr));
+    if (L.st && L.st.kr != null)
+      rader.push('Närmaste publika snabbladdare: ' + L.st.namn
+        + (L.st.km != null ? ', ' + L.st.km.toFixed(1).replace('.', ',') + ' km' : '')
+        + (L.st.kw ? ', ' + L.st.kw + ' kW' : '') + ', ' + (L.st.kr === 0 ? 'gratis' : kr(L.st.kr))
+        + (L.st.snitt ? ' (riksnitt, stationens eget pris saknas)' : ''));
+    const lp = state.laddpriser;
+    if (lp && isFinite(lp.avgNationalKr)) {
+      let s = 'Publik snabbladdning i Sverige: riksnitt ' + kr(lp.avgNationalKr);
+      if (lp.cheapest && isFinite(lp.cheapest.priceKr)) s += ', billigast ' + lp.cheapest.operator + ' ' + kr(lp.cheapest.priceKr);
+      if (lp.priciest && isFinite(lp.priciest.priceKr)) s += ', dyrast ' + lp.priciest.operator + ' ' + kr(lp.priciest.priceKr);
+      rader.push(s);
+    }
+    const c = L.calc;
+    if (c.kwhCharge && L.hemma != null) {
+      let s = 'Kalkylatorns laddning (' + String(c.kwhCharge).replace('.', ',') + ' kWh): hemma ~' + Math.round(c.kwhCharge * L.hemma) + ' kr';
+      if (L.st && L.st.kr > 0) s += ', vid närmaste publika ~' + Math.round(c.kwhCharge * L.st.kr) + ' kr';
+      rader.push(s);
+    }
+    return rader.join('\n');
+  }
+
+  function evElprisRemsa() {
+    const el = document.getElementById('ev-elpris-remsa');
+    if (!el) return;
+    // Rita inte om medan någon skriver sitt eget pris: ett elpris som kommer in under tiden
+    // hade tömt fältet. Fältets onchange ritar om när användaren är klar.
+    if (document.activeElement && document.activeElement.id === 'ev-eget-elpris') return;
+    const kr = (n) => n.toFixed(2).replace('.', ',');
+    const L = elprisLaget();
+    const { zon, hand, gissad, egen, spot, ek, skattKr, elnatKr, eget, hemma, calc, st } = L;
+    if (!egen) hamtaZonpris(zon);
+    if (!st && !L.reservKlar) hamtaNarmastLaddare(L.nyckel);
+
     const plats = hand ? 'vald för hand'
       : gissad ? 'ingen position, välj din zon'
       : (state.city ? esc(state.city) + ' · uppskattad från din position' : 'uppskattad från din position');
 
-    // Billigaste kommande kvarten, som ett hemmapris: det är DEN siffran som säger när det
-    // lönar sig att schemalägga laddboxen.
-    let billigast = '';
-    if (eget == null && egen && egen.cheapest && egen.cheapest.start) {
-      const start = String(egen.cheapest.start);
-      const idag = String(egen.updated || '').slice(0, 10);
-      const tim = parseInt(start.slice(11, 13), 10);
-      const nar = start.slice(0, 10) === idag ? 'i dag' : (tim < 7 ? 'i natt' : 'i morgon');
-      billigast = `${nar === 'i natt' ? '🌙' : '⏰'} Billigast ${nar} kl <strong>${start.slice(11, 16)}</strong>: ~${kr(hemmaprisKr(egen.cheapest.spot, skattKr, elnatKr))} kr/kWh`;
-    }
+    const b = eget == null ? L.billigast : null;
+    const billigast = b
+      ? `${b.nar === 'i natt' ? '🌙' : '⏰'} Billigast ${b.nar} kl <strong>${b.kl}</strong>: ~${kr(b.kr)} kr/kWh`
+      : '';
 
     const hemmaNot = eget != null ? 'Ditt pris ur elräkningen' : 'Spot + skatt + nätavgift + moms';
 
@@ -4240,14 +4328,17 @@
         ${eget != null ? '<button type="button" onclick="evSattEgetElpris(\'\')">Återställ</button>' : ''}
       </div>`;
 
-    let publik = '<div class="ev-elpris-varde">–</div><div class="ev-elpris-not">Ingen snabbladdare hittad</div>';
-    if (calc.stationName) {
-      const namn = calc.stationName.length > 28 ? calc.stationName.slice(0, 26) + '…' : calc.stationName;
-      const avst = calc.stationKm != null ? ' · ' + calc.stationKm.toFixed(1).replace('.', ',') + ' km' : '';
-      const varde = calc.krPerKwh === 0 ? 'Gratis'
-        : calc.krPerKwh != null ? `${kr(calc.krPerKwh)} <small>kr/kWh</small>` : 'Pris saknas';
+    let publik = `<div class="ev-elpris-varde">–</div><div class="ev-elpris-not">${
+      !L.reservKlar ? 'Söker närmaste snabbladdare…'
+      : state.lastData && state.lastData.sourceError ? 'Laddstationsdatan svarar inte just nu, försök igen om en stund'
+      : 'Ingen snabbladdare inom 15 km'}</div>`;
+    if (st) {
+      const namn = st.namn.length > 28 ? st.namn.slice(0, 26) + '…' : st.namn;
+      const avst = st.km != null ? ' · ' + st.km.toFixed(1).replace('.', ',') + ' km' : '';
+      const varde = st.kr === 0 ? 'Gratis'
+        : st.kr != null ? `${kr(st.kr)} <small>kr/kWh</small>` : 'Pris saknas';
       publik = `<div class="ev-elpris-varde">${varde}</div>
-        <div class="ev-elpris-not">${esc(namn)}${avst}${calc.stationKw ? ' · ' + calc.stationKw + ' kW' : ''}${calc.prisSnitt ? ' · riksnitt, stationens pris saknas' : ''}</div>`;
+        <div class="ev-elpris-not">${esc(namn)}${avst}${st.kw ? ' · ' + st.kw + ' kW' : ''}${st.snitt ? ' · riksnitt, stationens pris saknas' : ''}</div>`;
     }
 
     const knappar = ['SE1', 'SE2', 'SE3', 'SE4'].map(z =>
@@ -4259,13 +4350,13 @@
       const lagst = state.elzoner.slice().sort((x, y) => x.spot - y.spot)[0];
       zonJmf = lagst.zone === zon
         ? '<br>🏆 Lägst i landet just nu'
-        : `<br>Lägst just nu: <strong>${lagst.zone}</strong> ${kr(lagst.spot)} kr`;
+        : `<br>Lägst just nu: <strong>${lagst.zone}</strong> ${kr(lagst.spot * 1.25)} kr`;
     }
 
     // Hemma mot publik för just den här laddningen. Bara när båda priserna finns och den
     // publika stationen faktiskt tar betalt — gratis eller okänt pris ger ingen jämförelse.
     let jmf = '';
-    const pub = calc.krPerKwh;
+    const pub = st ? st.kr : null;
     if (hemma != null && pub > 0 && calc.kwhCharge) {
       const max = Math.max(hemma, pub);
       const spar = Math.round(calc.kwhCharge * (pub - hemma));
@@ -4293,8 +4384,8 @@
       <div class="ev-elpris-rutor">
         <div class="ev-elpris-ruta" style="--ton:#fbbf24">
           <div class="ev-elpris-etikett">⚡ Spotpris ${zon}</div>
-          <div class="ev-elpris-varde">${spot != null ? `${kr(spot)} <small>kr/kWh</small>` : '…'}</div>
-          <div class="ev-elpris-not">${spot != null ? 'Före skatt, nätavgift och moms' : 'Hämtar elpriset…'}${zonJmf}</div>
+          <div class="ev-elpris-varde">${spot != null ? `${kr(spot * 1.25)} <small>kr/kWh</small>` : '…'}</div>
+          <div class="ev-elpris-not">${spot != null ? 'Inkl. moms, före skatt och nätavgift' : 'Hämtar elpriset…'}${zonJmf}</div>
         </div>
         <div class="ev-elpris-ruta" style="--ton:#86efac">
           <div class="ev-elpris-etikett">🏠 Hemmaladdning, ${eget != null ? 'ditt pris' : 'snitt just nu'}</div>
@@ -4308,8 +4399,27 @@
         </div>
       </div>
       ${jmf}
-      <div class="ev-elpris-kalla">Spotpris från <a href="https://www.elprisetjustnu.se" target="_blank" rel="noopener">elprisetjustnu.se</a>.
+      <div class="ev-elpris-kalla"><strong>Alla priser inkl. moms.</strong> Spotpris från <a href="https://www.elprisetjustnu.se" target="_blank" rel="noopener">elprisetjustnu.se</a>.
         Hemmapriset räknar med energiskatt ${Math.round(skattKr * 125)} öre och typisk rörlig nätavgift ${Math.round(elnatKr * 125)} öre per kWh inkl. moms${ek.kontrollerad ? ' (kontrollerat ' + esc(ek.kontrollerad) + ')' : ''}; ditt elnätsbolag och elavtal avgör exakt pris.</div>`;
+  }
+
+  /**
+   * Reserv för remsans publika ruta: närmaste snabbladdare för positionen ur
+   * /api/charging-price. En gång per position; ett tomt svar sparas också, så remsan inte
+   * frågar om och om igen.
+   */
+  function hamtaNarmastLaddare(nyckel) {
+    if (state.narmastHamtar === nyckel) return;
+    state.narmastHamtar = nyckel;
+    fetch(`${API}/api/charging-price?lat=${state.lat}&lon=${state.lon}`)
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        state.narmastLaddare = d && d.source === 'nearest-station' && d.station && d.priceKr > 0
+          ? { nyckel, namn: d.station, km: d.distanceKm, kw: d.maxKw ? Math.round(d.maxKw) : null, kr: d.priceKr, snitt: false }
+          : { nyckel };
+      })
+      .catch(() => { state.narmastLaddare = { nyckel }; })
+      .finally(() => { state.narmastHamtar = null; evElprisRemsa(); });
   }
 
   /** Användarens eget elpris i kr/kWh, eller null. Rimlighetsspärr 0,10–10 kr. */

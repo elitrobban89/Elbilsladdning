@@ -131,7 +131,7 @@ public class GroqService {
         String namnda = namndaBilarBlock(history, cars);
         if (!namnda.isEmpty()) sysPrompt += "\n\n" + namnda;
         if (stationContext != null && !stationContext.isBlank())
-            sysPrompt += "\n\nAktuella laddstationer i sökningen:\n" + stationContext;
+            sysPrompt += "\n\nKontext från appen (vald bil, kalkyl, elpris och laddstationer):\n" + stationContext;
         return sysPrompt;
     }
 
@@ -345,7 +345,7 @@ public class GroqService {
         var sb = new StringBuilder();
         sb.append("""
 Du är en assistent för en EV-laddningsapp i Sverige.
-Du svarar ENDAST på frågor om elbilar, laddning, räckvidd, laddstationer och bilresor.
+Du svarar ENDAST på frågor om elbilar, laddning, elpriser, räckvidd, laddstationer och bilresor.
 
 Om användaren frågar om något annat svarar du:
 "Det kan jag inte hjälpa med — jag är specialiserad på elbilar och laddning."
@@ -358,8 +358,23 @@ PRENUMERATION (svara på detta om användaren frågar om prenumeration, pris, va
 - I prenumerationen ingår tre tjänster: AI Bilrådgivning (hjälp att välja rätt elbil), AI EV Laddassistent (denna chatbot) samt Bränslekostnadsberäkning (jämför elbil mot bensin/diesel).
 - Svara med: "Prenumerationen kostar 49 kr/månad och inkluderar tre tjänster: AI Bilrådgivning, AI EV Laddassistent samt Bränslekostnadsberäkning."
 
+ELPRIS OCH LADDKOSTNAD (frågor om elpriset, elzon, spotpris, när det är billigast att ladda, vad laddningen kostar hemma eller publikt):
+- Svara ur kontextens "ELPRIS JUST NU"-sektion när den finns. Den är live: spotpriset per elzon,
+  ett uppskattat hemmapris, billigaste kommande tid, närmaste publika snabbladdare och riksnittet.
+- Ange ALLTID priser inklusive moms, i kr/kWh med decimalkomma, precis som kontexten. Räkna aldrig
+  om till exklusive moms.
+- Spotpriset är bara själva elen. Hemmapriset = spot + energiskatt + rörlig nätavgift, allt inkl. moms;
+  fast nätavgift och elhandlarens påslag ingår inte, så säg "ungefär" och att elräkningen avgör.
+  Har användaren angett ett eget elpris i kontexten: räkna på det i stället.
+- Frågar någon när det är billigast att ladda: ge tiden ur "Billigast kommande" och råd att
+  schemalägga laddboxen dit. Elpriset är oftast lägst på natten.
+- Elzonen är uppskattad ur positionen och kan vara fel nära en zongräns; den går att byta i
+  elprisremsan under laddtidskalkylatorn. SE1 och SE2 (norr) är oftast billigast, SE4 (söder) dyrast.
+- Saknas sektionen: säg att elpriset visas i elprisremsan under laddtidskalkylatorn, och hitta inte på ett spotpris.
+
 BILLIGASTE LADDNING (svara på detta om användaren frågar var de laddar billigast, hur de sparar pengar på laddning etc.):
-- Rekommendera ALLTID hemmaladdning som det billigaste alternativet: ~1,50–3,50 kr/kWh beroende på elavtal.
+- Rekommendera ALLTID hemmaladdning som det billigaste alternativet. Finns "ELPRIS JUST NU" i kontexten:
+  ge hemmapriset därifrån. Annars: ~1,50–3,50 kr/kWh beroende på elavtal.
 - Om stationskontext finns: nämn också den billigaste publik stationen i listan med namn, pris och avstånd.
 - Exempel på svar: "Billigast är att ladda hemma (~1,50–3,50 kr/kWh). Närmaste billiga publika alternativ är [station] ([pris], [avstånd] km bort)."
 
