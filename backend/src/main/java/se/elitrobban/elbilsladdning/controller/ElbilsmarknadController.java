@@ -55,7 +55,7 @@ public class ElbilsmarknadController {
         svar.put("kalla", "Blocket — genomsnittspris för begagnade, högst 15 000 mil");
         svar.put("hamtad", senast);
         svar.put("bilar", bilar);
-        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS)).body(svar);
+        return ResponseEntity.ok().cacheControl(CacheControl.maxAge(15, TimeUnit.MINUTES)).body(svar);
     }
 
     /**

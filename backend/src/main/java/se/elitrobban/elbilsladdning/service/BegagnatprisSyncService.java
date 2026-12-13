@@ -59,8 +59,34 @@ public class BegagnatprisSyncService {
     static final int MAX_FEL_I_FOLJD = 5;
     /** Sidor à 50 annonser för en modell med flera versioner. En version räcker en sida. */
     static final int MAX_SIDOR = 4;
-    /** Räknemetoden. 2 = per version (2026-12-13). Rader med lägre metod hämtas om. */
-    static final int METOD = 2;
+    /** Räknemetoden. 2 = per version, 3 = med generationernas årsgränser (båda 2026-12-13). Rader med lägre metod hämtas om. */
+    static final int METOD = 3;
+
+    /**
+     * Generationer som billistan skriver i namnet, med första årsmodellen. En annons för en äldre
+     * årsmodell kan aldrig vara den generationen: före gränsen fick "Tesla Model 3 Performance
+     * (Highland)" 280 tkr ur annonser för 2019–2023 års Performance, som säger samma ord och har
+     * nästan samma räckvidd.
+     */
+    static final Map<String, Integer> GENERATION_FRAN = Map.of(
+            "(highland)", 2024,      // Model 3 Highland, årsmodell 2024
+            "(juniper", 2025,        // Model Y Juniper, även "(Juniper - Tesla 4680)"
+            "(tu2025)", 2025);       // Renault Scenic efter uppdateringen 2025
+
+    /** Första årsmodellen för versionen enligt namnet, eller null när namnet inte säger något. */
+    static Integer forstaArsmodell(String namn) {
+        String n = namn.toLowerCase();
+        for (Map.Entry<String, Integer> e : GENERATION_FRAN.entrySet()) {
+            if (n.contains(e.getKey())) return e.getValue();
+        }
+        return null;
+    }
+
+    private static boolean ratGeneration(JsonNode annons, CarSpec c) {
+        Integer fran = forstaArsmodell(c.name());
+        if (fran == null || !annons.path("year").isNumber()) return true;
+        return annons.path("year").asInt(0) >= fran;
+    }
     /** Batteri och räckvidd får skilja så mycket mellan annonsen och databasen (brutto/netto, WLTP-revisioner). */
     static final double TOLERANS = 0.10;
 
@@ -103,8 +129,17 @@ public class BegagnatprisSyncService {
             long nu = System.currentTimeMillis();
             Map<String, EvBegagnatpris> finns = repo.findAll().stream()
                     .collect(Collectors.toMap(EvBegagnatpris::getBil, p -> p, (a, b) -> a));
+            List<CarSpec> bilar = carSpecService.getCars();
+            // Rader för bilar som inte längre finns i listan tas bort — t.ex. "MG ZS EV" efter att
+            // den döptes om till "MG ZS EV Long Range" (2026-12-13).
+            Set<String> namn = bilar.stream().map(CarSpec::name).collect(Collectors.toSet());
+            List<String> borta = finns.keySet().stream().filter(b -> !namn.contains(b)).toList();
+            if (!borta.isEmpty() && !namn.isEmpty()) {
+                repo.deleteAllById(borta);
+                log.info("Begagnatpriser: {} rader för bilar som inte längre finns borttagna", borta.size());
+            }
             Map<String, List<CarSpec>> perSokord = new LinkedHashMap<>();
-            for (CarSpec c : carSpecService.getCars()) {
+            for (CarSpec c : bilar) {
                 perSokord.computeIfAbsent(ElbilsmarknadService.sokord(c.name()), k -> new ArrayList<>()).add(c);
             }
             perSokord.values().removeIf(grupp -> grupp.stream().allMatch(c -> {
@@ -169,7 +204,8 @@ public class BegagnatprisSyncService {
     static List<EvBegagnatpris> raknaGrupp(List<CarSpec> grupp, List<JsonNode> nya, List<JsonNode> beg, long tid) {
         List<EvBegagnatpris> rader = new ArrayList<>();
         for (CarSpec c : grupp) {
-            List<JsonNode> mina = ElbilsmarknadService.begagnadeFor(c.name(), c.priceKr() > 0, nya, beg);
+            List<JsonNode> mina = ElbilsmarknadService.begagnadeFor(c.name(), c.priceKr() > 0, nya, beg).stream()
+                    .filter(a -> ratGeneration(a, c)).toList();
             List<JsonNode> version = grupp.size() == 1 ? mina : mina.stream()
                     .filter(a -> {
                         Set<String> v = versionerFor(a, grupp);
@@ -204,6 +240,9 @@ public class BegagnatprisSyncService {
      */
     static Set<String> versionerFor(JsonNode annons, List<CarSpec> versioner) {
         List<CarSpec> kand = new ArrayList<>(versioner);
+        // Årsmodellen först: en 2021:a kan inte vara en Highland, hur väl orden än stämmer.
+        kand.removeIf(c -> !ratGeneration(annons, c));
+        if (kand.isEmpty()) return Set.of();
         String text = annons.path("model_specification").asString("");
         if ("undefined".equals(text)) text = "";
 

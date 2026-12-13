@@ -45,8 +45,12 @@ class BegagnatprisSyncServiceTest {
     }
 
     private static JsonNode annons(String make, String model, int pris, String spec, Integer rackvidd) {
+        return annons(make, model, pris, spec, rackvidd, 2020);
+    }
+
+    private static JsonNode annons(String make, String model, int pris, String spec, Integer rackvidd, int ar) {
         return JSON.readTree("{\"id\":\"a" + ID.incrementAndGet() + "\",\"make\":\"" + make + "\",\"model\":\"" + model
-                + "\",\"fuel\":\"El\",\"price\":{\"amount\":" + pris + "},\"year\":2020,\"mileage\":5000"
+                + "\",\"fuel\":\"El\",\"price\":{\"amount\":" + pris + "},\"year\":" + ar + ",\"mileage\":5000"
                 + ",\"model_specification\":\"" + spec + "\""
                 + (rackvidd == null ? "" : ",\"driving_range\":" + rackvidd) + "}");
     }
@@ -112,6 +116,30 @@ class BegagnatprisSyncServiceTest {
                 .containsExactly("Tesla Model 3 Standard Range Plus 55 kWh");
         assertThat(BegagnatprisSyncService.versionerFor(annons("Tesla", "Model 3", 330_000, "Long Range AWD Pano Drag", null), MODEL_3))
                 .containsExactly("Tesla Model 3 Long Range 82 kWh");
+    }
+
+    @Test
+    void raderForBilarSomInteFinnsLangreTasBort() {
+        when(cars.getCars()).thenReturn(List.of(bil("MG ZS EV Long Range", 72.6, 440, 300_000)));
+        long nu = System.currentTimeMillis();
+        when(repo.findAll()).thenReturn(List.of(
+                new EvBegagnatpris("MG ZS EV", 50, 173_000, 170_000, 129_800, 2020, 2022, nu),
+                new EvBegagnatpris("MG ZS EV Long Range", 32, 237_000, 235_000, 199_000, 2021, 2024, nu, "version", BegagnatprisSyncService.METOD)));
+
+        synk.synka();
+        verify(repo).deleteAllById(List.of("MG ZS EV"));
+    }
+
+    @Test
+    void enGammalPerformanceArIngenHighland() {
+        // 2021 års Model 3 Performance säger samma ord som Highland-versionen, men Highland kom 2024.
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Tesla", "Model 3", 280_000, "Performance AWD Pano", 547, 2021), MODEL_3))
+                .doesNotContain("Tesla Model 3 Performance (Highland)");
+        assertThat(BegagnatprisSyncService.versionerFor(annons("Tesla", "Model 3", 480_000, "Performance AWD", 600, 2024), MODEL_3))
+                .containsExactly("Tesla Model 3 Performance (Highland)");
+        assertThat(BegagnatprisSyncService.forstaArsmodell("Tesla Model Y Premium RWD (Juniper - Tesla 4680)")).isEqualTo(2025);
+        assertThat(BegagnatprisSyncService.forstaArsmodell("Renault Scenic E-Tech EV87 220hp (TU2025)")).isEqualTo(2025);
+        assertThat(BegagnatprisSyncService.forstaArsmodell("Tesla Model 3 Long Range 82 kWh")).isNull();
     }
 
     @Test

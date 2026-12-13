@@ -36,7 +36,7 @@ class ElbilsmarknadControllerTest {
 
         mvc.perform(get("/api/car-market/begagnat"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "max-age=3600"))
+                .andExpect(header().string("Cache-Control", "max-age=900"))
                 .andExpect(jsonPath("$.hamtad").value(1_797_000_000_000L))
                 .andExpect(jsonPath("$.bilar['MG ZS EV'].snittKr").value(155_000))
                 .andExpect(jsonPath("$.bilar['MG ZS EV'].antal").value(50))
