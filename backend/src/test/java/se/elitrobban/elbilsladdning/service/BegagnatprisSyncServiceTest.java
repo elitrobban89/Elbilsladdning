@@ -115,6 +115,25 @@ class BegagnatprisSyncServiceTest {
     }
 
     @Test
+    void ordSomUpprepasIAnnonsenGarBra() {
+        // "M Sport M" — Set.of kastade på dubbletten och stoppade hela körningen efter BMW i3.
+        List<CarSpec> i4 = List.of(bil("BMW i4 eDrive40", 81, 590, 0), bil("BMW i4 M50", 81, 520, 0));
+        assertThat(BegagnatprisSyncService.versionerFor(annons("BMW", "i4", 450_000, "M50 M Sport M Sport Drag", null), i4))
+                .containsExactly("BMW i4 M50");
+    }
+
+    @Test
+    void ettFelIEnModellStopparInteResten() {
+        when(cars.getCars()).thenReturn(List.of(bil("Marke0 Modell", 50, 400, 400_000), bil("Marke1 Modell", 50, 400, 400_000)));
+        when(repo.findAll()).thenReturn(List.of());
+        when(blocket.elbilsannonser(anyString(), anyInt(), anyInt())).thenReturn(List.of());
+        when(repo.saveAll(anyList())).thenThrow(new IllegalStateException("trasig rad")).thenReturn(List.of());
+
+        synk.synka();
+        verify(repo, times(2)).saveAll(anyList());
+    }
+
+    @Test
     void mgZsEvLongRangeOchStandardRangeBlandasInteIhop() {
         List<CarSpec> mg = List.of(bil("MG ZS EV Long Range", 72.6, 440, 300_000), bil("MG ZS EV 44.5 kWh", 44.5, 263, 0));
         assertThat(BegagnatprisSyncService.versionerFor(annons("MG", "ZS", 254_800, "EV Long Range 70 kWh LUXURY Panorama", 440), mg))

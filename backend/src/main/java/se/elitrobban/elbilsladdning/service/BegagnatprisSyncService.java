@@ -130,9 +130,15 @@ public class BegagnatprisSyncService {
                     continue;
                 }
                 felIFoljd = 0;
-                List<EvBegagnatpris> rader = raknaGrupp(grupp, nya, beg, System.currentTimeMillis());
-                repo.saveAll(rader);
-                sparade += rader.size();
+                // Ett fel i en modell får inte stoppa resten: förut avbröt ett undantag hela
+                // körningen, och varje omstart fastnade på samma modell.
+                try {
+                    List<EvBegagnatpris> rader = raknaGrupp(grupp, nya, beg, System.currentTimeMillis());
+                    repo.saveAll(rader);
+                    sparade += rader.size();
+                } catch (RuntimeException ex) {
+                    log.warn("Begagnatpriser: {} hoppades över — {}", e.getKey(), ex.toString());
+                }
             }
             log.info("Begagnatpriser: {} bilar uppdaterade", sparade);
             return sparade;
@@ -221,7 +227,9 @@ public class BegagnatprisSyncService {
 
         if (kand.size() > 1 && !text.isBlank()) {
             String annonsNorm = " " + ElbilsmarknadService.norm(text) + " ";
-            Set<String> annonsOrd = Set.of(annonsNorm.trim().split(" "));
+            // INTE Set.of: den kastar på dubbletter, och annonser upprepar ord ("M Sport M").
+            // Det stoppade hela första körningen 2026-12-13 efter BMW i3.
+            Set<String> annonsOrd = new java.util.HashSet<>(Arrays.asList(annonsNorm.trim().split(" ")));
             Map<CarSpec, List<String>> ord = new LinkedHashMap<>();
             for (CarSpec c : kand) ord.put(c, Arrays.asList(ElbilsmarknadService.norm(c.name()).split(" ")));
             Set<String> gemensamma = new LinkedHashSet<>(ord.get(kand.get(0)));
