@@ -161,7 +161,7 @@
     }, TAK_MS);
   })();
 
-  let state = { lat: null, lon: null, city: "", sort: "speed", carIndex: null, cars: [], filter: "all", operatorFilter: null, lastData: null, lastRoute: null, lastCalc: null, favorites: [], evSalesRank: [], stationsOpen: false, valueRetention: [], valueRetentionKalla: "", laddpriser: null, elzoner: [], elprisZon: {}, elprisHamtar: {}, elkostnad: null, vroomTopp: null, vroomNyheter: null, bilvideor: null };
+  let state = { lat: null, lon: null, city: "", sort: "speed", carIndex: null, cars: [], filter: "all", operatorFilter: null, lastData: null, lastRoute: null, lastCalc: null, favorites: [], evSalesRank: [], stationsOpen: false, valueRetention: [], valueRetentionKalla: "", laddpriser: null, elzoner: [], elprisZon: {}, elprisHamtar: {}, elkostnad: null, vroomTopp: null, vroomNyheter: null, bilvideor: null, begPris: null, vardeFakta: null };
   // ===== PRISLOGIK BÖRJAR — ren, testas av backend/src/test/js/pris-prov.js =====
   //
   // Låg förut inline på TRE ställen (stationskorten, chattens stationskontext och
@@ -1485,6 +1485,17 @@
 
   const markesvaljare = skapaMarkesvaljare();
 
+  // Begagnatpriset från Blocket för alla bilar (genomsnitt, minst 3 annonser), till
+  // jämförelsetabellerna. Kommer det efter att resultaten ritats ritas de om en gång.
+  fetch(API + "/api/car-market/begagnat")
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || !d.bilar) return;
+      state.begPris = d;
+      if (state.lastData) renderResults(state.lastData);
+    })
+    .catch(() => {});
+
   fetch(API + "/api/cars")
     .then(r => r.json())
     .then(cars => {
@@ -1687,7 +1698,7 @@
                 ? ` · ${d.begagnad.arsmodellFran}`
                 : ` · ${d.begagnad.arsmodellFran}–${d.begagnad.arsmodellTill}`)
             : "";
-          delar.push(`<span class="ev-spec-badge badge-price" title="Begagnade till salu på Blocket idag, högst 15 000 mil. Billigaste ${tkr(d.begagnad.billigastKr)}.">🔁 Begagnad ~${tkr(d.begagnad.medianKr)} (${d.begagnad.antal} st${ar})</span>`);
+          delar.push(`<span class="ev-spec-badge badge-price" title="Genomsnittspris för begagnade till salu på Blocket idag, högst 15 000 mil. Median ${tkr(d.begagnad.medianKr)}, billigaste ${tkr(d.begagnad.billigastKr)}.">🔁 Begagnad snitt ~${tkr(d.begagnad.snittKr || d.begagnad.medianKr)} (${d.begagnad.antal} st${ar})</span>`);
         }
         if (delar.length) {
           rad.innerHTML = delar.join("") + `<span class="ev-spec-badge badge-con" title="${esc(d.kalla || "Blocket")}">Källa: Blocket</span>`;
@@ -1918,7 +1929,7 @@
 
   function renderResults(data) {
     state.lastData = data;
-    const { carName, stations, recommendation, carFact } = data;
+    const { carName, stations, recommendation } = data;
 
     const uniqueOps = [...new Set(
       stations
@@ -1998,7 +2009,35 @@
 
     if (state.carIndex !== null && state.cars.length > 0) {
       const selectedName = state.cars[state.carIndex]?.name;
-      const allValid = state.cars.filter(c => c.priceKr > 0 && c.rangeKm > 0);
+      // PRISET I TABELLERNA ÄR BEGAGNATPRISET PÅ BLOCKET (2026-12-13): genomsnittet av
+      // annonserna, högst 15 000 mil. Förut stod ev_spec.price_kr här, ett europeiskt listpris
+      // omräknat från euro och aldrig uppdaterat — MG ZS EV 300 tkr och Renault Zoe 270 tkr,
+      // medan en begagnad kostar runt 155 tkr. En bil utan minst tre annonser får inget pris
+      // ("–") hellre än ett påhittat, och räknas inte med i km per 100 000 kr.
+      const begKr = name => {
+        const p = state.begPris && state.begPris.bilar && state.begPris.bilar[name];
+        return p && p.snittKr > 0 ? p.snittKr : null;
+      };
+      const medRackvidd = state.cars.filter(c => c.rangeKm > 0);
+      const medBegPris  = medRackvidd.filter(c => begKr(c.name));
+      const prisKalla = state.begPris
+        ? 'Pris = genomsnittet för begagnade på Blocket (högst 15 000 mil), uppdateras varje vecka. – betyder färre än tre annonser.'
+        : 'Begagnatpriserna från Blocket hämtas…';
+      const tkrText = kr => Math.round(kr / 1000).toLocaleString('sv-SE') + ' tkr';
+      const kostar = kr => kr ? ` – begagnad kostar den ~${tkrText(kr)} i snitt på Blocket.` : ' – inga begagnade till salu på Blocket just nu.';
+
+      // Värdemeningen räknas här och inte i backenden, så att den bygger på samma priser som
+      // tabellen under den. Chatten får samma mening (state.vardeFakta).
+      const vardeLista = medBegPris
+        .map(c => ({ name: c.name, val: Math.round(c.rangeKm * 100000 / begKr(c.name)), price: begKr(c.name) }))
+        .sort((a, b) => b.val - a.val);
+      const minPlats = vardeLista.findIndex(c => c.name === selectedName);
+      const vardeFakta = vardeLista.length
+        ? (minPlats >= 0
+            ? `${selectedName} ger ${vardeLista[minPlats].val} km per 100 000 kr begagnad (~${tkrText(vardeLista[minPlats].price)} i snitt) – placering ${minPlats + 1} av ${vardeLista.length} bilar. Bäst värde: ${vardeLista[0].name} (${vardeLista[0].val} km/100 tkr).`
+            : `Bäst värde begagnad: ${vardeLista[0].name} med ${vardeLista[0].val} km per 100 000 kr (~${tkrText(vardeLista[0].price)} i snitt).`)
+        : null;
+      state.vardeFakta = vardeFakta;
 
       // Uppmätt förbrukning ur Autocars "vardagstest", refererat av Vi Bilägare 2026-08-17:
       // https://www.vibilagare.se/nyheter/volvo-ex30-sticker-ut-en-av-de-torstigaste-elbilarna
@@ -2050,27 +2089,29 @@
         },
         {
           icon: '📊', label: 'Räckvidd per 100 000 kr', colHeader: 'km/100 tkr',
-          data: allValid.map(c => ({ name: c.name, val: Math.round(c.rangeKm * 100000 / c.priceKr), price: c.priceKr })).sort((a, b) => b.val - a.val),
+          data: vardeLista, kalla: prisKalla,
           formatVal: v => `${v} km`,
-          factFn: (best) => carFact || `Bäst värde för pengarna: ${best.name} med ${best.val} km per 100 000 kr.`
+          factFn: () => vardeFakta
         },
         {
           icon: '⚡', label: 'Snabbast DC-laddning', colHeader: 'DC max',
-          data: state.cars.filter(c => c.maxDcKw > 0 && c.priceKr > 0).map(c => ({ name: c.name, val: c.maxDcKw, price: c.priceKr })).sort((a, b) => b.val - a.val),
+          data: state.cars.filter(c => c.maxDcKw > 0).map(c => ({ name: c.name, val: c.maxDcKw, price: begKr(c.name) })).sort((a, b) => b.val - a.val),
+          kalla: prisKalla,
           formatVal: v => `${v} kW`,
-          factFn: (best) => `Snabbaste DC-laddning: ${best.name} med ${best.val} kW – kostar ${(best.price / 1000).toFixed(0)} 000 kr.`
+          factFn: (best) => `Snabbaste DC-laddning: ${best.name} med ${best.val} kW${kostar(best.price)}`
         },
         {
           icon: '🛣️', label: 'Längst räckvidd (WLTP)', colHeader: 'Räckvidd',
-          data: allValid.map(c => ({ name: c.name, val: c.rangeKm, price: c.priceKr })).sort((a, b) => b.val - a.val),
+          data: medRackvidd.map(c => ({ name: c.name, val: c.rangeKm, price: begKr(c.name) })).sort((a, b) => b.val - a.val),
+          kalla: prisKalla,
           formatVal: v => `${v} km`,
-          factFn: (best) => `Längst räckvidd: ${best.name} med ${best.val} km WLTP – kostar ${(best.price / 1000).toFixed(0)} 000 kr.`
+          factFn: (best) => `Längst räckvidd: ${best.name} med ${best.val} km WLTP${kostar(best.price)}`
         },
         {
           icon: '🎯', kind: 'wltp', label: 'WLTP vs verklig räckvidd', colHeader: 'Tappar',
-          data: allValid.map(c => {
+          data: medRackvidd.map(c => {
             const real = Math.round(c.rangeKm * 0.85);
-            return { name: c.name, val: c.rangeKm - real, price: c.priceKr, wltp: c.rangeKm, real };
+            return { name: c.name, val: c.rangeKm - real, price: begKr(c.name), wltp: c.rangeKm, real };
           }).sort((a, b) => b.val - a.val),
           formatVal: v => `-${v} km`,
           factFn: (best) => `Störst skillnad: ${best.name} – WLTP ${best.wltp} km men ~${best.real} km verklig räckvidd (tappar ~${best.val} km). Alla bilar beräknas med 85% av WLTP som tumregel.`
@@ -2111,7 +2152,7 @@
               <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
               <td style="${td}">${namn}</td>
               <td style="${td}text-align:right;color:#1d4ed8;">${formatVal(c.val)}</td>
-              <td style="${td}text-align:right;color:#374151;">${(c.price / 1000).toFixed(0)} tkr</td>
+              <td style="${td}text-align:right;color:#374151;">${c.price ? Math.round(c.price / 1000) + ' tkr' : '<span style="color:#9ca3af;">–</span>'}</td>
             </tr>`;
       };
 
@@ -2119,11 +2160,12 @@
         const { icon, label, colHeader, data, formatVal, factFn } = mode;
         if (!data.length) return '';
         const factText = factFn(data[0]);
+        const kallRad = mode.kalla ? `<div style="margin-top:6px;font-size:11.5px;color:#8ea3c7;">${mode.kalla}</div>` : '';
         // kind sätts explicit på moden. Förut lästes den ur ikonen (icon === '🎯'), vilket
         // band radlayouten till en emoji — en ikonändring hade tyst gett fel kolumner.
         const kind = mode.kind || 'default';
         const th1 = kind === 'wltp' ? 'WLTP' : colHeader;
-        const th2 = kind === 'wltp' ? '~Verklig' : kind === 'cons' ? 'kWh/mil' : kind === 'varde' ? 'Median idag' : 'Pris';
+        const th2 = kind === 'wltp' ? '~Verklig' : kind === 'cons' ? 'kWh/mil' : kind === 'varde' ? 'Median idag' : 'Begagnat';
         const rows = data.map((c, i) => buildRow(c, i + 1, c.name === selectedName, i % 2 === 1, kind, formatVal)).join('');
         // Finns den valda bilen inte i just den här listan säger rutan det, i stället för att
         // låta läsaren leta efter en rad som inte finns.
@@ -2152,7 +2194,7 @@
                 </table>
               </div>
             </div>
-            ${saknas}
+            ${saknas}${kallRad}
           </div>
         </div>`;
       }).filter(Boolean).join('');
@@ -4001,7 +4043,7 @@
     const cheapest = stationsSorted.filter(s => s.priceKr).sort((a, b) => a.priceKr - b.priceKr)[0];
     if (cheapest) contextParts.push("Billigaste publik station: " + cheapest.name + " (" + (cheapest.chargepricePerKwh || cheapest.usageCost) + ", " + cheapest.distanceKm.toFixed(1) + " km bort)");
     if (d.recommendation) contextParts.push("AI-rekommendation: " + d.recommendation);
-    if (d.carFact) contextParts.push("Faktaruta visad: " + d.carFact);
+    if (state.vardeFakta || d.carFact) contextParts.push("Faktaruta visad: " + (state.vardeFakta || d.carFact));
 
     const r = state.lastRoute;
     if (r) {

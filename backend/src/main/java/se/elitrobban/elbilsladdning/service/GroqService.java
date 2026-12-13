@@ -56,6 +56,14 @@ public class GroqService {
     @Autowired(required = false)
     private ElbilsmarknadService marknad;
 
+    /**
+     * Begagnatsnittet från Blocket för alla bilar, till topplistorna i prompten (2026-12-13):
+     * samma priser som appens jämförelsetabeller, så att chatten och tabellerna säger samma sak.
+     * Valfri av samma skäl som {@link #marknad}; utan den står det gamla ca-nypriset kvar.
+     */
+    @Autowired(required = false)
+    private BegagnatprisSyncService begagnatpris;
+
     public record GroqResult(String recommendation, String funFact) {}
 
     public boolean isQuotaExceeded() {
@@ -198,7 +206,7 @@ public class GroqService {
         }
         if (beg.antal() > 0) {
             sb.append(" | BEGAGNAD på Blocket idag: från ").append(beg.billigastKr() / 1000)
-              .append(" tkr, median ").append(beg.medianKr() / 1000)
+              .append(" tkr, snitt ").append(beg.snittKr() / 1000)
               .append(" tkr (").append(beg.antal()).append(" annonser");
             if (beg.arsmodellFran() != null) {
                 sb.append(", årsmodell ").append(beg.arsmodellFran()).append("–").append(beg.arsmodellTill());
@@ -342,6 +350,8 @@ public class GroqService {
     }
 
     String buildChatSystemPrompt(List<CarSpec> cars) {
+        Map<String, se.elitrobban.elbilsladdning.model.EvBegagnatpris> beg =
+                begagnatpris == null ? Map.of() : begagnatpris.visbara();
         var sb = new StringBuilder();
         sb.append("""
 Du är en assistent för en EV-laddningsapp i Sverige.
@@ -412,6 +422,8 @@ BUDGET-REGLER (följ dessa exakt):
   VW ID.3 ~290 tkr) OCH nämn att begagnade kan ge mer för pengarna.
 - Rekommendera ALDRIG en bil till mer än 1,3x budgeten utan att tydligt säga att den är över budget.
 - Om du föreslår en begagnad bil, säg "begagnad [modell] (~XX–YY tkr)" med prisintervall.
+- Finns bilens begagnatsnitt från Blocket i BILDATA eller under NÄMNDA BILAR, utgå från DET —
+  modellnamnen och intervallen ovan är bara reserv när Blocket-priset saknas.
 
 """)
           // Talet var hårdkodat till 73 medan tabellen bar 520 rader. En prompt som säger fel
@@ -419,29 +431,62 @@ BUDGET-REGLER (följ dessa exakt):
           .append("BILDATA (" + cars.size() + " modeller i databasen, topplistor nedan):\n")
           // tkr-beloppen nedan är europeiska listpriser i euro, omräknade — inte svenska priser.
           // De svenska står på Blocket-raderna under NÄMNDA BILAR när bilen nämnts.
-          .append("OBS: tkr i topplistorna är ungefärliga nypriser (europeiskt listpris omräknat), inte svenska"
+          .append(beg.isEmpty()
+              ? "OBS: tkr i topplistorna är ungefärliga nypriser (europeiskt listpris omräknat), inte svenska"
                 + " priser. Säg \"ca\" om dem. Svenska ny- och begagnatpriser från Blocket står under"
-                + " NÄMNDA BILAR när de finns.\n\n");
+                + " NÄMNDA BILAR när de finns.\n\n"
+              : "OBS: tkr i topplistorna är GENOMSNITTSPRISET FÖR BEGAGNADE på Blocket idag (högst 15 000 mil,"
+                + " minst " + BegagnatprisSyncService.MIN_ANNONSER + " annonser), samma priser som appens"
+                + " jämförelsetabeller. Använd dem när du anger vad en bil kostar, och säg att det är begagnatpris"
+                + " på Blocket. \"inga begagnade på Blocket\" betyder för få annonser — hitta då inte på ett pris."
+                + " Databasens gamla listpriser (europeiska, omräknade) får du inte använda som pris.\n\n");
 
         sb.append("Snabbaste DC-laddning:\n");
-        cars.stream().filter(c -> c.maxDcKw() > 0 && c.priceKr() > 0)
-            .sorted((a, b) -> Double.compare(b.maxDcKw(), a.maxDcKw())).limit(5)
-            .forEach(c -> sb.append(String.format("  %s: %d kW DC, %d tkr, %s kWh batteri%n",
-                c.name(), (int) c.maxDcKw(), c.priceKr() / 1000, tal(c.batteryKwh()))));
+        if (beg.isEmpty()) {
+            cars.stream().filter(c -> c.maxDcKw() > 0 && c.priceKr() > 0)
+                .sorted((a, b) -> Double.compare(b.maxDcKw(), a.maxDcKw())).limit(5)
+                .forEach(c -> sb.append(String.format("  %s: %d kW DC, %d tkr, %s kWh batteri%n",
+                    c.name(), (int) c.maxDcKw(), c.priceKr() / 1000, tal(c.batteryKwh()))));
 
-        sb.append("\nLängst räckvidd (WLTP):\n");
-        cars.stream().filter(c -> c.rangeKm() > 0 && c.priceKr() > 0)
-            .sorted((a, b) -> Integer.compare(b.rangeKm(), a.rangeKm())).limit(5)
-            .forEach(c -> sb.append(String.format("  %s: %d km, %d tkr, %s kWh batteri%n",
-                c.name(), c.rangeKm(), c.priceKr() / 1000, tal(c.batteryKwh()))));
+            sb.append("\nLängst räckvidd (WLTP):\n");
+            cars.stream().filter(c -> c.rangeKm() > 0 && c.priceKr() > 0)
+                .sorted((a, b) -> Integer.compare(b.rangeKm(), a.rangeKm())).limit(5)
+                .forEach(c -> sb.append(String.format("  %s: %d km, %d tkr, %s kWh batteri%n",
+                    c.name(), c.rangeKm(), c.priceKr() / 1000, tal(c.batteryKwh()))));
 
-        sb.append("\nBäst värde (km per 100 000 kr):\n");
-        cars.stream().filter(c -> c.rangeKm() > 0 && c.priceKr() > 0)
-            .sorted((a, b) -> Double.compare(
-                b.rangeKm() * 100_000.0 / b.priceKr(),
-                a.rangeKm() * 100_000.0 / a.priceKr())).limit(5)
-            .forEach(c -> sb.append(String.format("  %s: %d km/100tkr, %d tkr%n",
-                c.name(), (int)(c.rangeKm() * 100_000.0 / c.priceKr()), c.priceKr() / 1000)));
+            sb.append("\nBäst värde (km per 100 000 kr):\n");
+            cars.stream().filter(c -> c.rangeKm() > 0 && c.priceKr() > 0)
+                .sorted((a, b) -> Double.compare(
+                    b.rangeKm() * 100_000.0 / b.priceKr(),
+                    a.rangeKm() * 100_000.0 / a.priceKr())).limit(5)
+                .forEach(c -> sb.append(String.format("  %s: %d km/100tkr, %d tkr%n",
+                    c.name(), (int)(c.rangeKm() * 100_000.0 / c.priceKr()), c.priceKr() / 1000)));
+        } else {
+            // Begagnatsnittet från Blocket — samma tal som appens jämförelsetabeller.
+            java.util.function.Function<CarSpec, String> pris = c -> {
+                var p = beg.get(c.name());
+                return p == null ? "inga begagnade på Blocket" : "begagnad ~" + (p.getSnittKr() / 1000) + " tkr i snitt";
+            };
+            cars.stream().filter(c -> c.maxDcKw() > 0)
+                .sorted((a, b) -> Double.compare(b.maxDcKw(), a.maxDcKw())).limit(5)
+                .forEach(c -> sb.append(String.format("  %s: %d kW DC, %s, %s kWh batteri%n",
+                    c.name(), (int) c.maxDcKw(), pris.apply(c), tal(c.batteryKwh()))));
+
+            sb.append("\nLängst räckvidd (WLTP):\n");
+            cars.stream().filter(c -> c.rangeKm() > 0)
+                .sorted((a, b) -> Integer.compare(b.rangeKm(), a.rangeKm())).limit(5)
+                .forEach(c -> sb.append(String.format("  %s: %d km, %s, %s kWh batteri%n",
+                    c.name(), c.rangeKm(), pris.apply(c), tal(c.batteryKwh()))));
+
+            sb.append("\nBäst värde begagnad (km per 100 000 kr, begagnatsnitt på Blocket):\n");
+            cars.stream().filter(c -> c.rangeKm() > 0 && beg.containsKey(c.name()))
+                .sorted((a, b) -> Double.compare(
+                    b.rangeKm() * 100_000.0 / beg.get(b.name()).getSnittKr(),
+                    a.rangeKm() * 100_000.0 / beg.get(a.name()).getSnittKr())).limit(5)
+                .forEach(c -> sb.append(String.format("  %s: %d km/100tkr, begagnad ~%d tkr i snitt%n",
+                    c.name(), (int) Math.round(c.rangeKm() * 100_000.0 / beg.get(c.name()).getSnittKr()),
+                    beg.get(c.name()).getSnittKr() / 1000)));
+        }
 
         sb.append("""
 

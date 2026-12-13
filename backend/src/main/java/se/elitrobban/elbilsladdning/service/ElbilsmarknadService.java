@@ -54,10 +54,16 @@ public class ElbilsmarknadService {
 
     public static final String KALLA = "Blocket — annonser för nya och begagnade elbilar";
 
-    /** Priser för ett urval annonser. {@code antal} är 0 när inget dugligt hittades. */
+    /**
+     * Priser för ett urval annonser. {@code antal} är 0 när inget dugligt hittades.
+     *
+     * <p>{@code snittKr} är genomsnittet av annonspriserna, och det är det appen visar för
+     * begagnade (2026-12-13): "vad kostar en begagnad i snitt" är frågan användaren ställer.
+     * Medianen finns kvar för värdetappslistan, som räknar procent på den.
+     */
     public record Prisdel(int antal, Integer medianKr, Integer billigastKr,
-                          Integer arsmodellFran, Integer arsmodellTill) {
-        static Prisdel tom() { return new Prisdel(0, null, null, null, null); }
+                          Integer arsmodellFran, Integer arsmodellTill, Integer snittKr) {
+        static Prisdel tom() { return new Prisdel(0, null, null, null, null, null); }
     }
 
     /** Ny och begagnad för en modell. {@code modell} är Blockets märke + modell, t.ex. "Volvo EX30". */
@@ -190,7 +196,8 @@ public class ElbilsmarknadService {
         List<Integer> ar = fynd.stream().map(Fynd::ar).filter(java.util.Objects::nonNull).toList();
         Integer fran = ar.isEmpty() ? null : Collections.min(ar);
         Integer till = ar.isEmpty() ? null : Collections.max(ar);
-        return new Prisdel(p.size(), p.get(p.size() / 2), p.get(0), fran, till);
+        int snitt = (int) Math.round(p.stream().mapToLong(Integer::longValue).average().orElse(0));
+        return new Prisdel(p.size(), p.get(p.size() / 2), p.get(0), fran, till, snitt);
     }
 
     private static Integer ar(JsonNode annons) {

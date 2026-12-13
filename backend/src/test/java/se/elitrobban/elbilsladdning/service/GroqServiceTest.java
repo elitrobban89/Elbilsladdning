@@ -30,6 +30,28 @@ class GroqServiceTest {
 
     // --- buildChatSystemPrompt ---
 
+    /**
+     * Chatten räknar på begagnatsnittet från Blocket, samma priser som jämförelsetabellerna
+     * (2026-12-13). MG ZS EV stod förut på databasens 300 tkr; begagnad kostar den ~155 tkr.
+     */
+    @Test
+    void topplistornaAnvanderBegagnatsnittetFranBlocket() {
+        GroqService s = new GroqService();
+        BegagnatprisSyncService beg = org.mockito.Mockito.mock(BegagnatprisSyncService.class);
+        org.mockito.Mockito.when(beg.visbara()).thenReturn(java.util.Map.of("MG ZS EV",
+                new se.elitrobban.elbilsladdning.model.EvBegagnatpris("MG ZS EV", 50, 155_000, 154_900, 129_800, 2020, 2022, 0L)));
+        org.springframework.test.util.ReflectionTestUtils.setField(s, "begagnatpris", beg);
+
+        String p = s.buildChatSystemPrompt(List.of(car("MG ZS EV", 7, 76, 320, 300_000),
+                car("Denza Z9GT", 22, 1000, 630, 1_348_000)));
+
+        assertThat(p).contains("GENOMSNITTSPRISET FÖR BEGAGNADE");
+        assertThat(p).contains("MG ZS EV: 320 km, begagnad ~155 tkr i snitt");
+        assertThat(p).contains("Denza Z9GT: 1000 kW DC, inga begagnade på Blocket");
+        assertThat(p).contains("MG ZS EV: 206 km/100tkr");
+        assertThat(p).doesNotContain("300 tkr").doesNotContain("1348 tkr");
+    }
+
     @Test
     void chattpromptenInnehallerReglerOchTopplistor() {
         List<CarSpec> cars = List.of(

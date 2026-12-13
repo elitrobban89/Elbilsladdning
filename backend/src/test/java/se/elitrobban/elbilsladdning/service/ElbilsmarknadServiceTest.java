@@ -146,6 +146,8 @@ class ElbilsmarknadServiceTest {
         assertThat(bild.ny().medianKr()).isEqualTo(460_000);
         assertThat(bild.begagnad().antal()).isEqualTo(3);
         assertThat(bild.begagnad().medianKr()).isEqualTo(340_000);
+        // Genomsnittet av 299 800, 340 000 och 380 000 — det appen visar för begagnade sedan 2026-12-13
+        assertThat(bild.begagnad().snittKr()).isEqualTo(339_933);
         assertThat(bild.begagnad().arsmodellFran()).isEqualTo(2024);
         assertThat(bild.begagnad().arsmodellTill()).isEqualTo(2025);
     }
