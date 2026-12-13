@@ -653,6 +653,42 @@
     // Namnbytesnotisen far amber, samma farg som appens ovriga "las har"-markorer
     ".ev-picker-model-alias{font-size:.68rem;color:rgba(251,191,36,.75);margin-top:2px;}" +
     ".ev-picker-tom{padding:22px 10px;text-align:center;font-size:.82rem;color:rgba(200,215,255,.45);}" +
+    // --- Uppsnyggningen 2026-12-13 ---
+    // Sökrutan hade width:100% PLUS sin padding och ram, och stack därför ut 26 px till
+    // höger om panelen — det var det som fick väljaren att se sned ut.
+    ".ev-picker-panel,.ev-picker-search{box-sizing:border-box;}" +
+    // Stegen ligger bredvid varandra och glider i sidled. Det dolda steget stack ut till
+    // vänster om panelen — kanten av märkesrutorna syntes bredvid modellistan. Panelen
+    // klipper nu, och det dolda steget göms helt när glidningen (0,32 s) är klar.
+    ".ev-picker-panel{overflow:hidden;}" +
+    ".ev-picker-step{transition:visibility 0s;}" +
+    ".ev-picker-at-models .ev-picker-brands,.ev-picker-steps:not(.ev-picker-at-models) .ev-picker-models{visibility:hidden;transition:visibility 0s linear .32s;}" +
+    ".ev-picker-chevron{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;"
+      + "background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);color:#93c5fd;font-size:.78rem;}" +
+    // Vald bil på avtryckaren: namnet på första raden, räckvidd och laddning på den andra.
+    ".ev-picker-vald{display:flex;flex-direction:column;gap:1px;}" +
+    ".ev-picker-vald-namn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0f4ff;font-weight:700;}" +
+    ".ev-picker-vald-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;font-weight:500;color:rgba(200,215,255,.55);}" +
+    ".ev-picker-vald-sub b{color:#93c5fd;font-weight:700;}" +
+    // Modellraden: namn och specar till vänster, milen i en egen ruta till höger. Tre
+    // staplade rader per bil gjorde listan dubbelt så lång som den behövde vara.
+    ".ev-picker-model{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:8px 10px 8px 12px;}" +
+    ".ev-picker-model-main{display:flex;flex-direction:column;gap:2px;min-width:0;}" +
+    ".ev-picker-model-name{display:flex;align-items:center;gap:7px;line-height:1.3;}" +
+    ".ev-picker-model-ladd{line-height:1.35;font-size:.7rem;color:rgba(200,215,255,.5);}" +
+    ".ev-picker-model-milbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px;padding:5px 8px;"
+      + "border-radius:9px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:#bfdbfe;font-size:.86rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;}" +
+    ".ev-picker-model-milbox small{font-size:.58rem;font-weight:600;color:rgba(191,219,254,.55);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}" +
+    ".ev-picker-model-milbox.ev-picker-model-saknas{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.25);color:rgba(251,191,36,.8);font-size:.66rem;font-weight:700;text-align:center;}" +
+    // Din bil: samma bärnsten som i Jämför bilarna, så den valda bilen ser likadan ut överallt.
+    ".ev-picker-model-vald,.ev-picker-model-vald:hover{background:rgba(251,191,36,.13);border-color:rgba(251,191,36,.7);box-shadow:inset 4px 0 0 #f59e0b,0 0 16px -6px rgba(251,191,36,.6);}" +
+    ".ev-picker-model-vald .ev-picker-model-name{color:#fde68a;}" +
+    ".ev-picker-model-vald .ev-picker-model-milbox{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.45);color:#fde68a;}" +
+    ".ev-picker-model-vald .ev-picker-model-milbox small{color:rgba(253,230,138,.65);}" +
+    ".ev-picker-din{flex-shrink:0;padding:1px 7px;border-radius:99px;background:#f59e0b;color:#1a1305;font-size:.6rem;font-weight:800;letter-spacing:.02em;}" +
+    ".ev-picker-brand-vald{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.65);}" +
+    ".ev-picker-brand-vald .ev-picker-brand-name{color:#fde68a;}" +
+    ".ev-picker-brand-vald .ev-picker-brand-count{color:rgba(251,191,36,.7);}" +
     // Under 500 px blir rutnätet två kolumner och panelen lite lägre, så tangentbordet på
     // mobilen inte täcker hela listan.
     "@media (max-width:500px){.ev-picker-grid{grid-template-columns:repeat(2,1fr);}.ev-picker-step{max-height:270px;}.ev-picker-trigger{font-size:1rem;}.ev-picker-search{font-size:1rem;}}" +
@@ -1147,7 +1183,7 @@
         '<span class="ev-picker-chevron">▾</span>' +
       '</button>' +
       '<div class="ev-picker-panel" hidden>' +
-        '<input type="text" class="ev-picker-search" placeholder="Sök märke eller modell — skriv T för Tesla" autocomplete="off">' +
+        '<input type="text" class="ev-picker-search" placeholder="Sök märke eller modell…" autocomplete="off">' +
         '<div class="ev-picker-steps">' +
           '<div class="ev-picker-step ev-picker-brands"></div>' +
           '<div class="ev-picker-step ev-picker-models"></div>' +
@@ -1198,10 +1234,35 @@
       trigger.setAttribute("aria-expanded", "true");
       sok.value = "";
       aktivtMarke = null;
-      ritaMarken("");
-      visaSteg(1);
+      // Är en bil redan vald öppnar väljaren på DESS märke, med raden mitt i listan — den
+      // som öppnar igen vill oftast byta till en syskonmodell, inte börja om från A.
+      const vald = valdBil();
+      if (vald) {
+        ritaMarken("");
+        ritaModeller(vald.marke, "");
+        visaSteg(2);
+        setTimeout(function () { scrollaTillVald(models, ".ev-picker-model-vald"); }, 20);
+      } else {
+        ritaMarken("");
+        visaSteg(1);
+      }
       // Fokus först när panelen målats, annars scrollar mobilen till fel läge
       setTimeout(function () { sok.focus({ preventScroll: true }); }, 30);
+    }
+    /** Den bil som är vald i selecten (sanningen), med märket som det står i rutnätet. */
+    function valdBil() {
+      const i = parseInt(sel.value, 10);
+      if (isNaN(i) || !bilar[i]) return null;
+      const nyckel = markeAv(bilar[i].name).toLowerCase();
+      const grupp = marken.find(function (m) { return m.marke.toLowerCase() === nyckel; });
+      return grupp ? { index: i, marke: grupp.marke } : null;
+    }
+    /** Lägger den markerade raden mitt i sin scrollruta (steget har egen scroll). */
+    function scrollaTillVald(steg, valjare) {
+      const rad = steg.querySelector(valjare);
+      if (!rad || steg.clientHeight === 0) return;
+      const r = rad.getBoundingClientRect(), w = steg.getBoundingClientRect();
+      steg.scrollTop += (r.top - w.top) - (steg.clientHeight - r.height) / 2;
     }
     function visaSteg(n) {
       steps.classList.toggle("ev-picker-at-models", n === 2);
@@ -1227,8 +1288,11 @@
         brands.innerHTML = '<div class="ev-picker-tom">Ingen bil matchar “' + esc(f) + '”.</div>';
         return;
       }
+      const valdMarke = (valdBil() || {}).marke;
       brands.innerHTML = '<div class="ev-picker-grid">' + traffar.map(function (m) {
-        return '<button type="button" class="ev-picker-brand" data-marke="' + esc(m.marke) + '">' +
+        const ar = m.marke === valdMarke;
+        return '<button type="button" class="ev-picker-brand' + (ar ? ' ev-picker-brand-vald' : '') + '" data-marke="' + esc(m.marke) + '"'
+          + (ar ? ' title="Din bil är en ' + esc(m.marke) + '"' : '') + '>' +
           emblemHtml(m.marke) +
           // Texten i en egen kolumn: som syskon till emblemet i samma flexrad hamnade namn
           // och antal bredvid varandra, och "Alfa Romeo" och "Citroën" bröt då över två rader
@@ -1273,17 +1337,21 @@
           // Saknas talet sägs det rakt ut. En rad som bara tappar milen ser identisk ut med
           // en bil som inte finns i datan, och då låter felet som ett designval.
           const mil = b.mil
-            ? '<b class="ev-picker-model-mil">~' + b.mil + ' mil</b> verklig'
-            : '<span class="ev-picker-model-saknas">räckvidd saknas</span>';
-          return '<button type="button" class="ev-picker-model" data-index="' + b.index + '">' +
+            ? '<span class="ev-picker-model-milbox">~' + b.mil + ' mil<small>verklig</small></span>'
+            : '<span class="ev-picker-model-milbox ev-picker-model-saknas">räckvidd<br>saknas</span>';
+          const arVald = String(b.index) === sel.value;
+          return '<button type="button" class="ev-picker-model' + (arVald ? ' ev-picker-model-vald' : '') + '" data-index="' + b.index + '"'
+            + (arVald ? ' aria-current="true"' : '') + '>' +
             // Inget generationsmärke på raden. Etiketten hämtas ur NAMNET ("Recharge",
             // "iV", "Highland"), så ett märke bredvid hade upprepat ord för ord vad raden
             // redan säger — "XC40 Recharge" följt av chippet "Recharge". Ordningen och
             // gruppens "äldst först" bär informationen i stället.
-            '<span class="ev-picker-model-name">' + esc(b.modell) + '</span>' +
-            '<span class="ev-picker-model-specs">' + mil + (b.batteri ? ' · ' + esc(b.batteri) : '') + '</span>' +
-            '<span class="ev-picker-model-ladd">' + esc(b.ladd) + '</span>' +
-            (b.notis ? '<span class="ev-picker-model-alias">' + esc(b.notis) + '</span>' : '') +
+            '<span class="ev-picker-model-main">' +
+              '<span class="ev-picker-model-name">' + esc(b.modell) + (arVald ? '<span class="ev-picker-din">Din bil</span>' : '') + '</span>' +
+              '<span class="ev-picker-model-ladd">' + (b.batteri ? esc(b.batteri) + ' · ' : '') + esc(b.ladd) + '</span>' +
+              (b.notis ? '<span class="ev-picker-model-alias">' + esc(b.notis) + '</span>' : '') +
+            '</span>' +
+            mil +
           '</button>';
         }).join("") + '</div>';
       }
@@ -1294,7 +1362,11 @@
     panel.addEventListener("click", function (e) {
       const brandBtn = e.target.closest(".ev-picker-brand");
       if (brandBtn) { sok.value = ""; ritaModeller(brandBtn.dataset.marke, ""); visaSteg(2); sok.focus({ preventScroll: true }); return; }
-      if (e.target.closest(".ev-picker-back")) { sok.value = ""; aktivtMarke = null; ritaMarken(""); visaSteg(1); return; }
+      if (e.target.closest(".ev-picker-back")) {
+        sok.value = ""; aktivtMarke = null; ritaMarken(""); visaSteg(1);
+        setTimeout(function () { scrollaTillVald(brands, ".ev-picker-brand-vald"); }, 20);
+        return;
+      }
       const modelBtn = e.target.closest(".ev-picker-model");
       if (modelBtn) { valj(parseInt(modelBtn.dataset.index, 10)); stang(); }
     });
@@ -1337,7 +1409,14 @@
       const marke = markeAv(bil.name);
       trigger.innerHTML =
         emblemHtml(marke) +
-        '<span class="ev-picker-text ev-picker-vald">' + esc(bil.name) + '</span>' +
+        '<span class="ev-picker-text ev-picker-vald">' +
+          '<span class="ev-picker-vald-namn">' + esc(bil.name) + '</span>' +
+          '<span class="ev-picker-vald-sub">' +
+            (verkligaMil(bil.rangeKm) ? '<b>~' + verkligaMil(bil.rangeKm) + ' mil</b> verklig · ' : '') +
+            (bil.batteryKwh ? (Number.isInteger(bil.batteryKwh) ? bil.batteryKwh : bil.batteryKwh.toFixed(1)) + ' kWh · ' : '') +
+            (bil.maxDcKw ? 'DC ' + bil.maxDcKw + ' kW' : 'ingen snabbladdning') +
+          '</span>' +
+        '</span>' +
         '<span class="ev-picker-chevron">▾</span>';
       // Selecten är fortfarande sanningen: allt nedanför lyssnar på DEN, inte på väljaren.
       sel.value = String(index);
