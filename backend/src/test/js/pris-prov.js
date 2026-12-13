@@ -37,7 +37,7 @@ if (i < 0 || j < 0) {
 const block = kalla.slice(i, j + SLUT.length);
 const hamta = new Function(block + `
   return { EUR_SEK, HEMMA_KR_PER_KWH, tolkaLaddpris, fullLaddningKr, verkligaMil, krPerMilAv, merKostnadMotHemma,
-           ENERGISKATT_KR, ELNAT_RORLIG_KR, hemmaprisKr, elzonFranPosition };
+           ENERGISKATT_KR, ELNAT_RORLIG_KR, hemmaprisKr, elzonFranPosition, dcLaddtidMin };
 `);
 const P = hamta();
 
@@ -158,6 +158,35 @@ const ZONER = [
 for (const [stad, lat, lon, zon] of ZONER)
   prov("elzon " + stad + " = " + zon, () => lika(P.elzonFranPosition(lat, lon), zon));
 prov("utan position finns ingen zon att gissa", () => lika(P.elzonFranPosition(null, null), null));
+
+// ---- dcLaddtidMin: laddkurvan (2026-12-13) ----
+// MG ZS EV Long Range, 72,6 kWh och 92 kW. Förut gav 10→100 % 47 min, som om bilen laddade
+// fullt ända upp; chatten sa då att 47 min gällde 10–80 %.
+prov("10–80 % för MG ZS EV Long Range tar ~44 min", () => {
+  const t = P.dcLaddtidMin(72.6, 10, 80, 92);
+  lika(t.min, 44); lika(t.over80Min, 0); lika(t.tillAttiMin, null);
+});
+prov("10–100 % tar nästan dubbelt så lång tid, och sista 20 procenten syns", () => {
+  const t = P.dcLaddtidMin(72.6, 10, 100, 92);
+  lika(t.min, 81); lika(t.over80Min, 37); lika(t.tillAttiMin, 44);
+});
+prov("80–100 % tar lika lång tid som 10–80 % ungefär, inte en tredjedel", () => {
+  const sista = P.dcLaddtidMin(72.6, 80, 100, 92).min, forsta = P.dcLaddtidMin(72.6, 10, 80, 92).min;
+  if (sista < forsta * 0.7) throw new Error("80–100 % " + sista + " min mot 10–80 % " + forsta + " min");
+});
+prov("en 50 kW-station är ett tak, inte en ny kurva", () => {
+  // Bilen klarar 92 kW: 10–80 % går i stationens fulla 50 kW, kurvan biter först över 80 %.
+  const t = P.dcLaddtidMin(72.6, 10, 100, 92, 50);
+  lika(t.tillAttiMin, 61); lika(t.over80Min, 37); lika(t.min, 98);
+});
+prov("en station starkare än bilen ändrar ingenting", () => {
+  lika(P.dcLaddtidMin(72.6, 10, 80, 92, 300).min, P.dcLaddtidMin(72.6, 10, 80, 92).min);
+});
+prov("laddtid utan batteri, effekt eller intervall är okänd", () => {
+  lika(P.dcLaddtidMin(0, 10, 80, 92), null);
+  lika(P.dcLaddtidMin(72.6, 10, 80, 0), null);
+  lika(P.dcLaddtidMin(72.6, 80, 80, 92), null);
+});
 
 console.log(fel === 0 ? "\nAlla prov gröna\n" : "\n" + fel + " prov föll\n");
 process.exit(fel === 0 ? 0 : 1);

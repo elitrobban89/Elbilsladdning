@@ -279,6 +279,42 @@
     if (lat >= 57.0) return "SE3";
     return "SE4";
   }
+  /**
+   * Laddtid på snabbladdare med en realistisk laddkurva (2026-12-13).
+   *
+   * Förut delades energin med toppeffekten, som om bilen laddade fullt ända till 100 %.
+   * Användaren valde 10→100 % för MG ZS EV Long Range och fick 47 min, och chatten — som vet
+   * att effekten sjunker — sa att 47 min gällde 10–80 %. Båda kunde inte ha rätt.
+   *
+   * Kurvan är en tumregel för andelen av toppeffekten i varje del av batteriet: nära full
+   * effekt upp till hälften, sedan avtagande, och mycket långsamt sista tiondelen. Den ger
+   * 10–80 % för en MG ZS EV Long Range (72,6 kWh, 92 kW) på 44 min, och 80–100 % lika lång tid
+   * till — vilket stämmer med hur elbilar laddar.
+   *
+   * Kurvan gäller BILENS toppeffekt, och stationen är ett tak ovanpå: effekten i varje del är
+   * min(station, bilens topp × andel). En bil som klarar 92 kW håller en 50 kW-stations fulla
+   * effekt till 80 % — att sänka stationens 50 kW med kurvan gav 2,5 timme för 10→100 %.
+   *
+   * @returns {{min: number, tillAttiMin: number|null, over80Min: number}} null om något saknas
+   */
+  const LADDKURVA = [[0, 50, 0.85], [50, 80, 0.65], [80, 90, 0.35], [90, 100, 0.2]];
+  function dcLaddtidMin(batteriKwh, franPct, tillPct, bilKw, stationKw) {
+    if (!(batteriKwh > 0) || !(bilKw > 0) || !(tillPct > franPct)) return null;
+    const tak = stationKw > 0 ? stationKw : Infinity;
+    let timmar = 0, over80 = 0, till80 = 0;
+    for (const [a, b, andel] of LADDKURVA) {
+      const lo = Math.max(a, franPct), hi = Math.min(b, tillPct);
+      if (hi <= lo) continue;
+      const h = batteriKwh * (hi - lo) / 100 / Math.min(tak, bilKw * andel);
+      timmar += h;
+      if (a >= 80) over80 += h; else till80 += h;
+    }
+    return {
+      min: Math.round(timmar * 60),
+      tillAttiMin: tillPct > 80 && franPct < 80 ? Math.round(till80 * 60) : null,
+      over80Min: Math.round(over80 * 60)
+    };
+  }
   // ===== PRISLOGIK SLUTAR =====
 
   // Platsen i utdatan dar verktygsavdelningen ska in. Deklarerad HAR och inte vid
@@ -2294,8 +2330,10 @@
       const favClass   = isFav ? " saved" : "";
       const favTitle   = isFav ? "Ta bort favorit" : "Spara som favorit";
       const isDC       = s.connectorType.includes("DC");
-      const timeMin    = (battery && isDC && s.maxEffKw > 0)
-          ? Math.round((battery * 0.60) / s.maxEffKw * 60) : null;
+      // Samma laddkurva som kalkylatorn, och bilens egen toppeffekt som tak: förut räknades
+      // stationens 300 kW även för en bil som tar 92.
+      const kortTid    = (battery && isDC && s.maxEffKw > 0) ? dcLaddtidMin(battery, 20, 80, car?.maxDcKw || s.maxEffKw, s.maxEffKw) : null;
+      const timeMin    = kortTid ? kortTid.min : null;
       const timeStr    = timeMin === null ? null
           : timeMin < 60 ? `~${timeMin} min`
           : `~${Math.floor(timeMin/60)} tim ${timeMin % 60} min`;
@@ -4012,7 +4050,8 @@
     // Charging time calculator
     const calc = state.lastCalc;
     if (calc) {
-      let calcStr = "Laddtidskalkylator: " + calc.carName + " · " + calc.fromPct + "% → " + calc.toPct + "% (" + calc.kwhCharge + " kWh) · " + calc.effKw + " kW effektiv · tid " + calc.timeStr;
+      let calcStr = "Laddtidskalkylator: " + calc.carName + " · " + calc.fromPct + "% → " + calc.toPct + "% (" + calc.kwhCharge + " kWh) · " + calc.effKw + " kW toppeffekt · tid " + calc.timeStr + " för just " + calc.fromPct + "→" + calc.toPct + " % (räknat med att effekten sjunker över 80 %"
+        + (calc.tidTill80 ? "; till 80 % ~" + calc.tidTill80 : "") + ")";
       if (calc.cost != null) calcStr += " · kostnad ~" + calc.cost + " kr" + (calc.prisSnitt ? " (räknat på riksgenomsnittet, stationens pris okänt)" : "");
       if (calc.rangeAdded) calcStr += " · räckvidd tillkommer ~" + calc.rangeAdded + " km";
       if (calc.stationName) calcStr += " · vid station: " + calc.stationName;
@@ -4280,8 +4319,10 @@
     const dcIListan  = (data.stations || []).find(s => s.connectorType.includes('DC') && s.maxEffKw > 0);
     const dcStation  = dcIListan || (data.nearestDc && data.nearestDc.maxEffKw > 0 ? data.nearestDc : null);
     const effKw      = dcStation ? Math.min(car.maxDcKw || 50, dcStation.maxEffKw) : (car.maxDcKw || 50);
-    const timeMin    = effKw > 0 ? Math.round(kwhCharge / effKw * 60) : 0;
-    const timeStr    = timeMin < 60 ? `${timeMin} min` : `${Math.floor(timeMin / 60)} tim ${timeMin % 60} min`;
+    const tid        = dcLaddtidMin(car.batteryKwh, fromPct, toPct, car.maxDcKw || 50, dcStation ? dcStation.maxEffKw : null);
+    const timeMin    = tid ? tid.min : 0;
+    const minText    = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} tim ${m % 60} min`;
+    const timeStr    = minText(timeMin);
 
     // Stationens eget pris i första hand. Saknas det (OCM:s fritext är oftast tom) räknar vi
     // på riksgenomsnittet ur operatörstabellen och säger det — "Pris saknas" var sant men
@@ -4305,7 +4346,9 @@
       stationName: dcStation?.name || null,
       stationKm: dcStation ? dcStation.distanceKm : null,
       stationKw: dcStation ? Math.round(dcStation.maxEffKw) : null,
-      krPerKwh: pris.gratis ? 0 : (krPerKwh != null ? krPerKwh : null)
+      krPerKwh: pris.gratis ? 0 : (krPerKwh != null ? krPerKwh : null),
+      tidTill80: tid && tid.tillAttiMin != null ? minText(tid.tillAttiMin) : null,
+      over80Min: tid ? tid.over80Min : 0
     };
 
     const cols = rangeAdded ? 3 : 2;
@@ -4322,7 +4365,9 @@
         <div style="font-size:1.35rem;font-weight:800;color:#c4b5fd">~${rangeAdded} km</div>
         <div style="font-size:11px;color:rgba(147,197,253,0.5);margin-top:2px">Räckvidd</div>
       </div>` : ''}
-    </div>`;
+    </div>${tid && tid.over80Min > 0 ? `<div style="margin-top:9px;font-size:11.5px;line-height:1.45;color:rgba(200,215,255,.62);text-align:center;">
+      🐢 Över 80 % sjunker laddeffekten: de sista ${toPct - Math.max(fromPct, 80)} procenten tar ~${minText(tid.over80Min)} av tiden.${tid.tillAttiMin != null ? ` Till 80 % tar det ~${minText(tid.tillAttiMin)}.` : ''}
+    </div>` : ''}`;
     evElprisRemsa();
   };
 
