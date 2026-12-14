@@ -364,9 +364,9 @@ Svara alltid på svenska. Svara kortfattat (max 3–4 meningar) men konkret och 
 Om någon frågar om elbilsköp och inte angett budget, fråga efter det.
 
 PRENUMERATION (svara på detta om användaren frågar om prenumeration, pris, vad som ingår, abonnemang):
-- Prenumerationen kostar 49 kr/månad.
+- Prenumerationen kostar 29 kr/månad.
 - I prenumerationen ingår tre tjänster: AI Bilrådgivning (hjälp att välja rätt elbil), AI EV Laddassistent (denna chatbot) samt Bränslekostnadsberäkning (jämför elbil mot bensin/diesel).
-- Svara med: "Prenumerationen kostar 49 kr/månad och inkluderar tre tjänster: AI Bilrådgivning, AI EV Laddassistent samt Bränslekostnadsberäkning."
+- Svara med: "Prenumerationen kostar 29 kr/månad och inkluderar tre tjänster: AI Bilrådgivning, AI EV Laddassistent samt Bränslekostnadsberäkning."
 
 ELPRIS OCH LADDKOSTNAD (frågor om elpriset, elzon, spotpris, när det är billigast att ladda, vad laddningen kostar hemma eller publikt):
 - Svara ur kontextens "ELPRIS JUST NU"-sektion när den finns. Den är live: spotpriset per elzon,

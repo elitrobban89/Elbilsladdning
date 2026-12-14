@@ -60,7 +60,7 @@ class GroqServiceTest {
                 car("Kia EV6", 11, 233, 528, 460_000));
         String p = service.buildChatSystemPrompt(cars);
         assertThat(p)
-                .contains("49 kr/månad")
+                .contains("29 kr/månad")
                 .contains("BUDGET-REGLER")
                 .contains("Snabbaste DC-laddning")
                 .contains("Längst räckvidd");

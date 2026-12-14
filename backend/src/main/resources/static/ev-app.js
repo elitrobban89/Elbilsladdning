@@ -3274,7 +3274,7 @@
     var bubble = document.createElement("div");
     bubble.className = "ev-chat-bubble bot";
     bubble.innerHTML =
-      '<div style="font-weight:800;margin-bottom:6px">💳 Prenumeration – 49 kr/mån</div>' +
+      '<div style="font-weight:800;margin-bottom:6px">💳 Prenumeration – 29 kr/mån</div>' +
       '<div style="font-size:.82rem;opacity:.85;margin-bottom:8px">Utan prenumeration är tjänsterna begränsade till 30 frågor i timmen. Som prenumerant får du <b>allt obegränsat</b>:</div>' +
       '<div style="display:flex;flex-direction:column;gap:5px;font-size:.82rem">' +
         '<div>🚗 <b>AI Bilrådgivning</b> – obegränsad chatt och bilförslag</div>' +
@@ -3283,7 +3283,7 @@
       '</div>' +
       '<div style="font-size:.75rem;opacity:.6;margin-top:8px">Avbryt när som helst.</div>';
     var cta = document.createElement("button");
-    cta.textContent = "Prenumerera – 49 kr/mån →";
+    cta.textContent = "Prenumerera – 29 kr/mån →";
     cta.style.cssText = "margin-top:10px;width:100%;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:.82rem;font-weight:800;cursor:pointer";
     cta.onclick = evOpenSubscribePopup;
     bubble.appendChild(cta);
@@ -3936,6 +3936,14 @@
         localStorage.removeItem("ca_token"); localStorage.removeItem("ca_email"); localStorage.removeItem("ca_status");
         evAuthValid = false; evUpdateChatDemoUI();
       }
+    });
+
+    // Tillbaka från Stripe-kassan utan att CA_SUBSCRIBED kom fram (kopplingen till popupen
+    // bryts på vägen via Stripe; på mobilen är den en egen flik): fråga servern igen när
+    // fliken blir synlig, så att demospärren släpper utan omladdning.
+    document.addEventListener("visibilitychange", function() {
+      if (document.visibilityState === "visible" && localStorage.getItem("ca_token")
+          && localStorage.getItem("ca_status") !== "active") { evAuthValid = null; evVerifyLogin(); }
     });
   }
 
