@@ -6,7 +6,7 @@ En webbaserad assistent för elbilar i Sverige: hitta kompatibla laddstationer n
 
 Live: [elitrobban.se/elbilsladdning](https://elitrobban.se/elbilsladdning/)
 
-> **Åtkomst kräver prenumeration** — tjänsten är bakom en betalvägg (`ev-charging.js` från CarAdvice-backenden). En prenumeration på **49 kr/mån** via [elitrobban.se/bilradgivning](https://elitrobban.se/bilradgivning/) ger tillgång till båda tjänsterna med samma konto.
+> **Åtkomst kräver prenumeration** — tjänsten är bakom en betalvägg (`ev-charging.js` från CarAdvice-backenden). En prenumeration på **29 kr/mån** via [elitrobban.se/bilradgivning](https://elitrobban.se/bilradgivning/) ger tillgång till båda tjänsterna med samma konto.
 
 ---
 
@@ -59,7 +59,7 @@ Live: [elitrobban.se/elbilsladdning](https://elitrobban.se/elbilsladdning/)
 - **Streaming-svar** — chattbotens svar strömmar direkt token för token via `/api/chat/stream` (SSE) utan att vänta på hela svaret; automatisk fallback till vanlig JSON-endpoint om webbläsaren saknar ReadableStream-stöd
 - **Dynamiska follow-up chips** — efter varje svar visas 2–3 kontextuella snabbknappar baserade på svarsinnehållet (räckvidd, laddning, pris, bilmodeller)
 - **Full appkontext till chattboten** — chatboten får automatiskt hela skärmens kontext: vald bil (batteri, DC, räckvidd, pris), laddtidskalkylatorn (från/till%, tid, kostnad, tillkommen räckvidd), planerad rutt (destination, alla laddstoppar med avstånd och pris), DC-ranking topp 3, räckvidsranking topp 3, AI-rekommendation och faktaruta visad på skärmen, och sedan 2026-12-13 **elprisläget** (`elprisKontext()`: elzon, elpris allt inräknat och spotpris per zon, billigaste kommande tid, närmaste publika laddare, riksnitt och vad kalkylens laddning kostar hemma mot publikt — allt inkl. moms, samma siffror som elprisremsan). Systemprompten svarar därför också på frågor om elpriser; saknas elpriset säger chatten det i stället för att gissa. Möjliggör naturliga följdfrågor på allt som visas
-- **Prenumerationsinfo** — chatboten svarar korrekt på frågor om prenumerationen: 49 kr/mån inkluderar AI Bilrådgivning, AI EV Laddassistent och Bränslekostnadsberäkning
+- **Prenumerationsinfo** — chatboten svarar korrekt på frågor om prenumerationen: 29 kr/mån inkluderar AI Bilrådgivning, AI EV Laddassistent och Bränslekostnadsberäkning
 - **"Info & prenumeration"-knapp** — alltid synlig i chatten (även demobaren för utloggade); visar ett statiskt info-kort (ingen AI/backend-anrop, alltid gratis) med alla tre tjänster **obegränsade** för prenumeranter mot begränsade demoversioner + en Prenumerera-knapp som öppnar `subscribe.html?from=elbilsladdning`
 - **Billigaste laddning** — vid fråga om billigaste laddning rekommenderas alltid hemmaladdning (~1,50–3,50 kr/kWh) först, följt av billigaste publik station i listan med namn, pris och avstånd
 - **Ruttkontext** — om en rutt är planerad kan chattboten förklara varför ett specifikt laddstop valts, om bilen klarar sträckan utan stopp, och hur stopparna är utplacerade längs vägen
