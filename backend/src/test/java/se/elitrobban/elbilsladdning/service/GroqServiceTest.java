@@ -214,13 +214,23 @@ class GroqServiceTest {
         assertThat(GroqService.jamforbara("Jämför Volvo EX30 och Kia EV3", EX30_OCH_EV3))
                 .extracting(CarSpec::name).containsExactly("Volvo EX30 Cross Country", "Kia EV3 Long Range");
         assertThat(service.namndaBilarBlock(fran("Jämför Volvo EX30 och Kia EV3"), EX30_OCH_EV3))
-                .contains("Volvo EX30 Cross Country mot Kia EV3 Long Range");
+                .contains("Volvo EX30 Cross Country:", "Kia EV3 Long Range:")
+                .doesNotContain("Kia EV3 GT").doesNotContain("Single Motor");
     }
 
     @Test
     void versionenAnvandarenSkrevGallerIJamforelsen() {
         assertThat(GroqService.jamforbara("EX30 Single Motor eller Kia EV3?", EX30_OCH_EV3))
                 .extracting(CarSpec::name).containsExactly("Volvo EX30 Single Motor", "Kia EV3 Standard Range");
+    }
+
+    @Test
+    void foljdfraganOmEnBilFarAllaVersioner() {
+        var historik = List.of(
+                java.util.Map.of("role", "user", "content", "Jämför Volvo EX30 och Kia EV3"),
+                java.util.Map.of("role", "user", "content", "vilka versioner av Kia EV3 finns?"));
+        assertThat(service.namndaBilarBlock(historik, EX30_OCH_EV3))
+                .contains("Kia EV3 GT:", "Kia EV3 Long Range:", "Kia EV3 Standard Range:");
     }
 
     @Test

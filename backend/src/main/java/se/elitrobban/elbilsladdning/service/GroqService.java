@@ -169,6 +169,11 @@ public class GroqService {
     String namndaBilarBlock(List<Map<String, String>> history, List<CarSpec> cars) {
         List<CarSpec> traffar = namndaBilar(senasteAnvandartext(history), cars);
         if (traffar.isEmpty()) return "";
+        // En jämförelse i senaste frågan: bara de valda versionerna följer med. Med alla versioner i
+        // prompten valde modellen själv ändå, och blandade siffror mellan dem (2026-12-19).
+        List<String> rader = senasteAnvandarrader(history);
+        List<CarSpec> par = jamforbara(rader.getFirst(), namndaBilar(rader.getFirst(), cars));
+        if (!par.isEmpty()) traffar = par;
         StringBuilder sb = new StringBuilder("NÄMNDA BILAR (uppslagna i databasen — använd DESSA siffror;"
                 + " för pris gäller Blocket-raderna före ca-nypriset):\n");
         int[] hamtningarKvar = { MAX_BLOCKET_HAMTNINGAR };
@@ -188,10 +193,8 @@ public class GroqService {
             sb.append(marknadText(c, hamtningarKvar));
             sb.append("\n");
         }
-        List<CarSpec> par = jamforbara(senasteAnvandartext(history), traffar);
-        if (!par.isEmpty()) sb.append("VID JÄMFÖRELSE, ställ dessa versioner mot varandra (närmast i batteri och pris): ")
-                .append(par.stream().map(CarSpec::name).collect(java.util.stream.Collectors.joining(" mot ")))
-                .append(". Skriv ut versionernas namn, och blanda inte in siffror från andra versioner.\n");
+        if (!par.isEmpty()) sb.append("Jämför just de här versionerna och skriv ut deras hela namn. De ligger närmast"
+                + " varandra i batteri och pris. Säg att fler versioner finns.\n");
         return sb.toString();
     }
 
