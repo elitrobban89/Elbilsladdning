@@ -18,7 +18,7 @@ WORKDIR /app
 COPY --from=build /ut/lib ./lib
 COPY --from=build /ut/app.jar app.jar
 # Javas startcache (JEP 514, 2026-12-19): appen startas en gang har i bygget och det JVM:en
-# laddat och lankat sparas i app.aot. Uppvaknandet pa 0,1 karna: 138 s -> 33 s, uppmatt lokalt.
+# laddat och lankat sparas i app.aot. Uppvaknandet pa 0,1 karna: 147 s -> 40 s, uppmatt lokalt mot PostgreSQL.
 # Nycklarna ar platshallare, och korningen avslutas innan servern oppnar. JVM-flaggorna maste
 # vara desamma har och i startraden, annars kastas cachen (appen startar anda, men langsamt).
 RUN OCM_API_KEY=x GROQ_API_KEY=x java -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:AOTCacheOutput=app.aot \
