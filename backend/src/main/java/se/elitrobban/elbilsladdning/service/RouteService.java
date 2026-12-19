@@ -2,6 +2,7 @@ package se.elitrobban.elbilsladdning.service;
 
 import org.springframework.stereotype.Service;
 import se.elitrobban.elbilsladdning.model.CarSpec;
+import se.elitrobban.elbilsladdning.model.RoadRoute;
 import se.elitrobban.elbilsladdning.model.RouteResponse;
 import se.elitrobban.elbilsladdning.model.RouteStop;
 import se.elitrobban.elbilsladdning.model.StationDto;
@@ -10,50 +11,110 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** @author Robert Andersson Kopler */
+/**
+ * Planerar laddstopp längs den verkliga körvägen.
+ *
+ * <p><b>Till 2026-12-19 räknades allt på fågelvägen.</b> En Volvo EX30 (cirka 29 mil i
+ * verkligheten) Stockholm–Malmö fick sitt enda stopp i Vetlanda "256 km från start", men dit
+ * är det 344 km på väg. Stockholm–Umeå fick stoppet mitt ute i havet, och därmed inget alls.
+ *
+ * @author Robert Andersson Kopler
+ */
 @Service
 public class RouteService {
 
-    /** Radierna som provas i tur och ordning när ett stopp saknar laddare inom de vanliga 15 km. */
-    static final int[] VIDGAD_RADIE_KM = {40, 80};
+    /** Planerad etapp som andel av WLTP: lämnar marginal för vinter och motorväg. */
+    static final double HOP_SHARE = 0.75;
+
+    /** Så långt bilen når i verkligheten, samma 85 % av WLTP som appen visar. En etapp får aldrig bli längre. */
+    static final double REACH_SHARE = 0.85;
 
     private final OcmService ocmService;
     private final OperatorPriceService operatorPrices;
+    private final RoadRouteService roads;
 
-    public RouteService(OcmService ocmService, OperatorPriceService operatorPrices) {
+    public RouteService(OcmService ocmService, OperatorPriceService operatorPrices, RoadRouteService roads) {
         this.ocmService = ocmService;
         this.operatorPrices = operatorPrices;
+        this.roads = roads;
     }
 
+    /** En station med sin plats längs vägen och avstickaren dit, i körda kilometer. */
+    private record Candidate(StationDto station, double alongKm, double detourKm) {}
+
     public RouteResponse plan(double startLat, double startLon, double endLat, double endLon, CarSpec car) {
-        double totalKm = haversine(startLat, startLon, endLat, endLon);
-        // Use 75% of WLTP as realistic hop distance (covers winter/highway conditions)
-        double hopKm = car.rangeKm() * 0.75;
-        int stopsNeeded = (int) Math.max(0, Math.ceil(totalKm / hopKm) - 1);
+        RoadRoute road = roads.route(startLat, startLon, endLat, endLon);
+        double totalKm = road.totalKm();
+        double hopKm = car.rangeKm() * HOP_SHARE;
 
         List<RouteStop> stops = new ArrayList<>();
-        for (int i = 1; i <= stopsNeeded; i++) {
-            double frac = (double) i / (stopsNeeded + 1);
-            double lat = startLat + frac * (endLat - startLat);
-            double lon = startLon + frac * (endLon - startLon);
-            double distFromStart = Math.round(totalKm * frac * 10.0) / 10.0;
+        int order = 0;
+        double posKm = 0;      // var på vägen bilen senast laddade
+        double detourKm = 0;   // vägen tillbaka till rutten därifrån
 
-            List<StationDto> nearby = ocmService.findNearby(lat, lon, car);
-            // Stoppen ligger på fågelvägen, och med bara 15 km radie föll stopp 1 på
-            // Stockholm–Göteborg (ute på landet mellan Flen och Katrineholm) bort tyst:
-            // "2 stopp" med ett enda kort och en första sträcka på 265 km för en bil som
-            // klarar 190. Ett stopp utan station är sämre än ett stopp en bit från linjen.
-            for (int radie : VIDGAD_RADIE_KM) {
-                if (!nearby.isEmpty()) break;
-                nearby = ocmService.findNearby(lat, lon, car, radie);
+        // Ett stopp i taget: nästa etapp räknas från stationen som faktiskt valdes, inte från
+        // den tänkta punkten. Ligger stationen tidigt blir det ett stopp till i stället för en
+        // sista sträcka som är för lång.
+        while (detourKm + totalKm - posKm > hopKm) {
+            double left = detourKm + totalKm - posKm;
+            double legKm = left / Math.ceil(left / hopKm);
+            double minKm = posKm + hopKm * 0.2;   // varje stopp ska föra resan framåt
+            double targetKm = Math.max(minKm, posKm + legKm - detourKm);
+
+            Candidate best = findStation(road, car, targetKm, minKm, posKm - detourKm, hopKm);
+            order++;
+            if (best == null) {
+                posKm = targetKm;
+                detourKm = 0;
+                continue;
             }
-            int order = i;
-            nearby.stream()
-                  .max(Comparator.comparingDouble(StationDto::maxEffKw))
-                  .ifPresent(best -> stops.add(new RouteStop(order, distFromStart, withPrice(best))));
+            stops.add(new RouteStop(order, round(best.alongKm()), withPrice(best.station())));
+            posKm = best.alongKm();
+            detourKm = best.detourKm();
         }
 
-        return new RouteResponse(Math.round(totalKm * 10.0) / 10.0, stopsNeeded, car.name(), stops);
+        return new RouteResponse(round(totalKm), order, car.name(), stops);
+    }
+
+    /**
+     * Snabbaste stationen nära punkten som bilen når. Saknas laddare inom 15 km vidgas
+     * sökningen, sedan provas en punkt tidigare på vägen, och sist 80 km. Ett stopp en bit från
+     * rutten är bättre än inget, men bara om räckvidden räcker dit.
+     */
+    private Candidate findStation(RoadRoute road, CarSpec car, double targetKm, double minKm,
+                                  double chargedAtKm, double hopKm) {
+        double maxKm = chargedAtKm + car.rangeKm() * REACH_SHARE;
+        double earlierKm = Math.max(minKm, targetKm - hopKm * 0.25);
+        double[][] searches = {{targetKm, 15}, {targetKm, 40}, {earlierKm, 40}, {targetKm, 80}};
+
+        for (double[] search : searches) {
+            double[] p = road.pointAt(search[0]);
+            int radius = (int) search[1];
+            List<StationDto> found = radius == 15
+                    ? ocmService.findNearby(p[0], p[1], car)
+                    : ocmService.findNearby(p[0], p[1], car, radius);
+            Candidate best = found.stream()
+                    .map(s -> candidate(road, s))
+                    .filter(c -> c.alongKm() >= minKm && c.alongKm() + c.detourKm() <= maxKm)
+                    .max(Comparator.comparingDouble((Candidate c) -> c.station().maxEffKw())
+                            .thenComparingDouble(c -> -c.detourKm()))
+                    .orElse(null);
+            if (best != null) return best;
+        }
+        return null;
+    }
+
+    private static Candidate candidate(RoadRoute road, StationDto s) {
+        RoadRoute.Position pos = road.nearest(s.lat(), s.lon());
+        // OCM mäter från sökpunkten. Appen visar talet som "km från rutten", så det ska vara det.
+        StationDto fromRoad = new StationDto(s.name(), s.address(), pos.offRoadKm(), s.lat(), s.lon(),
+                s.maxEffKw(), s.stationKw(), s.connectorType(), s.operator(), s.usageCost(),
+                s.chargepricePerKwh(), s.connectorCount(), s.ocmId());
+        return new Candidate(fromRoad, pos.alongKm(), pos.offRoadKm() * RoadRouteService.ROAD_FACTOR);
+    }
+
+    private static double round(double km) {
+        return Math.round(km * 10.0) / 10.0;
     }
 
     // Route stops skip the /stations price pipeline — the static operator table
@@ -65,15 +126,5 @@ public class RouteService {
         return new StationDto(s.name(), s.address(), s.distanceKm(), s.lat(), s.lon(),
                 s.maxEffKw(), s.stationKw(), s.connectorType(), s.operator(), s.usageCost(),
                 price, s.connectorCount(), s.ocmId());
-    }
-
-    private double haversine(double lat1, double lon1, double lat2, double lon2) {
-        final double R = 6371.0;
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
-                 + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                   * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 }

@@ -5604,7 +5604,7 @@
     }
 
     html += line();
-    html += `<div class="ev-route-stop">${dot('end','B')}<div class="ev-route-info"><div class="ev-route-name">${eg.display}</div><div class="ev-route-meta">Destination · ${Math.round(totalDistanceKm)} km</div></div></div>`;
+    html += `<div class="ev-route-stop">${dot('end','B')}<div class="ev-route-info"><div class="ev-route-name">${eg.display}</div><div class="ev-route-meta">Destination · ${displayKm} km</div></div></div>`;
     html += '</div>';
     resultEl.innerHTML = html;
   }

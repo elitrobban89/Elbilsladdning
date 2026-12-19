@@ -564,14 +564,16 @@ Hitta INTE på recensioner som inte finns i listan ovan.
         Map<String, Object> body = Map.of(
                 "model", MODEL,
                 "max_tokens", 800,
-                "temperature", 0.8,
+                "temperature", 0.5,
                 "reasoning_effort", "low",
                 "messages", List.of(
                         Map.of("role", "system", "content",
                                 "Du är en expert på elbilsladdning i Sverige. " +
                                 "Svara alltid på svenska. Svara i exakt detta format:\n" +
-                                "REKOMMENDATION: [2–3 meningar med konkret råd om vilken station som passar bäst. Hitta aldrig på priser.]\n" +
-                                "VISSTE DU ATT: [ett kort, intressant faktum om bilen eller elbilsladdning i allmänhet. Max 1 mening.]"),
+                                "REKOMMENDATION: [2–3 meningar med konkret råd om vilken station som passar bäst. Hitta aldrig på priser. " +
+                                "Skriv bara att effekten är nära bilens max om listan visar minst " + LaddFakta.NARA_MAX_PROCENT + " %.]\n" +
+                                "VISSTE DU ATT: [ett kort, intressant faktum om bilen eller elbilsladdning i allmänhet. Max 1 mening. " +
+                                "Använd bara siffror som står under RÄKNADE FAKTA, annars inga siffror alls.]"),
                         Map.of("role", "user", "content", userPrompt)
                 )
         );
@@ -594,7 +596,9 @@ Hitta INTE på recensioner som inte finns i listan ovan.
             String recommendation = extractSectionCI(content, "REKOMMENDATION:", "VISSTE DU ATT:");
             String funFact        = extractSectionCI(content, "VISSTE DU ATT:", null);
             quotaExceededUntil = 0;
-            GroqResult result = new GroqResult(recommendation, funFact);
+            if (LaddFakta.pastarFelMax(car, stations, recommendation))
+                recommendation = buildFallback(car, stations).recommendation();
+            GroqResult result = new GroqResult(recommendation, LaddFakta.godkantFaktum(car, funFact));
             if (recommendCache.size() > 200) recommendCache.clear();
             recommendCache.put(key, new CacheEntry(result, System.currentTimeMillis()));
             return result;
@@ -661,11 +665,15 @@ Hitta INTE på recensioner som inte finns i listan ovan.
             String pris = bp != null ? "Pris: " + bp : "Pris: okänt";
             sb.append(i + 1).append(". ").append(s.name())
               .append(" – ").append(String.format("%.1f", s.distanceKm())).append(" km")
-              .append(" – ").append((int) s.maxEffKw()).append(" kW effektivt")
+              .append(" – ").append((int) s.maxEffKw()).append(" kW effektivt, ")
+              .append(LaddFakta.andelAvMax(car, s)).append(" % av bilens max")
               .append(" (").append(s.connectorType()).append(")")
               .append(" – ").append(pris)
               .append("\n");
         }
+
+        String fakta = LaddFakta.rader(car);
+        if (!fakta.isEmpty()) sb.append("\nRÄKNADE FAKTA om bilen:\n").append(fakta);
 
         if (costComparison != null) {
             sb.append("\nKostnadsjämförelse med andra elbilar:\n").append(costComparison).append("\n");
