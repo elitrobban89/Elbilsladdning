@@ -64,6 +64,10 @@ public class GroqService {
     @Autowired(required = false)
     private BegagnatprisSyncService begagnatpris;
 
+    /** Köpunderlaget: bilar som ryms i budgeten, tester och värdetapp. Valfri som ovan. */
+    @Autowired(required = false)
+    private KopradService koprad;
+
     public record GroqResult(String recommendation, String funFact) {}
 
     public boolean isQuotaExceeded() {
@@ -138,6 +142,11 @@ public class GroqService {
         String sysPrompt = buildChatSystemPrompt(cars);
         String namnda = namndaBilarBlock(history, cars);
         if (!namnda.isEmpty()) sysPrompt += "\n\n" + namnda;
+        if (koprad != null) {
+            String kop = koprad.block(senasteAnvandarrader(history), cars,
+                    begagnatpris == null ? Map.of() : begagnatpris.visbara());
+            if (!kop.isEmpty()) sysPrompt += "\n\n" + kop;
+        }
         if (stationContext != null && !stationContext.isBlank())
             sysPrompt += "\n\nKontext från appen (vald bil, kalkyl, elpris och laddstationer):\n" + stationContext;
         return sysPrompt;
@@ -217,16 +226,19 @@ public class GroqService {
     }
 
     private static String senasteAnvandartext(List<Map<String, String>> history) {
-        if (history == null) return "";
-        StringBuilder sb = new StringBuilder();
-        int tagna = 0;
-        for (int i = history.size() - 1; i >= 0 && tagna < NAMNDA_BAKAT; i--) {
+        return " " + String.join(" ", senasteAnvandarrader(history));
+    }
+
+    /** Användarens senaste rader, den nyaste först. */
+    private static List<String> senasteAnvandarrader(List<Map<String, String>> history) {
+        if (history == null) return List.of();
+        List<String> rader = new java.util.ArrayList<>();
+        for (int i = history.size() - 1; i >= 0 && rader.size() < NAMNDA_BAKAT; i--) {
             Map<String, String> m = history.get(i);
             if (m == null || !"user".equals(m.get("role"))) continue;
-            sb.append(' ').append(m.get("content") == null ? "" : m.get("content"));
-            tagna++;
+            rader.add(m.get("content") == null ? "" : m.get("content"));
         }
-        return sb.toString();
+        return rader;
     }
 
     /**
@@ -361,7 +373,12 @@ Om användaren frågar om något annat svarar du:
 "Det kan jag inte hjälpa med — jag är specialiserad på elbilar och laddning."
 
 Svara alltid på svenska. Svara kortfattat (max 3–4 meningar) men konkret och specifik med siffror.
-Om någon frågar om elbilsköp och inte angett budget, fråga efter det.
+Skriv vanlig text eller korta punkter som börjar med "- ". Gör aldrig en tabell.
+
+BUDGETFRÅGAN:
+- Nämner användaren en eller flera bestämda bilar: svara på frågan direkt ur NÄMNDA BILAR, och jämför
+  bilarna på räckvidd, snabbladdning och pris. Fråga inte efter budget först.
+- Vill användaren ha förslag på bil utan att nämna någon, och budgeten är okänd: fråga efter budgeten.
 
 PRENUMERATION (svara på detta om användaren frågar om prenumeration, pris, vad som ingår, abonnemang):
 - Prenumerationen kostar 29 kr/månad.
@@ -416,15 +433,14 @@ RUTTPLANERING (om stationskontexten innehåller en "PLANERAD RUTT"-sektion ska d
 - Proaktivt tips: om kontexten visar att en rutt är planerad men användaren inte frågat om den, kan du kort nämna "Jag ser att du planerat en rutt till [destination] — vill du veta mer om laddstopparna?"
 
 BUDGET-REGLER (följ dessa exakt):
-- Om budgeten är under 200 000 kr: förklara direkt att nya elbilar sällan finns under det priset i Sverige,\s
-  och rekommendera begagnade alternativ som Renault Zoe (50–90 tkr), Nissan Leaf (60–120 tkr),\s
-  MG ZS EV (80–140 tkr), VW e-Golf (70–110 tkr). Säg aldrig en ny bil som kostar mer än budgeten.
-- Om budgeten är 200 000–300 000 kr: visa billigaste nya (Dacia Spring ~180 tkr, MG4 ~260 tkr,\s
-  VW ID.3 ~290 tkr) OCH nämn att begagnade kan ge mer för pengarna.
+- Står "FÖRSLAG INOM BUDGETEN" nedan: föreslå 2–3 bilar DÄRIFRÅN, med pris och räckvidd, och säg om de är
+  nya eller begagnade. Ta aldrig ett bilnamn från någon annanstans när du ger förslag.
+- Säg kort varför bilen passar behovet, till exempel familjebil för familjen.
+- Saknas förslagslistan: säg att du inte har aktuella priser och hänvisa till fliken "Bästa elbilarna".
 - Rekommendera ALDRIG en bil till mer än 1,3x budgeten utan att tydligt säga att den är över budget.
 - Om du föreslår en begagnad bil, säg "begagnad [modell] (~XX–YY tkr)" med prisintervall.
-- Finns bilens begagnatsnitt från Blocket i BILDATA eller under NÄMNDA BILAR, utgå från DET —
-  modellnamnen och intervallen ovan är bara reserv när Blocket-priset saknas.
+- Begagnatpriser tas bara från Blocket-raderna i BILDATA, NÄMNDA BILAR och förslagslistan. Hitta inte på intervall.
+- "km/100tkr" i BILDATA är ett mått på värde för pengarna, ALDRIG bilens räckvidd.
 
 """)
           // Talet var hårdkodat till 73 medan tabellen bar 520 rader. En prompt som säger fel
@@ -492,31 +508,9 @@ BUDGET-REGLER (följ dessa exakt):
 
         sb.append("""
 
-RECENSIONER & UTMÄRKELSER (svenska källor — citera dessa när relevant):
-
-Teknikens Värld:
-  Kia EV6: "Bästa elbil under 600 000 kr" – vann årets elbildstest 2022
-  Hyundai IONIQ 6: "Räckviddsmästaren" – slog rekord i deras förbrukningstest
-  MG4: "Bäst i test budget-elbil 2023" – prisvärd och rymlig
-  Tesla Model 3: Konsekvent topplacering, utmärkt driftekonomi
-  Volvo EX30: Lyfts fram som "kompakt och prisvärd" för stadskörning
-  BMW i4: "Bäst köregenskaper bland elbilar" i körtester
-  Polestar 2: "Premiumkänsla till rimligare pris än tyska konkurrenter"
-
-Vi Bilägare:
-  Tesla Model Y: "Mest praktiska elbilen för barnfamiljen"
-  Kia EV6: Rekommenderas som "bästa köp" i mellanklassen
-  Volkswagen ID.3: "Stabilt och tryggt val" för kompaktsegmentet
-  Dacia Spring: "Billigast att äga och ladda" i sin klass
-  Hyundai IONIQ 5: "Bäst i test" stor elbil – betyg 5/5 interiör
-
-Råd & Rön:
-  Tesla Model 3: Rekommenderas för lägst driftkostnad per mil
-  MG4: Prisvärd med bra ägarbetyg från svenska ägare
-
-Instruktion: När du rekommenderar en bil, nämn kort om den fått bra recensioner från dessa källor.
-Säg alltid vilken källa du refererar till (t.ex. "Enligt Teknikens Värld...").
-Hitta INTE på recensioner som inte finns i listan ovan.
+TESTER:
+- Nämn ett test bara om bilen står under "TESTADE ELBILAR" nedan, och skriv då vem som testat och när.
+- Hitta ALDRIG på betyg, citat eller utmärkelser. Står bilen inte där: säg inget om tester.
 """);
 
         return sb.toString();
