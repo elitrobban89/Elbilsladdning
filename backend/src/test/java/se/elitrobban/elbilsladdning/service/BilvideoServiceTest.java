@@ -155,7 +155,7 @@ class BilvideoServiceTest {
     void vaggenHarHogstFemtioKlippOchUrvaletFarAlltidPlats() {
         // Utvalt men äldre än allt annat: det ska ändå vara kvar.
         String urval = "{\"videor\":[{\"id\":\"-xCzo-8sPpE\",\"titel\":\"Li Auto\",\"kanal\":\"Autogefühl\",\"datum\":\""
-                + LocalDate.now().minusDays(40) + "\",\"text\":\"5D-bio\"}],\"dolda\":[]}";
+                + LocalDate.now().minusDays(40) + "\",\"text\":\"5D-bio\"}],\"dolda\":[],\"titlar\":{\"-xCzo-8sPpE\":\"Test av Li Auto\"}}";
 
         List<BilvideoService.Video> videor = tjanst(mock(BilvideoRepository.class), allaKanaler(15), urval).senaste().videor();
 
@@ -274,7 +274,7 @@ class BilvideoServiceTest {
               {"id":"Ic9g3OcJcCM","titel":"Titeln i urvalet","kanal":"Alriks Bilar","datum":"2026-12-17","text":"Podden Varför? Därför!"},
               {"id":"-xCzo-8sPpE","titel":"Li Auto L8 Livis","kanal":"Autogefühl","datum":"2026-12-09","text":"5D-bio"},
               {"id":"trasigt","titel":"T","kanal":"K","datum":"2026-12-09","text":"x"}],
-             "dolda":["UdNmU7t2-2g"]}""";
+             "dolda":["UdNmU7t2-2g"],"titlar":{"-xCzo-8sPpE":"Test av Li Auto L8"}}""";
 
     @Test
     void autogefuhlGerBaraElbilarna() throws Exception {
@@ -308,5 +308,15 @@ class BilvideoServiceTest {
         assertThat(ut.get(0).utvald()).isFalse();
         assertThat(ut.get(0).text()).isEqualTo("Podden Varför? Därför!");
         assertThat(ut.get(1).utvald()).isTrue();
+        assertThat(ut.get(1).titel()).as("sajten är på svenska").isEqualTo("Test av Li Auto L8");
+    }
+
+    @Test
+    void engelskaTitlarVisasForstNarDeArOversatta() {
+        BilvideoService.Video ny = new BilvideoService.Video("n7P4ti6jNmA", "all-new Hyundai Ioniq 3 REVIEW", "Autogefühl", "2026-12-12", false);
+        assertThat(BilvideoService.medUrval(List.of(ny), BilvideoService.Urval.TOMT)).isEmpty();
+        assertThat(BilvideoService.medUrval(List.of(ny), new BilvideoService.Urval(List.of(), java.util.Set.of(),
+                java.util.Map.of("n7P4ti6jNmA", "Test av Hyundai Ioniq 3")))).extracting(BilvideoService.Video::titel)
+                .containsExactly("Test av Hyundai Ioniq 3");
     }
 }
