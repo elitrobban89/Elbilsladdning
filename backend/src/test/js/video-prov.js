@@ -13,17 +13,16 @@ const path = require("path");
 const APP = path.join(__dirname, "..", "..", "main", "resources", "static", "ev-app.js");
 const kalla = fs.readFileSync(APP, "utf8");
 
-const START = "  function buildVideoHtml() {";
-const i = kalla.indexOf(START);
-if (i < 0) {
-  console.error("Hittade inte buildVideoHtml i ev-app.js — har den döpts om?");
-  process.exit(1);
+/** Klipper ut en funktion ur ev-app.js: från raden den börjar på till första raden som är exakt "  }". */
+function klipp(start) {
+  const i = kalla.indexOf(start);
+  if (i < 0) { console.error("Hittade inte '" + start.trim() + "' i ev-app.js — har den döpts om?"); process.exit(1); }
+  const rader = kalla.slice(i).split("\n");
+  const slut = rader.findIndex((r, n) => n > 0 && r === "  }");
+  if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
+  return rader.slice(0, slut + 1).join("\n");
 }
-const rader = kalla.slice(i).split("\n");
-let slut = -1;
-for (let n = 1; n < rader.length; n++) if (rader[n] === "  }") { slut = n; break; }
-if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
-const block = rader.slice(0, slut + 1).join("\n");
+const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evVagg("), klipp("  function buildVideoHtml(")].join("\n");
 
 let fel = 0;
 function prov(namn, fn) {
@@ -54,7 +53,7 @@ prov("utan data byggs INGET kort — fliken ska inte finnas alls", () => {
   if (bygg({ bilvideor: null }) !== "") throw new Error("förväntade tom sträng");
 });
 
-const kort = h => h.split('<a class="ev-vid').slice(1);
+const kort = h => h.split('<a class="ev-vid ').slice(1);
 
 prov("ett kort per video, i listans ordning", () => {
   const h = bygg({ bilvideor: LISTA });
@@ -109,10 +108,10 @@ prov("titel, kanal, datum och text escapas — väggen skrivs med innerHTML", ()
 
 prov("textraden ger ett brett kort, utan text ritas ingen tom rad", () => {
   const [med] = kort(bygg({ bilvideor: { ...LISTA, videor: [{ ...LISTA.videor[0], text: "5D-bio" }] } }));
-  if (!med.startsWith(" ev-vid-bred") || !med.includes('ev-vid-text">5D-bio<')) throw new Error("textraden saknas");
+  if (!med.startsWith("ev-vid-bred") || !med.includes('ev-vid-text">5D-bio<')) throw new Error("textraden saknas");
   for (const text of [undefined, null]) {
     const [utan] = kort(bygg({ bilvideor: { ...LISTA, videor: [{ ...LISTA.videor[0], text }] } }));
-    if (utan.includes("ev-vid-text") || utan.startsWith(" ev-vid-bred")) throw new Error("tom textrad ritades");
+    if (utan.includes("ev-vid-text") || utan.startsWith("ev-vid-bred")) throw new Error("tom textrad ritades");
   }
 });
 

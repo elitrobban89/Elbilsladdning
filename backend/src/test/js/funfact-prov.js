@@ -1,6 +1,6 @@
 /* Elbilsladdning — (c) 2026 Robert Andersson Kopler. Alla rattigheter forbehallna. */
 /*
- * Prov för "Visste du att"-kortet i ev-app.js.
+ * Prov för tipskorten i ev-app.js.
  *
  * Kör:  node backend/src/test/js/funfact-prov.js
  *
@@ -15,18 +15,16 @@ const path = require("path");
 const APP = path.join(__dirname, "..", "..", "main", "resources", "static", "ev-app.js");
 const kalla = fs.readFileSync(APP, "utf8");
 
-const START = "  function buildFunfactHtml(funFact) {";
-const i = kalla.indexOf(START);
-if (i < 0) {
-  console.error("Hittade inte buildFunfactHtml i ev-app.js — har den döpts om?");
-  process.exit(1);
+/** Klipper ut en funktion ur ev-app.js: från raden den börjar på till första raden som är exakt "  }". */
+function klipp(start) {
+  const i = kalla.indexOf(start);
+  if (i < 0) { console.error("Hittade inte '" + start.trim() + "' i ev-app.js — har den döpts om?"); process.exit(1); }
+  const rader = kalla.slice(i).split("\n");
+  const slut = rader.findIndex((r, n) => n > 0 && r === "  }");
+  if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
+  return rader.slice(0, slut + 1).join("\n");
 }
-// Funktionen slutar på första raden som är exakt "  }" efter starten.
-const rader = kalla.slice(i).split("\n");
-let slut = -1;
-for (let n = 1; n < rader.length; n++) if (rader[n] === "  }") { slut = n; break; }
-if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
-const block = rader.slice(0, slut + 1).join("\n");
+const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function buildFunfactHtml(")].join("\n");
 
 let fel = 0;
 function prov(namn, fn) {
@@ -34,18 +32,21 @@ function prov(namn, fn) {
   catch (e) { fel++; console.log("  FEL   " + namn + "\n          " + e.message); }
 }
 
+const ESC = kalla.match(/  function esc\(s\) \{[\s\S]*?\n  \}/);
+if (!ESC) { console.error("Hittade inte esc() i ev-app.js"); process.exit(1); }
+
 /** Kör funktionen med ett givet state. */
 function bygg(state, funFact) {
-  return new Function("state", block + "\n  return buildFunfactHtml(" + JSON.stringify(funFact || null) + ");")(state);
+  return new Function("state", ESC[0] + "\n" + block + "\n  return buildFunfactHtml(" + JSON.stringify(funFact || null) + ");")(state);
 }
 
 const tomtState = { evSalesRank: [], valueRetention: [], valueRetentionKalla: "" };
 
-console.log("\nFaktakarusellen ur ev-app.js\n");
+console.log("\nTipskorten ur ev-app.js\n");
 
 prov("förstavyn: utan bil, utan AI-fakta, utan synkad data", () => {
   const h = bygg(tomtState, null);
-  if (!h.includes("ev-funfact-carousel")) throw new Error("karusellen saknas");
+  if (!h.includes('id="ev-tipsvagg"')) throw new Error("väggen saknas");
   if (!h.includes("Euro 7")) throw new Error("de statiska fakta saknas");
 });
 
@@ -150,8 +151,6 @@ prov("effektraden UTEBLIR när bildatabasen inte hunnit hem", () => {
 
 // Laddtipsen (2026-09-27) går genom esc(), som bor UTANFÖR buildFunfactHtml. Klipps den inte
 // med blir det precis 08-18-felet igen: en ReferenceError som bara syns när det finns tips.
-const ESC = kalla.match(/  function esc\(s\) \{[\s\S]*?\n  \}/);
-if (!ESC) { console.error("Hittade inte esc() i ev-app.js"); process.exit(1); }
 function byggMedEsc(state) {
   return new Function("state", ESC[0] + "\n" + block + "\n  return buildFunfactHtml(null);")(state);
 }
@@ -160,13 +159,13 @@ prov("nattrutinens laddtips kommer med, med källa och fetstil", () => {
   const h = byggMedEsc({ ...tomtState, laddtips: [
     { ikon: "⚡", text: "Toppeffekten säger mindre än **laddkurvan**.", kalla: "Teknikens Värld" }] });
   if (!h.includes("<strong>laddkurvan</strong>")) throw new Error("fetstilen blev inte <strong>");
-  if (!h.includes("(Teknikens Värld)")) throw new Error("källan saknas");
+  if (!h.includes(">Teknikens Värld<")) throw new Error("källan saknas");
 });
 
 prov("ett laddtips med HTML körs ALDRIG - det escapas", () => {
   const h = byggMedEsc({ ...tomtState, laddtips: [
     { ikon: "⚡", text: "Tips <img src=x onerror=alert(1)> **fet**", kalla: "<script>x</script>" }] });
-  if (h.includes("<img") || h.includes("<script>")) throw new Error("taggen släpptes igenom");
+  if (h.includes("<img src=x") || h.includes("<script>")) throw new Error("taggen släpptes igenom");
   if (!h.includes("&lt;img")) throw new Error("taggen escapades inte");
 });
 
@@ -191,6 +190,110 @@ prov("värdetappet roterar mellan modellerna och räknar åldern ur årsmodellen
   if (!h.includes(lista[vecka % 3].model)) throw new Error("fel modell för veckan");
   const ar = new Date().getFullYear() - 2021;
   if (!h.includes("på " + ar + " år")) throw new Error("åldern räknades inte ur årsmodellen");
+});
+
+const iDag = n => { const d = new Date(); d.setDate(d.getDate() - n);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dagensKort = h => h.slice(h.indexOf("ev-tips-dagens"), h.indexOf("ev-kw\""));
+
+prov("nattens tips ligger överst och står bara en gång", () => {
+  const h = byggMedEsc({ ...tomtState, laddtips: [
+    { ikon: "⚡", text: "Gammalt tips om laddning i kyla.", kalla: "A", datum: iDag(40) },
+    { ikon: "❄️", text: "Nattens tips om förvärmning.", kalla: "B", datum: iDag(0) }] });
+  if (!dagensKort(h).includes("Nattens tips") || !h.includes("Nytt tips i dag")) throw new Error("fel tips överst");
+  if (h.split("Nattens tips").length !== 2) throw new Error("tipset står två gånger");
+});
+
+prov("utan nytt tips turas tipsen om, ett per dag", () => {
+  const riktig = Date, sedda = new Set();
+  try {
+    for (let n = 0; n < 5; n++) {
+      global.Date = class extends riktig { constructor(...a) { a.length ? super(...a) : super(2026, 11, 10 + n, 12); } };
+      sedda.add(dagensKort(bygg(tomtState, null)));
+    }
+  } finally { global.Date = riktig; }
+  if (sedda.size !== 5) throw new Error("bara " + sedda.size + " olika tips på fem dagar");
+});
+
+prov("veckans tips står före de äldre och märks som nya", () => {
+  const h = byggMedEsc({ ...tomtState, laddtips: [{ ikon: "⚡", text: "Färskt tips om snabbladdning.", kalla: "A", datum: iDag(1) }] });
+  const efterGuiden = h.slice(h.indexOf("ev-kw\""));
+  if (!dagensKort(h).includes("Färskt tips") && efterGuiden.indexOf("Färskt tips") > efterGuiden.indexOf("IONITY")) throw new Error("det färska ligger efter");
+});
+
+prov("ett tips med länk blir en länk, och bara till https", () => {
+  const tips = lank => byggMedEsc({ ...tomtState, laddtips: [{ ikon: "🎬", text: "Videotips om kyla.", kalla: "Elbilsmagasinet", datum: iDag(1), lank }] });
+  const h = tips("https://www.youtube.com/watch?v=abcdefghijk");
+  if (!/<a class="ev-vid ev-tips[^>]*href="https:\/\/www\.youtube\.com\/watch\?v=abcdefghijk"/.test(h) || !h.includes("Se videon")) throw new Error("länken saknas");
+  if (tips("javascript:alert(1)").includes("javascript:")) throw new Error("farlig länk släpptes igenom");
+});
+
+prov("nybörjarguiden: varje kapitel öppnar videon på sin tid", () => {
+  const h = bygg(tomtState, null);
+  const kapitel = [...h.matchAll(/watch\?v=FTq3NMq26WI&amp;t=(\d+)s"[^>]*><small>(\d+):(\d\d)</g)];
+  if (kapitel.length !== 9) throw new Error("förväntade 9 kapitel, fick " + kapitel.length);
+  if (kapitel.some(([, t, m, s]) => +t !== m * 60 + +s)) throw new Error("tiden i länken stämmer inte med den som visas");
+});
+
+prov("varje tips har ett diagram eller ett begrepp under texten", () => {
+  const h = bygg(tomtState, null);
+  const kort = h.split('class="ev-vid ev-tips').slice(1).filter(k => !/^ ev-hel ev-(kw|vg|tl)"/.test(k));
+  const utan = kort.filter(k => !k.includes('class="ev-st"') && !k.includes('class="ev-bg"'));
+  if (kort.length < 20 || utan.length) throw new Error(utan.length + " av " + kort.length + " kort saknar bild");
+});
+
+prov("diagrammen i de fasta tipsen visar bara tal som står i texten", () => {
+  const fasta = block.slice(block.indexOf("const staticFacts"), block.indexOf("const dynamicVardeFacts"));
+  const rader = [...fasta.matchAll(/text: '(.*)', stapel: \['[^']*', (\[\[.*\]\])\]/g)];
+  if (rader.length !== 9) throw new Error("förväntade 9 diagram, fick " + rader.length);
+  for (const [, text, lista] of rader) for (const [namn, v] of eval(lista)) {
+    // 100 är utgångsläget, och ett tapp på 20–40 % eller 24 % visas som det som är kvar.
+    const ok = [v, 100 - v].some(x => x === 0 || new RegExp("(^|[^\\d,])" + String(x).replace(".", ",") + "0?(?![\\d])").test(text)) || { 8: /åtta år/, 5: /fem år/ }[v]?.test(text);
+    if (!ok) throw new Error(namn + " " + v + " står inte i: " + text.slice(0, 60));
+  }
+});
+
+prov("ett trasigt diagram från nattrutinen fäller inte tipset", () => {
+  const h = byggMedEsc({ ...tomtState, laddtips: [{ ikon: "⚡", text: "Tips med trasigt diagram.", kalla: "A", datum: iDag(1), stapel: { enhet: "kW", rader: [{ namn: "x", varde: null }] } }] });
+  if (!h.includes("Tips med trasigt diagram.") || h.includes("NaN")) throw new Error("tipset föll eller visar NaN");
+});
+
+prov("tanka eller ladda: timmarna går att räkna om ur antagandena på kortet", () => {
+  const h = bygg(tomtState, null).split("ev-tl\"")[1].split("</a>")[0];
+  const t = [...h.matchAll(/<b>([\d,]+) timmar<\/b>/g)].map(m => parseFloat(m[1].replace(",", ".")));
+  if (t.join() !== [2.6, 3, 30].join()) throw new Error(t.join());
+});
+
+prov("ämneskartan samlar tips, nyheter och videor, och antalen stämmer", () => {
+  const h = byggMedEsc({ ...tomtState,
+    elbilsnyheter: [{ rubrik: "Nya snabbladdare i Östersund", kalla: "CarUp", lank: "https://carup.se/a/", datum: iDag(0), amne: "Laddning" }],
+    bilvideor: { videor: [{ id: "rcq_ny8kZrA", titel: "Så hittar du billig snabbladdning", kanal: "Elbilsmagasinet", datum: iDag(2) }] } });
+  for (const [, namn, , n] of h.matchAll(/class="ev-nod" data-vid-kanal="([^"]*)"(.*?)<span>(\d+)<\/span>/g)) {
+    const kort = h.split('class="ev-vid ').slice(1).filter(k => !k.startsWith("ev-hel ev-hubb-rubrik") && k.includes('data-kanal="' + namn + '"')).length;
+    if (kort !== +n) throw new Error(namn + ": " + n + " i kartan men " + kort + " kort");
+  }
+  const ladda = h.split('class="ev-vid ').filter(k => k.includes('data-kanal="Tanka &amp; ladda"')).join("");
+  if (!ladda.includes("Östersund") || !ladda.includes("rcq_ny8kZrA") || !ladda.includes("IONITY")) throw new Error("något saknas under Tanka & ladda");
+});
+
+prov("ämnet väljs efter det texten handlar om", () => {
+  const amne = new Function(klipp("  function evAmne(") + "\n  return evAmne;")();
+  for (const [text, typ, ratt] of [
+    ["Rattlös i Tesla i krasch – nu reagerar polisen", "nyhet", "Säkerhet & fel"], ["Bakslag för elbilarna: EU röstar igenom mildare utsläppsmål", "nyhet", "Regler & skatt"],
+    ["Volvos satsning: Återbäring till bilägare som laddar hemma", "nyhet", "Tanka & ladda"], ["Volvos stora lagermiss – måste sälja av bilar", "nyhet", "Pris & bransch"],
+    ["Volkswagens räckviddsmaxare möter föregångaren", "nyhet", "Räckvidd & batteri"], ["Jeeps elektriska äventyrare gör entré i Europa", "nyhet", "Nya bilar & tester"],
+    ["<b>B-läget</b> motorbromsar", "tips", "Vardag med elbil"]]) if (amne(text, typ) !== ratt) throw new Error(text + " → " + amne(text, typ));
+});
+
+prov("bildguiden: tiderna är batteriet delat med effekten", () => {
+  const h = bygg(tomtState, null);
+  const rader = [...h.matchAll(/<b>([\d,]+) kW<\/b>.*?<strong>([\d,]+) (tim|min)<\/strong>/g)];
+  if (rader.length !== 3) throw new Error("förväntade 3 rader, fick " + rader.length);
+  for (const [, kw, tid, enhet] of rader) {
+    const t = n => parseFloat(n.replace(",", "."));
+    const minuter = t(tid) * (enhet === "tim" ? 60 : 1);
+    if (Math.abs(minuter * t(kw) / 60 - 60) > 1) throw new Error(kw + " kW gav " + tid + " " + enhet);
+  }
 });
 
 console.log(fel === 0 ? "\nAlla prov gröna\n" : "\n" + fel + " prov föll\n");

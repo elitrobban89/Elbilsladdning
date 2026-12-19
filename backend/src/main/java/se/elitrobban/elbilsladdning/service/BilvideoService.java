@@ -95,6 +95,7 @@ public class BilvideoService {
     static final String KANAL = "Alriks Bilar";
     static final String KANAL_LANK = "https://www.youtube.com/@alriksbilar";
     static final String FORSALJNING_KANAL = "Studio Esse";
+    static final String UTLANDSK_KANAL = "Autogefühl";
 
     static final List<Kanal> KANALER = List.of(
             new Kanal(KANAL, "UCU-4UJDGqQWK5Iv4wXDlzGQ", KANAL_LANK),
@@ -108,7 +109,7 @@ public class BilvideoService {
                     ANTAL_PER_KANAL, false, Pattern.compile("\\s*\\|\\s*(?:Blocket Bilguiden|Joakim Dyredand)")),
             new Kanal("Allt om Elbil", "UCm0viYzkSpbIOIK0RnfVVIA", "https://www.youtube.com/@alltomelbil"),
             new Kanal("CarExplorers", "UCpRlYAYP1WvtTcbhrtZc9AQ", "https://www.youtube.com/@carexplorers"),
-            new Kanal("Autogefühl", "UCG0__4AhnoCWRH7TPO0PQyg", "https://www.youtube.com/@autogefuehl",
+            new Kanal(UTLANDSK_KANAL, "UCG0__4AhnoCWRH7TPO0PQyg", "https://www.youtube.com/@autogefuehl",
                     5, true, null));
 
     /** En försäljningsvideo är inaktuell när nästa månads siffror kommit, alltså efter ~en månad. */
@@ -173,9 +174,9 @@ public class BilvideoService {
         public String lank() { return "https://www.youtube.com/watch?v=" + id; }
     }
 
-    /** Nattrutinens urval ur CarAdvice: videor att lyfta fram och id:n att dölja. */
-    record Urval(List<Video> videor, Set<String> dolda) {
-        static final Urval TOMT = new Urval(List.of(), Set.of());
+    /** Nattrutinens urval ur CarAdvice: videor att lyfta fram, id:n att dölja och svenska titlar. */
+    record Urval(List<Video> videor, Set<String> dolda, Map<String, String> titlar) {
+        static final Urval TOMT = new Urval(List.of(), Set.of(), Map.of());
     }
 
     public record Kanallank(String namn, String lank) {}
@@ -304,20 +305,33 @@ public class BilvideoService {
     /**
      * Urvalet lagt på de senaste: dolda försvinner, framlyfta läggs till. Står en framlyft video
      * redan bland de senaste behåller den flödets titel och får bara textraden.
+     *
+     * <p>Sajten är på svenska. Autogefühls titlar är engelska, så deras klipp visas först när
+     * nattrutinen skrivit en svensk titel.
      */
     static List<Video> medUrval(List<Video> senaste, Urval urval) {
         List<Video> ut = new ArrayList<>();
-        for (Video s : senaste) {
-            if (urval.dolda().contains(s.id())) continue;
+        for (Video ratt : senaste) {
+            if (urval.dolda().contains(ratt.id())) continue;
+            Video s = medSvenskTitel(ratt, urval);
+            if (s == null) continue;
             String text = urval.videor().stream().filter(v -> v.id().equals(s.id()))
                     .map(Video::text).findFirst().orElse(null);
             ut.add(text == null ? s
                     : new Video(s.id(), s.titel(), s.kanal(), s.datum(), s.utvald(), s.forsaljning(), text));
         }
         for (Video v : urval.videor()) {
-            if (ut.stream().noneMatch(s -> s.id().equals(v.id()))) ut.add(v);
+            Video svensk = medSvenskTitel(v, urval);
+            if (svensk != null && ut.stream().noneMatch(s -> s.id().equals(v.id()))) ut.add(svensk);
         }
         return ut;
+    }
+
+    /** Videon med svensk titel, eller null när kanalen är utländsk och titeln inte är översatt. */
+    private static Video medSvenskTitel(Video v, Urval urval) {
+        String svensk = urval.titlar().get(v.id());
+        if (svensk == null) return v.kanal().equals(UTLANDSK_KANAL) ? null : v;
+        return new Video(v.id(), svensk, v.kanal(), v.datum(), v.utvald(), v.forsaljning(), v.text());
     }
 
     static List<Video> medUtvalda(List<Video> senaste) {
@@ -432,7 +446,12 @@ public class BilvideoService {
         }
         Set<String> dolda = new HashSet<>();
         rot.path("dolda").forEach(n -> dolda.add(n.asString("")));
-        return new Urval(List.copyOf(videor), Set.copyOf(dolda));
+        Map<String, String> titlar = new LinkedHashMap<>();
+        rot.path("titlar").properties().forEach(e -> {
+            String titel = e.getValue().asString("").trim();
+            if (!titel.isEmpty()) titlar.put(e.getKey(), titel);
+        });
+        return new Urval(List.copyOf(videor), Set.copyOf(dolda), Map.copyOf(titlar));
     }
 
     /**
