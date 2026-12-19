@@ -8,10 +8,14 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -19,35 +23,79 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Fixturen är Alriks Bilars riktiga kanalflöde hämtat 2026-10-30: 15 poster, varav 7 shorts.
+ * Fixturerna är kanalernas riktiga flöden, hämtade de datum som står i filnamnen. Alriks Bilars från
+ * 2026-10-30 har 15 poster, varav 7 shorts.
  *
  * @author Robert Andersson Kopler
  */
 class BilvideoServiceTest {
 
-    private static String fixtur() throws Exception {
-        try (InputStream in = BilvideoServiceTest.class.getResourceAsStream("/alriks-bilar-rss-2026-10-30.xml")) {
+    private static String fil(String namn) throws Exception {
+        try (InputStream in = BilvideoServiceTest.class.getResourceAsStream("/" + namn + ".xml")) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
 
-    @Test
-    void deFemSenasteVanligaVideornaNyastForst() throws Exception {
-        List<BilvideoService.Video> videor = BilvideoService.parse(fixtur());
+    private static BilvideoService.Kanal kanal(String namn) {
+        return BilvideoService.KANALER.stream().filter(k -> k.namn().equals(namn)).findFirst().orElseThrow();
+    }
 
-        assertThat(videor).hasSize(BilvideoService.ANTAL_SENASTE);
+    private static List<BilvideoService.Video> las(String namn, String fil, String idag) throws Exception {
+        return BilvideoService.parse(kanal(namn), fil(fil), LocalDate.parse(idag));
+    }
+
+    /** En tjänst där bara kanalerna i kartan svarar, och urvalet är det givna (null = svarar inte). */
+    private static BilvideoService tjanst(BilvideoRepository repo, Map<String, String> floden, String urval) {
+        return new BilvideoService(repo) {
+            @Override String hamta(Kanal k) {
+                if (!floden.containsKey(k.namn())) throw new IllegalStateException("HTTP 404");
+                return floden.get(k.namn());
+            }
+            @Override String hamtaUrval() {
+                if (urval == null) throw new IllegalStateException("HTTP 503");
+                return urval;
+            }
+        };
+    }
+
+    /** Ett flöde med ett klipp per dag bakåt från i dag: klockan i tjänsten är verklig. */
+    private static String flode(String prefix, int antal) {
+        StringBuilder x = new StringBuilder("<feed xmlns=\"http://www.w3.org/2005/Atom\""
+                + " xmlns:yt=\"http://www.youtube.com/xml/schemas/2015\">");
+        for (int i = 0; i < antal; i++) {
+            String id = prefix + "0".repeat(11 - prefix.length() - String.valueOf(i).length()) + i;
+            x.append("<entry><yt:videoId>").append(id).append("</yt:videoId><title>Nya Tesla ").append(i).append("</title>")
+                    .append("<link rel=\"alternate\" href=\"https://www.youtube.com/watch?v=").append(id).append("\"/><published>")
+                    .append(LocalDate.now().minusDays(i)).append("T10:00:00+00:00</published></entry>");
+        }
+        return x.append("</feed>").toString();
+    }
+
+    private static Map<String, String> allaKanaler(int antal) {
+        Map<String, String> floden = new HashMap<>();
+        int i = 0;
+        for (var k : BilvideoService.KANALER) floden.put(k.namn(), flode("K" + i++, antal));
+        return floden;
+    }
+
+    private static final String TOMT_URVAL = "{\"videor\":[],\"dolda\":[]}";
+
+    @Test
+    void deSenasteVanligaVideornaNyastForst() throws Exception {
+        List<BilvideoService.Video> videor = las("Alriks Bilar", "alriks-bilar-rss-2026-10-30", "2026-10-30");
+
         assertThat(videor.get(0).id()).isEqualTo("rcq_ny8kZrA");
         assertThat(videor.get(0).titel()).isEqualTo("Därför är Volvos kris vår kris");
         assertThat(videor.get(0).datum()).isEqualTo("2026-10-29");
         assertThat(videor.get(0).kanal()).isEqualTo("Alriks Bilar");
         assertThat(videor.get(0).utvald()).isFalse();
-        assertThat(videor).extracting(BilvideoService.Video::id)
-                .containsExactly("rcq_ny8kZrA", "iXEylFm3HSQ", "IKg1Ft57tL8", "4TeI_LY4vlQ", "UYPUI7jzDTc");
+        assertThat(videor).hasSize(8).extracting(BilvideoService.Video::id)
+                .startsWith("rcq_ny8kZrA", "iXEylFm3HSQ", "IKg1Ft57tL8", "4TeI_LY4vlQ", "UYPUI7jzDTc");
     }
 
     @Test
     void shortsSorterasBort() throws Exception {
-        assertThat(BilvideoService.parse(fixtur()))
+        assertThat(las("Alriks Bilar", "alriks-bilar-rss-2026-10-30", "2026-10-30"))
                 .noneMatch(v -> v.titel().contains("#shorts"))
                 .extracting(BilvideoService.Video::id)
                 .doesNotContain("8nSOnPLHu1g", "0WribbH_Ba0", "qPfYXqrm3eU");
@@ -64,16 +112,58 @@ class BilvideoServiceTest {
                     <link rel="alternate" href="https://www.youtube.com/watch?v=BBBBBBBBBBB"/>
                     <published>2026-10-29T23:30:00+00:00</published></entry>
                 </feed>""";
-        List<BilvideoService.Video> videor = BilvideoService.parse(xml);
+        List<BilvideoService.Video> videor = BilvideoService.parse(kanal("Alriks Bilar"), xml, LocalDate.of(2026, 10, 30));
         assertThat(videor).extracting(BilvideoService.Video::id).containsExactly("BBBBBBBBBBB");
         // 23:30 UTC är redan nästa dag i Sverige
         assertThat(videor.get(0).datum()).isEqualTo("2026-10-30");
     }
 
     @Test
-    void trasigtFlodeGerTomLista() {
-        assertThat(BilvideoService.parse("<html>inte ett flöde</html>")).isEmpty();
-        assertThat(BilvideoService.parse("")).isEmpty();
+    void ettSvarUtanPosterRaknasSomFel() {
+        // Annars hade en felsida med status 200 tömt kanalen i stället för att visa den sparade listan.
+        for (String xml : List.of("<html>inte ett flöde</html>", ""))
+            assertThatThrownBy(() -> BilvideoService.parse(kanal("Alriks Bilar"), xml, LocalDate.of(2026, 12, 19)))
+                    .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void enKanalFyllerInteHelaVaggenOchGamlaKlippFallerBort() throws Exception {
+        assertThat(las("Elbilsmagasinet", "elbilsmagasinet-rss-2026-12-19", "2026-12-19"))
+                .hasSize(BilvideoService.ANTAL_PER_KANAL);
+        assertThat(las("Elbilsmagasinet", "elbilsmagasinet-rss-2026-12-19", "2027-03-01")).isEmpty();
+    }
+
+    @Test
+    void kanalernasFastaTillaggStryksUrTitlarna() throws Exception {
+        assertThat(las("BilTV med Perstad", "biltv-perstad-rss-2026-12-19", "2026-12-19"))
+                .hasSize(BilvideoService.ANTAL_PER_KANAL)
+                .noneMatch(v -> v.titel().contains("TrafikMagasinet") || v.titel().contains("Perstad"))
+                .extracting(BilvideoService.Video::titel).contains("Varför käkar elbilen däck?");
+        assertThat(kanal("Blocket").rensa("Hyundai Ioniq 3 | Blocket Bilguiden | Joakim Dyredand")).isEqualTo("Hyundai Ioniq 3");
+        assertThat(kanal("BilTV med Perstad").rensa("TrafikMagasinet, BilTV med Perstad"))
+                .isEqualTo("TrafikMagasinet, BilTV med Perstad");
+    }
+
+    @Test
+    void kanalernaHarUnikaOchGiltigaId() {
+        assertThat(BilvideoService.KANALER).allSatisfy(k -> assertThat(k.id()).matches("UC[A-Za-z0-9_-]{22}"));
+        assertThat(BilvideoService.KANALER).extracting(BilvideoService.Kanal::id).doesNotHaveDuplicates();
+        assertThat(BilvideoService.KANALER).extracting(BilvideoService.Kanal::namn).doesNotHaveDuplicates();
+    }
+
+    @Test
+    void vaggenHarHogstFemtioKlippOchUrvaletFarAlltidPlats() {
+        // Utvalt men äldre än allt annat: det ska ändå vara kvar.
+        String urval = "{\"videor\":[{\"id\":\"-xCzo-8sPpE\",\"titel\":\"Li Auto\",\"kanal\":\"Autogefühl\",\"datum\":\""
+                + LocalDate.now().minusDays(40) + "\",\"text\":\"5D-bio\"}],\"dolda\":[]}";
+
+        List<BilvideoService.Video> videor = tjanst(mock(BilvideoRepository.class), allaKanaler(15), urval).senaste().videor();
+
+        assertThat(videor).hasSize(BilvideoService.ANTAL_TOTALT);
+        assertThat(videor).extracting(BilvideoService.Video::id).contains("-xCzo-8sPpE", "z1AENQtVddg").doesNotHaveDuplicates();
+        List<BilvideoService.Video> fore = videor.subList(0, videor.size() - BilvideoService.UTVALDA.size());
+        assertThat(fore).extracting(BilvideoService.Video::datum).isSortedAccordingTo(Comparator.reverseOrder());
+        assertThat(videor.subList(fore.size(), videor.size())).containsExactlyElementsOf(BilvideoService.UTVALDA);
     }
 
     @Test
@@ -102,156 +192,74 @@ class BilvideoServiceTest {
     }
 
     @Test
-    void flodetNereUtanReservGerBaraDeUtvalda() {
+    void allaFlodenNereUtanReservGerBaraDeUtvalda() {
         BilvideoRepository repo = mock(BilvideoRepository.class);
         when(repo.findById(BilvideoSnapshot.ENDA_ID)).thenReturn(Optional.empty());
-        BilvideoService service = new BilvideoService(repo) {
-            @Override String hamta() { throw new IllegalStateException("HTTP 404"); }
-            @Override String hamtaForsaljning() { throw new IllegalStateException("HTTP 404"); }
-        };
 
-        BilvideoService.Videolista lista = service.senaste();
+        BilvideoService.Videolista lista = tjanst(repo, Map.of(), null).senaste();
         assertThat(lista.videor()).hasSize(BilvideoService.UTVALDA.size()).allMatch(BilvideoService.Video::utvald);
         verify(repo, never()).save(any());
     }
 
     @Test
-    void flodetNereVisarSparadLista() {
+    void enKanalNereVisarSinSparadeListaOchDeAndraSinaNya() {
         BilvideoRepository repo = mock(BilvideoRepository.class);
         when(repo.findById(BilvideoSnapshot.ENDA_ID)).thenReturn(Optional.of(new BilvideoSnapshot(
                 "[{\"id\":\"rcq_ny8kZrA\",\"titel\":\"Därför är Volvos kris vår kris\",\"kanal\":\"Alriks Bilar\","
                         + "\"datum\":\"2026-10-29\",\"utvald\":false}]", Instant.parse("2026-10-30T08:00:00Z"))));
-        BilvideoService service = new BilvideoService(repo) {
-            @Override String hamta() { throw new IllegalStateException("HTTP 404"); }
-            @Override String hamtaForsaljning() { throw new IllegalStateException("HTTP 404"); }
-        };
 
-        BilvideoService.Video forsta = service.senaste().videor().get(0);
-        assertThat(forsta.id()).isEqualTo("rcq_ny8kZrA");
+        List<BilvideoService.Video> videor = tjanst(repo, Map.of("Allt om Elbil", flode("AOE", 2)), TOMT_URVAL)
+                .senaste().videor();
+
+        assertThat(videor).extracting(BilvideoService.Video::id).contains("rcq_ny8kZrA", "AOE00000000", "AOE00000001");
         // Reserven sparades före 2026-11-10 och saknar försäljningsflaggan: den ska läsas som false.
-        assertThat(forsta.forsaljning()).isFalse();
+        assertThat(videor).filteredOn(v -> v.id().equals("rcq_ny8kZrA")).noneMatch(BilvideoService.Video::forsaljning);
+    }
+
+    @Test
+    void lyckadLasningSparasSomReservOchCachas() {
+        BilvideoRepository repo = mock(BilvideoRepository.class);
+        Map<String, String> floden = allaKanaler(3);
+        BilvideoService service = tjanst(repo, floden, TOMT_URVAL);
+        int antal = service.senaste().videor().size();
+        floden.clear();   // ett nytt anrop inom sex timmar läser inte flödena igen
+
+        assertThat(service.senaste().videor()).hasSize(antal);
+        verify(repo).save(any(BilvideoSnapshot.class));
     }
 
     // ---------- Månadens försäljningsvideor ur Studio Esses flöde (2026-11-10) ----------
 
-    private static String studioEsse(String datum) throws Exception {
-        try (InputStream in = BilvideoServiceTest.class.getResourceAsStream("/studio-esse-rss-" + datum + ".xml")) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        }
+    private static List<String> forsaljning(String fil, String idag) throws Exception {
+        return las("Studio Esse", "studio-esse-rss-" + fil, idag).stream()
+                .filter(BilvideoService.Video::forsaljning).map(BilvideoService.Video::id).toList();
     }
 
     @Test
-    void oktobersForsaljningsvideorHittasIRiktigaFlodet() throws Exception {
-        List<BilvideoService.Video> videor = BilvideoService.parseForsaljning(studioEsse("2026-11-10"), LocalDate.of(2026, 11, 10));
-
-        // Bara den senaste försäljningsvideon sedan 2026-12-13 (ANTAL_FORSALJNING = 1).
-        assertThat(videor).extracting(BilvideoService.Video::id).containsExactly("3dHcq44U1q8");
-        assertThat(videor.get(0).titel()).isEqualTo("Nu får Volvo lugna ner sig – elbilsförsäljningen oktober 2026");
-        assertThat(videor.get(0).datum()).isEqualTo("2026-11-04");
-        assertThat(videor).allSatisfy(v -> {
-            assertThat(v.kanal()).isEqualTo("Studio Esse");
-            assertThat(v.forsaljning()).isTrue();
-            assertThat(v.utvald()).isFalse();
-        });
-    }
-
-    @Test
-    void novembersForsaljningsvideoHittasTrotsNyRubrik() throws Exception {
-        // Flödet 2026-12-04: "Mest sålda elbilarna i november 2026: …" bar inget av de gamla orden.
-        List<BilvideoService.Video> videor = BilvideoService.parseForsaljning(studioEsse("2026-12-04"), LocalDate.of(2026, 12, 4));
-        assertThat(videor).extracting(BilvideoService.Video::titel).first().asString()
-                .startsWith("Mest sålda elbilarna i november 2026");
-        assertThat(videor).hasSize(BilvideoService.ANTAL_FORSALJNING);
+    void forsaljningsvideornaHittasIRiktigaFloden() throws Exception {
+        assertThat(forsaljning("2026-11-10", "2026-11-10")).containsExactly("3dHcq44U1q8");
+        // Q3-videon är statistik, "Sveriges mest sålda pickup" är en provkörning.
+        assertThat(forsaljning("2026-10-11", "2026-10-11")).containsExactly("lCeDshCo5XY");
+        // "Mest sålda elbilarna i november 2026: …" bar inget av de gamla orden.
+        assertThat(forsaljning("2026-12-04", "2026-12-04")).hasSize(1);
         assertThat(BilvideoService.FORSALJNING.matcher("Mest sålda elbilarna i världen").find()).isFalse();
-    }
-
-    @Test
-    void kvartalsvideonHittasOchProvkorningarInte() throws Exception {
-        // Flödet 2026-10-11: Q3-videon är statistik, "Sveriges mest sålda pickup" är en provkörning.
-        assertThat(BilvideoService.parseForsaljning(studioEsse("2026-10-11"), LocalDate.of(2026, 10, 11)))
-                .extracting(BilvideoService.Video::id).containsExactly("lCeDshCo5XY");
         assertThat(BilvideoService.FORSALJNING.matcher("Sveriges mest sålda pickup blir elektrifierad (och POV-körs)").find()).isFalse();
         assertThat(BilvideoService.FORSALJNING.matcher("Kia EV 5 – bäst är billigast").find()).isFalse();
-        assertThat(BilvideoService.FORSALJNING.matcher("Rekord för elbilar! Alla bilar sålda i Sverige Q3 2026, från etta till nolla").find()).isTrue();
     }
 
     @Test
     void forsaljningsvideonFallerBortNarDenBlivitGammal() throws Exception {
-        String xml = studioEsse("2026-11-10");
         // 2026-11-04 + 40 dagar = 2026-12-14: dagen efter står den inte kvar.
-        assertThat(BilvideoService.parseForsaljning(xml, LocalDate.of(2026, 12, 14))).extracting(BilvideoService.Video::id).contains("3dHcq44U1q8");
-        assertThat(BilvideoService.parseForsaljning(xml, LocalDate.of(2026, 12, 15))).extracting(BilvideoService.Video::id).doesNotContain("3dHcq44U1q8");
+        assertThat(forsaljning("2026-11-10", "2026-12-14")).containsExactly("3dHcq44U1q8");
+        assertThat(forsaljning("2026-11-10", "2026-12-15")).isEmpty();
     }
 
     @Test
     void oktobersVideoArBortaNarNovembersKommit() throws Exception {
         // Flödet 2026-12-13: användaren såg oktobers "Nu får Volvo lugna ner sig" bredvid novembers.
-        String xml = studioEsse("2026-12-13");
-        LocalDate idag = LocalDate.of(2026, 12, 13);
-        assertThat(BilvideoService.parseForsaljning(xml, idag)).extracting(BilvideoService.Video::id)
-                .containsExactly("I6hfOqnkhwA");
-        assertThat(BilvideoService.parseEsseSenaste(xml, idag)).extracting(BilvideoService.Video::id)
-                .containsExactly("cRoIjlY2Iyw", "Ytp3B6lzKsg", "lyqDEt3w-CU")
-                .doesNotContain("3dHcq44U1q8");
-        assertThat(BilvideoService.parseEsseSenaste(xml, idag)).allSatisfy(v -> {
-            assertThat(v.kanal()).isEqualTo("Studio Esse");
-            assertThat(v.forsaljning()).isFalse();
-        });
-    }
-
-    @Test
-    void studioEssesSenasteAldrasUt() throws Exception {
-        String xml = studioEsse("2026-12-13");
-        // Nyaste vanliga videon är från 2026-12-13; 31 dagar senare är den inte "senaste" längre.
-        assertThat(BilvideoService.parseEsseSenaste(xml, LocalDate.of(2027, 1, 13))).isEmpty();
-    }
-
-    @Test
-    void allaSenasteSorterasPaDatumOchUtvaldaSist() throws Exception {
-        String alriks = fixtur();
-        String esse = studioEsse("2026-12-13");
-        BilvideoService service = new BilvideoService(mock(BilvideoRepository.class)) {
-            @Override String hamta() { return alriks; }
-            @Override String hamtaForsaljning() { return esse; }
-        };
-
-        List<BilvideoService.Video> videor = service.senaste().videor();
-        List<BilvideoService.Video> ejUtvalda = videor.stream().filter(v -> !v.utvald()).toList();
-        assertThat(ejUtvalda).extracting(BilvideoService.Video::datum)
-                .isSortedAccordingTo(java.util.Comparator.reverseOrder());
-        assertThat(videor.subList(ejUtvalda.size(), videor.size())).allMatch(BilvideoService.Video::utvald);
-    }
-
-    @Test
-    void forsaljningsvideornaKommerEfterDeSenasteOchForeDeUtvalda() throws Exception {
-        String alriks = fixtur();
-        String esse = studioEsse("2026-11-10");
-        BilvideoService service = new BilvideoService(mock(BilvideoRepository.class)) {
-            @Override String hamta() { return alriks; }
-            @Override String hamtaForsaljning() { return esse; }
-        };
-
-        List<BilvideoService.Video> videor = service.senaste().videor();
-        // Sedan 2026-12-13 sorteras de senaste på datum; försäljningsvideon står där dess datum
-        // hamnar. Fixturen är från 2026-11-10 men klockan är verklig och åldrar ut den.
-        List<BilvideoService.Video> forsaljning = videor.stream().filter(BilvideoService.Video::forsaljning).toList();
-        assertThat(forsaljning).hasSizeLessThanOrEqualTo(BilvideoService.ANTAL_FORSALJNING);
-        int forstaUtvald = videor.indexOf(videor.stream().filter(BilvideoService.Video::utvald).findFirst().orElseThrow());
-        assertThat(videor.subList(0, forstaUtvald)).containsAll(forsaljning);
-        assertThat(videor.subList(forstaUtvald, videor.size())).allMatch(BilvideoService.Video::utvald);
-    }
-
-    @Test
-    void forsaljningsflodetNereGerKortetUtanDem() throws Exception {
-        String alriks = fixtur();
-        BilvideoService service = new BilvideoService(mock(BilvideoRepository.class)) {
-            @Override String hamta() { return alriks; }
-            @Override String hamtaForsaljning() { throw new IllegalStateException("HTTP 500"); }
-        };
-
-        assertThat(service.senaste().videor())
-                .hasSize(BilvideoService.ANTAL_SENASTE + BilvideoService.UTVALDA.size())
-                .noneMatch(BilvideoService.Video::forsaljning);
+        assertThat(las("Studio Esse", "studio-esse-rss-2026-12-13", "2026-12-13")).extracting(BilvideoService.Video::id)
+                .contains("cRoIjlY2Iyw", "Ytp3B6lzKsg", "I6hfOqnkhwA").doesNotContain("3dHcq44U1q8");
+        assertThat(forsaljning("2026-12-13", "2026-12-13")).containsExactly("I6hfOqnkhwA");
     }
 
     @Test
@@ -261,16 +269,44 @@ class BilvideoServiceTest {
         assertThat(BilvideoService.UTVALDA).noneMatch(v -> BilvideoService.FORSALJNING.matcher(v.titel()).find());
     }
 
-    @Test
-    void lyckadLasningSparasSomReserv() throws Exception {
-        BilvideoRepository repo = mock(BilvideoRepository.class);
-        String xml = fixtur();
-        BilvideoService service = new BilvideoService(repo) {
-            @Override String hamta() { return xml; }
-            @Override String hamtaForsaljning() { throw new IllegalStateException("HTTP 404"); }
-        };
+    private static final String URVAL = """
+            {"videor":[
+              {"id":"Ic9g3OcJcCM","titel":"Titeln i urvalet","kanal":"Alriks Bilar","datum":"2026-12-17","text":"Podden Varför? Därför!"},
+              {"id":"-xCzo-8sPpE","titel":"Li Auto L8 Livis","kanal":"Autogefühl","datum":"2026-12-09","text":"5D-bio"},
+              {"id":"trasigt","titel":"T","kanal":"K","datum":"2026-12-09","text":"x"}],
+             "dolda":["UdNmU7t2-2g"]}""";
 
-        assertThat(service.senaste().videor()).hasSize(BilvideoService.ANTAL_SENASTE + BilvideoService.UTVALDA.size());
-        verify(repo).save(any(BilvideoSnapshot.class));
+    @Test
+    void autogefuhlGerBaraElbilarna() throws Exception {
+        assertThat(las("Autogefühl", "autogefuhl-rss-2026-12-19", "2026-12-19"))
+                .extracting(BilvideoService.Video::id)
+                // E-T16, Li Auto i nyheterna, Ioniq 3 och L8 - inte Geely K011 eller Octavia Hybrid, inga shorts
+                .containsExactly("MviP2oiD3WU", "MPpxY2hrre8", "n7P4ti6jNmA", "-xCzo-8sPpE");
+    }
+
+    @Test
+    void elbilsfiltretMotRiktigaTitlar() {
+        for (String ja : List.of("Xpeng G6 driving REVIEW - still this or is now the cheaper L03 way to go?",
+                "Polestar 4 SUV driving REVIEW", "Better than VW ID. Polo & Kia EV2?", "Audi A2 e-tron", "BMW iX3 REVIEW"))
+            assertThat(BilvideoService.ELBIL.matcher(ja).find()).as(ja).isTrue();
+        for (String nej : List.of("The 2027 BMW M3 is the CRAZIEST car I've ever driven!!", "Mercedes E-Class REVIEW",
+                "Geely Monjaro driving REVIEW - now it's getting rough.", "Alfa brings back the V6 - and MUCH more!"))
+            assertThat(BilvideoService.ELBIL.matcher(nej).find()).as(nej).isFalse();
+        assertThat(BilvideoService.INTE_ELBIL.matcher("2027 Volvo XC60 T8 (long range PHEV) - time to go EV?").find()).isTrue();
+    }
+
+    @Test
+    void nattrutinensUrvalLyfterFramDoljerOchGerTextrad() {
+        BilvideoService service = new BilvideoService(mock(BilvideoRepository.class));
+        BilvideoService.Video trump = new BilvideoService.Video("Ic9g3OcJcCM", "Titeln ur flödet", "Alriks Bilar", "2026-12-17", false);
+        BilvideoService.Video gammalVolvo = new BilvideoService.Video("UdNmU7t2-2g", "Min 26 år gamla Volvo", "Alriks Bilar", "2026-12-08", false);
+
+        List<BilvideoService.Video> ut = BilvideoService.medUrval(List.of(trump, gammalVolvo), service.parseUrval(URVAL));
+
+        assertThat(ut).extracting(BilvideoService.Video::id).containsExactly("Ic9g3OcJcCM", "-xCzo-8sPpE");
+        assertThat(ut.get(0).titel()).isEqualTo("Titeln ur flödet");
+        assertThat(ut.get(0).utvald()).isFalse();
+        assertThat(ut.get(0).text()).isEqualTo("Podden Varför? Därför!");
+        assertThat(ut.get(1).utvald()).isTrue();
     }
 }

@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import se.elitrobban.elbilsladdning.service.BilvideoService;
 
 /**
- * Videokortet i karusellen: Alriks Bilars senaste videor plus några utvalda.
+ * Videoväggen i karusellavdelningen: de senaste klippen från svenska bilkanaler.
  *
  * <p>Publik och utan nyckel av samma skäl som {@link VroomTopCarsController}: innehållet är
  * offentligt och karusellen läses av besökare som aldrig loggar in.
