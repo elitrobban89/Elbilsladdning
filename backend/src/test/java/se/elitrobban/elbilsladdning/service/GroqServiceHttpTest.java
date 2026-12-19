@@ -137,4 +137,22 @@ class GroqServiceHttpTest {
         GroqService.GroqResult r = service.recommend(CAR, List.of(STATION), null);
         assertThat(r.recommendation()).contains("Ionity Arlanda");
     }
+
+    @Test
+    void felLaddtidIFaktatBytsMotDenRaknade() {
+        // 2026-12-19: "11 kW tar 1,5-2 timmar" för en EX30, i verkligheten nästan 4
+        body = ok("REKOMMENDATION: Ta Ionity Arlanda.\\nVISSTE DU ATT: 11 kW laddar bilen till 80 % på 1,5 timmar.");
+        GroqService.GroqResult r = service.recommend(CAR, List.of(STATION), null);
+        assertThat(r.recommendation()).isEqualTo("Ta Ionity Arlanda.");
+        assertThat(r.funFact()).contains("3 tim 16 min").doesNotContain("1,5");
+    }
+
+    @Test
+    void radSomKallarLagEffektNaraMaxBytsUt() {
+        StationDto lag = new StationDto("Centrum P-hus", "Gatan 1", 0.4, 59.3, 18.0, 50, 50,
+                "CCS Combo 2 (DC)", "Mer", null, null, 2, "1");
+        body = ok("REKOMMENDATION: Centrum P-hus ger 50 kW, vilket är nära bilens maximala 250 kW.\\nVISSTE DU ATT: Elmotorn saknar växellåda.");
+        GroqService.GroqResult r = service.recommend(CAR, List.of(lag), null);
+        assertThat(r.recommendation()).contains("Centrum P-hus").doesNotContain("nära bilens");
+    }
 }
