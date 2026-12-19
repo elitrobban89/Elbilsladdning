@@ -164,7 +164,7 @@ class KopradServiceTest {
     void namndBilFarLaddtidOchPendlingUtraknad() {
         String b = new GroqService().namndaBilarBlock(
                 List.of(Map.of("role", "user", "content", "Passar Kia EV3 för pendling 6 mil om dagen?")), BILAR);
-        assertThat(b).contains("hemma med laddbox 20–80 % på").contains("2 gånger i veckan");
+        assertThat(b).contains("hemma med 11 kW laddbox 20–80 % på").contains("2 gånger i veckan");
     }
 
     @Test
