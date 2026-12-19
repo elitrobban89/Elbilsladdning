@@ -17,6 +17,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -82,6 +83,9 @@ public class KopradService {
             "(?<![\\d.,])(\\d{2,4})[\\s.\\u00a0\\u202f]?000(?!\\d)(?!\\s*(?:mil|km)(?!\\p{L}))");
     private static final Pattern TKR = Pattern.compile("(?<![\\d.,])(\\d{2,4})\\s*(?:tkr|tusen|k|lax)(?!\\p{L})", FLAGGOR);
     private static final Pattern MILJON = Pattern.compile("(?<![\\d.,])(\\d(?:[.,]\\d{1,2})?)\\s*(?:miljon|mkr|mille)", FLAGGOR);
+
+    private static final Pattern DAGLIG = Pattern.compile(
+            "(?<![\\d.,])(\\d{1,3}(?:[.,]\\d)?)\\s*(mil|km)\\s*(?:(?:enkel|tur och retur|t/r)\\s*)?(?:om|per|varje|/)\\s*dag", FLAGGOR);
 
     private static final Pattern KOP = Pattern.compile(
             "köp|budget|begagna|vilken (?:el)?bil|vilka (?:el)?bilar|bästa|bäst |förslag|föreslå|rekommend|"
@@ -149,6 +153,27 @@ public class KopradService {
             if (storst != null) return storst;
         }
         return null;
+    }
+
+    /** Daglig körsträcka i km ur "6 mil om dagen" eller "60 km per dag", annars null. */
+    static Integer kmPerDag(String text) {
+        if (text == null) return null;
+        Matcher m = DAGLIG.matcher(text);
+        if (!m.find()) return null;
+        double v = Double.parseDouble(m.group(1).replace(',', '.')) * (m.group(2).equalsIgnoreCase("mil") ? 10 : 1);
+        return v >= 1 && v <= 600 ? (int) Math.round(v) : null;
+    }
+
+    /**
+     * Hur ofta bilen behöver laddas vid pendling fem dagar i veckan, räknat på verklig räckvidd
+     * och 20–80 %. 2026-12-19 gissade modellen "2–3 laddningar i veckan" för en bil som klarar en.
+     */
+    static String pendling(CarSpec c, int kmPerDag) {
+        double perLaddning = c.rangeKm() * 0.85 * 0.6;
+        if (perLaddning <= 0) return "";
+        int ganger = (int) Math.ceil(kmPerDag * 5 / perLaddning);
+        return ", vid " + kmPerDag + " km om dagen fem dagar i veckan räcker det att ladda 20–80 % "
+                + (ganger == 1 ? "en gång" : ganger + " gånger") + " i veckan";
     }
 
     private static Integer rimlig(int tkr) {
@@ -239,7 +264,8 @@ public class KopradService {
     }
 
     private static String rackvidd(CarSpec c) {
-        return c.rangeKm() + " km WLTP (~" + Math.round(c.rangeKm() * 0.85) + " km i verkligheten)";
+        return c.rangeKm() + " km WLTP (~" + Math.round(c.rangeKm() * 0.85) + " km i verkligheten), batteri "
+                + tal(c.batteryKwh()) + " kWh";
     }
 
     private static boolean passar(Testad t, Behov behov) {
@@ -280,7 +306,8 @@ public class KopradService {
         varden.findAllByOrderByRetentionPctAsc().reversed().stream()
               .filter(v -> v.getRetentionPct() != null && v.getAdCount() != null && v.getAdCount() >= MIN_ANNONSER_VARDE)
               .forEach(v -> sb.append("  ").append(v.getModel()).append(", årsmodell ").append(v.getModelYear())
-                      .append(": ").append(v.getRetentionPct()).append(" % kvar\n"));
+                      .append(" (").append(LocalDate.now().getYear() - v.getModelYear()).append(" år gammal): ")
+                      .append(v.getRetentionPct()).append(" % kvar\n"));
         sb.append("Att en bil är dyrare begagnad betyder INTE att den håller värdet bättre. Saknas bilen i listan:"
                 + " säg att appen inte har mätt den, och gissa inte vilken som håller värdet bäst.\n\n");
     }

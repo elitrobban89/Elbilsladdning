@@ -172,6 +172,7 @@ public class GroqService {
         StringBuilder sb = new StringBuilder("NÄMNDA BILAR (uppslagna i databasen — använd DESSA siffror;"
                 + " för pris gäller Blocket-raderna före ca-nypriset):\n");
         int[] hamtningarKvar = { MAX_BLOCKET_HAMTNINGAR };
+        Integer kmPerDag = KopradService.kmPerDag(senasteAnvandartext(history));
         for (CarSpec c : traffar) {
             sb.append("  ").append(c.name()).append(": ").append(tal(c.batteryKwh())).append(" kWh batteri");
             if (c.rangeKm() > 0) sb.append(", ").append(c.rangeKm()).append(" km WLTP (~")
@@ -179,6 +180,9 @@ public class GroqService {
             // "DC max 0 kW" läser som en trasig mätning; de tre AC-bara bilarna säger det rakt ut.
             sb.append(c.maxDcKw() > 0 ? ", DC max " + (int) c.maxDcKw() + " kW" : ", ingen snabbladdning");
             if (c.maxAcKw() > 0) sb.append(", AC max ").append(tal(c.maxAcKw())).append(" kW");
+            if (c.maxAcKw() > 0 && c.batteryKwh() > 0) sb.append(", hemma med laddbox 20–80 % på ")
+                    .append(LaddFakta.tid(LaddFakta.boxMinuter(c, 20, 80)));
+            if (kmPerDag != null) sb.append(KopradService.pendling(c, kmPerDag));
             if (c.priceKr() > 0) sb.append(", ca-nypris ").append(c.priceKr() / 1000).append(" tkr (EU-listpris omräknat)");
             sb.append(marknadText(c, hamtningarKvar));
             sb.append("\n");
@@ -440,6 +444,8 @@ BUDGET-REGLER (följ dessa exakt):
 - Rekommendera ALDRIG en bil till mer än 1,3x budgeten utan att tydligt säga att den är över budget.
 - Om du föreslår en begagnad bil, säg "begagnad [modell] (~XX–YY tkr)" med prisintervall.
 - Begagnatpriser tas bara från Blocket-raderna i BILDATA, NÄMNDA BILAR och förslagslistan. Hitta inte på intervall.
+- Laddtider, antal laddningar i veckan och batteristorlekar står uträknade i bilraderna. Återge dem, räkna
+  aldrig själv. Saknas talet: nämn det inte.
 - "km/100tkr" i BILDATA är ett mått på värde för pengarna, ALDRIG bilens räckvidd.
 
 """)

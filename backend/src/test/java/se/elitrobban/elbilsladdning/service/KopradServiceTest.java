@@ -94,7 +94,7 @@ class KopradServiceTest {
         String forslag = b.substring(0, b.indexOf("TESTADE"));
         assertThat(forslag)
                 .contains("400 tkr FÖR FAMILJ")
-                .contains("Begagnad Škoda Enyaq iV 80 (familjebil): ~390 tkr i snitt på Blocket, 520 km WLTP (~442 km i verkligheten)")
+                .contains("Begagnad Škoda Enyaq iV 80 (familjebil): ~390 tkr i snitt på Blocket, 520 km WLTP (~442 km i verkligheten), batteri 60 kWh")
                 .contains("Tesla Model Y")
                 .contains("Ny MG4 (halvkombi): ca 360 tkr")
                 .doesNotContain("Zoe").doesNotContain("Spring").doesNotContain("Inster");
@@ -136,7 +136,8 @@ class KopradServiceTest {
                 tunn = varde("Tunn", 90, 2);
         when(varden.findAllByOrderByRetentionPctAsc()).thenReturn(List.of(lag, hog, tunn));
         String b = fraga("Vilken håller värdet bäst?");
-        assertThat(b).contains("INTE att den håller värdet bättre").doesNotContain("Tunn");
+        assertThat(b).contains("INTE att den håller värdet bättre")
+                .contains("årsmodell 2021 (" + (java.time.LocalDate.now().getYear() - 2021) + " år gammal): 55 % kvar").doesNotContain("Tunn");
         assertThat(b.indexOf("Volkswagen ID.4")).isLessThan(b.indexOf("Audi e-tron 55"));
     }
 
@@ -147,6 +148,23 @@ class KopradServiceTest {
         when(e.getRetentionPct()).thenReturn(procent);
         when(e.getAdCount()).thenReturn(annonser);
         return e;
+    }
+
+    @Test
+    void pendlingenRaknasAvKoden() {
+        assertThat(KopradService.kmPerDag("Passar Kia EV3 för pendling 6 mil om dagen?")).isEqualTo(60);
+        assertThat(KopradService.kmPerDag("kör 45 km per dag")).isEqualTo(45);
+        assertThat(KopradService.kmPerDag("jag kör 1500 mil om året")).isNull();
+        // 436 km WLTP: 222 km på 20–80 %, och veckan är 300 km
+        assertThat(KopradService.pendling(bil("Kia EV3 Standard Range", 436, 1), 60)).contains("2 gånger i veckan");
+        assertThat(KopradService.pendling(bil("Kia EV3 Long Range", 605, 1), 60)).contains("en gång i veckan");
+    }
+
+    @Test
+    void namndBilFarLaddtidOchPendlingUtraknad() {
+        String b = new GroqService().namndaBilarBlock(
+                List.of(Map.of("role", "user", "content", "Passar Kia EV3 för pendling 6 mil om dagen?")), BILAR);
+        assertThat(b).contains("hemma med laddbox 20–80 % på").contains("2 gånger i veckan");
     }
 
     @Test
