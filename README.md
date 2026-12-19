@@ -85,7 +85,7 @@ Live: [elitrobban.se/elbilsladdning](https://elitrobban.se/elbilsladdning/)
 | Del | Teknologi |
 |-----|-----------|
 | Backend | Spring Boot 4.2.0 / Java 27 |
-| Hosting backend | Render (free tier, Docker) |
+| Hosting backend | Render (free tier, Docker). **Startcache sedan 2026-12-19:** när imagen byggs startas appen en gång, och Javas startcache (`app.aot`, JEP 514) sparas i den. Där ligger klasserna redan inlästa och länkade, ett arbete som Java annars gör om vid varje start. Tjänsten vaknar då på 33 sekunder i stället för 138, uppmätt lokalt med 0,1 processorkärna och testdatabas. JVM-flaggorna i Dockerfilen måste vara desamma när cachen spelas in och när appen körs. |
 | Stationsdata | [Open Charge Map API](https://openchargemap.io) |
 | Laddpunkter | [NOBIL API](https://info.nobil.no/api) — nordisk databas, ger antal kontakter per station |
 | Livepriser | [Chargeprice API](https://chargeprice.app) (demo-nyckel) |
