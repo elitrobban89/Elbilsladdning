@@ -4292,6 +4292,11 @@
         color:#fff;border-radius:16px 16px 4px 16px;align-self:flex-end;
         box-shadow:0 3px 14px rgba(59,130,246,0.4);
       }
+      .ev-chat-tabell { overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch; }
+      .ev-chat-tabell table { border-collapse:collapse;width:100%;font-size:.92em; }
+      .ev-chat-tabell th,.ev-chat-tabell td { padding:6px 10px 6px 0;text-align:left;vertical-align:top;border-bottom:1px solid rgba(147,197,253,.18); }
+      .ev-chat-tabell th { color:#93c5fd;font-weight:700; }
+      .ev-chat-tabell tbody tr:last-child td { border-bottom:none; }
       .ev-chat-quick {
         padding:10px 13px 6px;display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;
         border-top:1px solid rgba(147,197,253,0.1);
@@ -4647,14 +4652,53 @@
     if (msgs) msgs.scrollTop = msgs.scrollHeight;
   }
 
+  /**
+   * Assistentens text som HTML: fetstil, punktlistor och tabeller.
+   *
+   * Raderna läses en i taget, så att varje lista och tabell blir ett eget block. Förut hamnade all
+   * text mellan första och sista punkten i samma lista, och en tabell visades som råa streck.
+   */
   function chatMarkdown(text) {
-    return text
+    const rader = text
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
       .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
-      .replace(/\*(.+?)\*/g,"<em>$1</em>")
-      .replace(/^[-•]\s+(.+)$/gm,"<li>$1</li>")
-      .replace(/(<li>.*<\/li>)/s, "<ul>$1</ul>")
-      .replace(/\n/g,"<br>");
+      .replace(/\*(?!\s)(.+?)\*/g,"<em>$1</em>")
+      .split(/\r?\n/);
+    const punkt = r => r.match(/^\s*(?:[-•*]|\d+\.)\s+(.+)$/);
+    const tabellrad = r => /^\s*\|.*\|\s*$/.test(r || "");
+    const streck = r => /^\s*\|[\s:|-]+\|\s*$/.test(r || "");
+    const celler = r => r.trim().slice(1, -1).split("|").map(c => c.trim());
+    const tom = r => !r.trim();
+
+    const block = [];
+    let stycke = [];
+    const avsluta = () => { if (stycke.length) block.push(stycke.join("<br>")); stycke = []; };
+    for (let i = 0; i < rader.length;) {
+      if (tabellrad(rader[i]) && streck(rader[i + 1])) {
+        avsluta();
+        const rubriker = celler(rader[i]);
+        let kropp = "";
+        for (i += 2; i < rader.length && tabellrad(rader[i]); i++) {
+          kropp += "<tr>" + celler(rader[i]).map(c => "<td>" + c + "</td>").join("") + "</tr>";
+        }
+        block.push('<div class="ev-chat-tabell"><table><thead><tr>' + rubriker.map(c => "<th>" + c + "</th>").join("")
+          + "</tr></thead><tbody>" + kropp + "</tbody></table></div>");
+      } else if (punkt(rader[i])) {
+        avsluta();
+        let lista = "";
+        while (i < rader.length && (punkt(rader[i]) || (tom(rader[i]) && rader[i + 1] && punkt(rader[i + 1])))) {
+          if (!tom(rader[i])) lista += "<li>" + punkt(rader[i])[1] + "</li>";
+          i++;
+        }
+        block.push("<ul>" + lista + "</ul>");
+      } else {
+        if (tom(rader[i])) avsluta(); else stycke.push(rader[i]);
+        i++;
+      }
+    }
+    avsluta();
+    // Ett tomrum mellan två textstycken. Listor och tabeller har egen luft.
+    return block.map((b, i) => (i && !/^<(ul|div)/.test(b) && !/^<(ul|div)/.test(block[i - 1]) ? "<br><br>" : "") + b).join("");
   }
 
   function chatAppendBot(text, animate) {
