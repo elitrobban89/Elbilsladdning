@@ -2063,9 +2063,25 @@
     document.getElementById("ev-loc-text").textContent = text;
   }
 
+  /**
+   * Raden ovanför ämneskartan som säger vad som saknas för laddstationerna. Kartan, tipsen,
+   * nyheterna och videorna behöver ingen plats och visas direkt (2026-12-19): förut skrevs
+   * beskedet som .ev-status, och den som nekade platsen, eller bara lät frågan stå, såg inget annat.
+   * Bara texten byts, så att den som hunnit välja ett ämne inte får kartan omritad under sig.
+   */
+  function platsRad(text) {
+    state.platsText = text;
+    const rad = document.querySelector('#ev-output .ev-valj-bil');
+    if (rad) rad.textContent = text; else renderTipsOnly();
+  }
+
+  // WP-sidan börjar med spinnern "Hämtar din position…", en .ev-status som renderTipsOnly väntar på.
+  if (!state.lastData) setOutput('');
+  platsRad('Hämtar din position för att hitta laddstationer …');
+
   if (!navigator.geolocation) {
     setLoc("error", "GPS stöds inte i denna webbläsare");
-    setOutput('<div class="ev-status">GPS ej tillgänglig.</div>');
+    platsRad('Laddstationerna kräver GPS, som den här webbläsaren saknar. Allt annat fungerar.');
   } else {
     navigator.geolocation.getCurrentPosition(
       async pos => {
@@ -2073,16 +2089,11 @@
         setLoc("", "Position hittad");
         reverseGeocode(state.lat, state.lon);
         if (state.carIndex !== null) fetchAndRender();
-        // Uppmaningen läggs OVANFÖR tipsen i stället för att ersätta dem. Förut skrevs en
-        // .ev-status här, och då avstod renderTipsOnly från att rita - den som gav sin
-        // position men inte valt bil såg aldrig karusellen (upptäckt 2026-10-22). Rutan töms
-        // först: WP-sidan börjar med spinnern "Hämtar din position…", som också är en
-        // .ev-status och annars hade fått renderTipsOnly att avstå även nu.
-        else { state.vantarPaBil = true; setOutput(''); renderTipsOnly(); }
+        else platsRad('Välj din bilmodell ovan för att se laddstationer.');
       },
       () => {
         setLoc("error", "Kunde inte hämta GPS-position");
-        setOutput('<div class="ev-status">Tillåt platsåtkomst i webbläsaren och ladda om sidan.</div>');
+        platsRad('Vill du se laddstationer nära dig? Tillåt platsåtkomst i webbläsaren och ladda om sidan.');
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
@@ -2783,8 +2794,7 @@
     const el = document.getElementById("ev-output");
     if (!el || el.querySelector('.ev-status')) return;   // spinnern far vara ifred
     // Egen klass, inte .ev-status: den hade fatt raden ovan att avsta vid nasta omritning.
-    const valjBil = state.vantarPaBil && state.carIndex === null
-      ? '<div class="ev-valj-bil">Välj din bilmodell ovan för att se laddstationer.</div>' : '';
+    const valjBil = state.platsText ? `<div class="ev-valj-bil">${state.platsText}</div>` : '';
     setOutput(valjBil + carouselArea(buildFunfactHtml(null), null, buildNyhetsHtml(), buildVideoHtml(), buildBastaHtml()));
   }
 
