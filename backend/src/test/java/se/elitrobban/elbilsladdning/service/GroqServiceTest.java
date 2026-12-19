@@ -200,6 +200,34 @@ class GroqServiceTest {
         assertThat(traffar).extracting(CarSpec::name).anyMatch(n -> n.startsWith("Volkswagen ID.4"));
     }
 
+    // Namn, batteri och pris från drift 2026-12-19
+    private static final List<CarSpec> EX30_OCH_EV3 = List.of(
+            bil("Volvo EX30 Single Motor", 11, 153, 51, 344, 320_000),
+            bil("Volvo EX30 Cross Country", 11, 158, 69, 463, 508_000),
+            bil("Kia EV3 GT", 11, 135, 78, 538, 643_000),
+            bil("Kia EV3 Long Range", 11, 135, 78, 605, 508_300),
+            bil("Kia EV3 Standard Range", 11, 100, 55, 436, 429_900));
+
+    @Test
+    void jamforelsenTarLikvardigaVersioner() {
+        // Förut ställdes den minsta EX30 (320 tkr) mot EV3 GT (643 tkr)
+        assertThat(GroqService.jamforbara("Jämför Volvo EX30 och Kia EV3", EX30_OCH_EV3))
+                .extracting(CarSpec::name).containsExactly("Volvo EX30 Cross Country", "Kia EV3 Long Range");
+        assertThat(service.namndaBilarBlock(fran("Jämför Volvo EX30 och Kia EV3"), EX30_OCH_EV3))
+                .contains("Volvo EX30 Cross Country mot Kia EV3 Long Range");
+    }
+
+    @Test
+    void versionenAnvandarenSkrevGallerIJamforelsen() {
+        assertThat(GroqService.jamforbara("EX30 Single Motor eller Kia EV3?", EX30_OCH_EV3))
+                .extracting(CarSpec::name).containsExactly("Volvo EX30 Single Motor", "Kia EV3 Standard Range");
+    }
+
+    @Test
+    void enEndaModellGerIngenJamforelse() {
+        assertThat(GroqService.jamforbara("berätta om Kia EV3", EX30_OCH_EV3.subList(2, 5))).isEmpty();
+    }
+
     @Test
     void bilenSomStavadesUtStarForst() {
         // "Audi Q4 e-tron" drar även in e-tron GT på ordet e-tron; den efterfrågade bilen

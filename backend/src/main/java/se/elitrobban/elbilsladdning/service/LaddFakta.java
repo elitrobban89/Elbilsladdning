@@ -46,7 +46,7 @@ final class LaddFakta {
     }
 
     /** Laddboxens effekt: hemma finns sällan mer än 11 kW, även om bilen klarar 22. */
-    private static double boxKw(CarSpec car) {
+    static double boxKw(CarSpec car) {
         return Math.min(11, car.maxAcKw());
     }
 

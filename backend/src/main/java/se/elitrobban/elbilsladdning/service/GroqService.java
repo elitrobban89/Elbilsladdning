@@ -180,14 +180,67 @@ public class GroqService {
             // "DC max 0 kW" läser som en trasig mätning; de tre AC-bara bilarna säger det rakt ut.
             sb.append(c.maxDcKw() > 0 ? ", DC max " + (int) c.maxDcKw() + " kW" : ", ingen snabbladdning");
             if (c.maxAcKw() > 0) sb.append(", AC max ").append(tal(c.maxAcKw())).append(" kW");
-            if (c.maxAcKw() > 0 && c.batteryKwh() > 0) sb.append(", hemma med laddbox 20–80 % på ")
+            if (c.maxAcKw() > 0 && c.batteryKwh() > 0) sb.append(", hemma med ")
+                    .append(tal(LaddFakta.boxKw(c))).append(" kW laddbox 20–80 % på ")
                     .append(LaddFakta.tid(LaddFakta.boxMinuter(c, 20, 80)));
             if (kmPerDag != null) sb.append(KopradService.pendling(c, kmPerDag));
             if (c.priceKr() > 0) sb.append(", ca-nypris ").append(c.priceKr() / 1000).append(" tkr (EU-listpris omräknat)");
             sb.append(marknadText(c, hamtningarKvar));
             sb.append("\n");
         }
+        List<CarSpec> par = jamforbara(senasteAnvandartext(history), traffar);
+        if (!par.isEmpty()) sb.append("VID JÄMFÖRELSE, ställ dessa versioner mot varandra (närmast i batteri och pris): ")
+                .append(par.stream().map(CarSpec::name).collect(java.util.stream.Collectors.joining(" mot ")))
+                .append(". Skriv ut versionernas namn, och blanda inte in siffror från andra versioner.\n");
         return sb.toString();
+    }
+
+    /**
+     * En version per nämnd modell, så lika varandra som möjligt i batteri och pris.
+     *
+     * <p>Utan raden valde språkmodellen själv, och 2026-12-19 jämförde den den minsta EX30 med
+     * den dyraste EV3. Har användaren skrivit ut en version gäller den. Tom när färre än två
+     * modeller nämns.
+     */
+    static List<CarSpec> jamforbara(String text, List<CarSpec> traffar) {
+        String hay = normText(text);
+        java.util.Map<String, List<CarSpec>> familjer = new java.util.LinkedHashMap<>();
+        for (CarSpec c : traffar) {
+            String namn = normText(c.name()).trim(), nyckel = modellNyckel(namn);
+            familjer.computeIfAbsent(nyckel.isEmpty() ? namn : nyckel, k -> new java.util.ArrayList<>()).add(c);
+        }
+        if (familjer.size() < 2) return List.of();
+
+        List<List<CarSpec>> val = familjer.values().stream().map(f -> f.stream()
+                .filter(c -> {
+                    String namn = normText(c.name()).trim();
+                    return hay.contains(" " + namn + " ") || hay.contains(" " + namn.substring(namn.indexOf(' ') + 1) + " ");
+                })
+                .max(java.util.Comparator.comparingInt(c -> c.name().length()))
+                .map(List::of).orElse(f)).toList();
+
+        List<CarSpec> bast = List.of();
+        double minst = Double.MAX_VALUE;
+        for (CarSpec forsta : val.get(0)) {
+            List<CarSpec> rad = new java.util.ArrayList<>(List.of(forsta));
+            double summa = 0;
+            for (List<CarSpec> andra : val.subList(1, val.size())) {
+                CarSpec narmast = andra.stream()
+                        .min(java.util.Comparator.comparingDouble(c -> skillnad(forsta, c))).orElseThrow();
+                rad.add(narmast);
+                summa += skillnad(forsta, narmast);
+            }
+            if (summa < minst) { minst = summa; bast = rad; }
+        }
+        return List.copyOf(bast);
+    }
+
+    /** Hur olika två bilar är i batteri och pris. Saknas ett pris räknas bara batteriet. */
+    private static double skillnad(CarSpec a, CarSpec b) {
+        double d = Math.abs(a.batteryKwh() - b.batteryKwh()) / Math.max(1, Math.max(a.batteryKwh(), b.batteryKwh()));
+        if (a.priceKr() > 0 && b.priceKr() > 0)
+            d += Math.abs(a.priceKr() - b.priceKr()) / (double) Math.max(a.priceKr(), b.priceKr());
+        return d;
     }
 
     /** Så många modeller som får hämtas från Blocket under en och samma fråga. */
