@@ -524,6 +524,41 @@
       + "background:none;border:1px solid rgba(134,239,172,.35);color:#86efac;}" +
     ".ev-elpris-kalla{font-size:10.5px;color:rgba(170,196,240,.5);margin-top:9px;line-height:1.45;}" +
     ".ev-elpris-kalla a{color:rgba(170,196,240,.75);}" +
+    // Videoväggen: perspektivet ligger på den rullande rutan, så att djupet följer kanten och
+    // inte sidan. Lutningen sitter på .ev-vid (sätts av skriptet), lyftet på .ev-vid-kort.
+    ".ev-vid-vagg{margin-bottom:12px;}" +
+    ".ev-vid-ingress{font-size:12.5px;color:rgba(205,222,255,.72);margin:2px 2px 10px;}" +
+    ".ev-vid-filter{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin;scrollbar-color:rgba(147,197,253,.3) transparent;}" +
+    ".ev-vid-val{flex:none;font:inherit;font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;"
+      + "background:rgba(59,130,246,.08);border:1px solid rgba(147,197,253,.22);color:#bfdbfe;transition:background .2s,border-color .2s;}" +
+    ".ev-vid-val span{opacity:.6;font-weight:500;font-variant-numeric:tabular-nums;}" +
+    ".ev-vid-val:hover{background:rgba(59,130,246,.18);}" +
+    ".ev-vid-val[aria-pressed='true']{background:#fbbf24;border-color:#fbbf24;color:#1c1400;}" +
+    ".ev-vid-val:focus-visible,.ev-vid-scen:focus-visible{outline:2px solid #fbbf24;outline-offset:2px;}" +
+    ".ev-vid-scen{position:relative;height:min(660px,76vh);overflow-y:auto;overflow-x:hidden;perspective:1000px;border-radius:14px;"
+      + "background:radial-gradient(120% 70% at 50% 50%,rgba(37,99,235,.20),rgba(5,10,25,.55) 75%);border:1px solid rgba(147,197,253,.14);"
+      + "scrollbar-width:thin;scrollbar-color:rgba(147,197,253,.35) transparent;}" +
+    ".ev-vid-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));grid-auto-flow:dense;"
+      + "gap:14px;padding:22px 18px;transform-style:preserve-3d;}" +
+    ".ev-vid{display:block;text-decoration:none;color:inherit;transform-style:preserve-3d;min-width:0;}" +
+    ".ev-vid[hidden]{display:none;}" +
+    ".ev-vid-bred{grid-column:span 2;}" +
+    ".ev-vid-kort{display:flex;flex-direction:column;height:100%;border-radius:11px;overflow:hidden;background:#101a33;"
+      + "border:1px solid rgba(147,197,253,.16);box-shadow:0 10px 22px rgba(0,0,0,.45);transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s;}" +
+    ".ev-vid:hover,.ev-vid:focus-visible{z-index:2;outline:none;}" +
+    ".ev-vid:hover .ev-vid-kort,.ev-vid:focus-visible .ev-vid-kort{transform:translateZ(46px);border-color:#fbbf24;box-shadow:0 22px 40px rgba(0,0,0,.6);}" +
+    ".ev-vid-bild{position:relative;display:block;aspect-ratio:16/9;background:#0a1124;overflow:hidden;}" +
+    ".ev-vid-bild img{width:100%;height:100%;object-fit:cover;display:block;}" +
+    ".ev-vid-play{position:absolute;inset:0;margin:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding-left:3px;box-sizing:border-box;"
+      + "font-size:15px;color:#fff;background:rgba(0,0,0,.62);opacity:0;transition:opacity .2s;}" +
+    ".ev-vid:hover .ev-vid-play,.ev-vid:focus-visible .ev-vid-play{opacity:1;}" +
+    ".ev-vid-marke{position:absolute;left:7px;top:7px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#fbbf24;color:#1c1400;}" +
+    ".ev-vid-info{display:flex;flex-direction:column;gap:5px;flex:1;padding:9px 10px 10px;}" +
+    ".ev-vid-titel{font-size:12.5px;line-height:1.35;font-weight:650;color:#eef4ff;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;}" +
+    ".ev-vid-text{font-size:12px;line-height:1.5;color:rgba(215,228,255,.82);}" +
+    ".ev-vid-meta{margin-top:auto;font-size:11px;color:rgba(170,196,240,.75);}" +
+    "@media (max-width:480px){.ev-vid-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 10px;}.ev-vid-scen{height:72vh;}}" +
+    "@media (prefers-reduced-motion:reduce){.ev-vid-kort,.ev-vid-play{transition:none;}.ev-vid:hover .ev-vid-kort,.ev-vid:focus-visible .ev-vid-kort{transform:none;}}" +
     // Korten inne i området behöver luft mellan sig, annars ser de ut som ett enda långt kort.
     ".ev-carousel-area .ev-funfact-card{margin-bottom:12px;}" +
     ".ev-stations-toggle{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,rgba(59,130,246,0.16),rgba(37,99,235,0.10));border:1.5px solid rgba(59,130,246,0.38);border-radius:12px;color:#93c5fd;font-size:13.5px;font-weight:700;font-family:inherit;padding:13px 16px;cursor:pointer;transition:background .2s,border-color .2s,color .2s;margin:4px 0 14px;}" +
@@ -1573,7 +1608,7 @@
     .catch(() => {})
     .finally(() => renderTipsOnly());
 
-  // Videokortet (2026-10-30): Alriks Bilars senaste videor plus några utvalda. Fail-soft
+  // Videoväggen: de senaste klippen från svenska bilkanaler. Fail-soft
   // som Vroom — utan svar ritas ingen videoflik.
   fetch(API + "/api/bilvideor")
     .then(r => r.json())
@@ -2694,13 +2729,16 @@
   }
 
   /**
-   * Videokortet: en slide per video — miniatyr, titel, kanal och datum. Alriks Bilars
-   * senaste först, sedan månadens försäljningsvideor ur Studio Esses flöde (märkta
-   * "Försäljning"), sist de handplockade (märkta "Utvald", se BilvideoService.UTVALDA).
+   * Videoväggen (2026-12-19): de senaste klippen från svenska bilkanaler i ett rutnät med djup,
+   * upp till 50 åt gången. Förut var det en karusell med ett klipp i taget, och med så många hade
+   * prickraden blivit längre än kortet.
+   *
+   * Korten ligger på datum med nyast först. Det nattrutinen lyft fram bär en egen textrad och tar
+   * två platser i bredd. Lutningen sätts av evInitVideovagg; utan den, eller för den som valt
+   * mindre rörelse, är väggen ett vanligt rutnät.
    *
    * Miniatyren byggs av video-id:t och ingenting annat, och id:t måste se ut som ett
-   * YouTube-id: en adress ur svaret hamnar aldrig rakt i src. Rutan har fast 16:9-format så
-   * att karusellens höjdmätning stämmer innan bilden hunnit laddas.
+   * YouTube-id: en adress ur svaret hamnar aldrig rakt i src.
    */
   function buildVideoHtml() {
     const lista = state.bilvideor;
@@ -2708,42 +2746,43 @@
     const videor = lista.videor.filter(function (v) { return /^[A-Za-z0-9_-]{11}$/.test(v.id); });
     if (!videor.length) return '';
 
-    const slides = videor.map(function (v, i) {
-      const lank = 'https://www.youtube.com/watch?v=' + v.id;
-      return '<div class="ev-video-slide" style="display:' + (i === 0 ? 'flex' : 'none') + ';flex-direction:column;">'
-        + '<div class="ev-funfact-label">' + (v.forsaljning ? 'Försäljning · ' : v.utvald ? 'Utvald · ' : 'Senaste · ') + esc(v.kanal)
-        + ' · ' + esc(v.datum) + '</div>'
-        + '<a href="' + lank + '" target="_blank" rel="noopener" style="display:block;margin-top:8px;'
-        + 'aspect-ratio:16/9;width:100%;max-width:360px;border-radius:8px;overflow:hidden;background:#111;">'
-        + '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="" loading="lazy" '
-        + 'style="width:100%;height:100%;object-fit:cover;display:block;"></a>'
-        + '<div class="ev-funfact-text" style="margin-top:8px;"><strong>' + esc(v.titel) + '</strong></div>'
-        // Länkfärgen står utskriven: utan den ärver länken sidans mörka färg och syns knappt
-        // mot kortets bakgrund (skärmbild 2026-10-30).
-        + '<div style="margin-top:6px;font-size:12px;"><a href="' + lank
-        + '" target="_blank" rel="noopener" style="color:#93c5fd;">▶ Se videon på YouTube</a></div>'
-        + '</div>';
-    });
+    const nar = function (datum) {
+      const d = new Date(datum + 'T00:00:00'), nu = new Date();
+      if (isNaN(d)) return datum;
+      const dagar = Math.round((new Date(nu.getFullYear(), nu.getMonth(), nu.getDate()) - d) / 86400000);
+      if (dagar <= 0) return 'i dag';
+      if (dagar === 1) return 'i går';
+      if (dagar < 7) return dagar + ' dagar sedan';
+      return d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+    };
 
-    const prickar = slides.map(function (_, i) {
-      return '<button class="ev-fact-dot' + (i === 0 ? ' ev-fact-dot-active' : '')
-        + '" data-dot="' + i + '" aria-label="Video ' + (i + 1) + '"></button>';
+    const antal = {};
+    videor.forEach(function (v) { antal[v.kanal] = (antal[v.kanal] || 0) + 1; });
+    const namn = Object.keys(antal).sort(function (a, b) { return antal[b] - antal[a]; });
+    const knapp = function (kanal, etikett, n, vald) {
+      return '<button type="button" class="ev-vid-val" data-vid-kanal="' + esc(kanal) + '" aria-pressed="' + vald + '">'
+        + esc(etikett) + ' <span>' + n + '</span></button>';
+    };
+
+    const kort = videor.map(function (v) {
+      const marke = v.forsaljning ? 'Försäljning' : v.utvald || v.text ? 'Utvald' : '';
+      return '<a class="ev-vid' + (v.text ? ' ev-vid-bred' : '') + '" data-kanal="' + esc(v.kanal)
+        + '" href="https://www.youtube.com/watch?v=' + v.id + '" target="_blank" rel="noopener">'
+        + '<span class="ev-vid-kort"><span class="ev-vid-bild">'
+        + '<img src="https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg" alt="" loading="lazy">'
+        + '<span class="ev-vid-play" aria-hidden="true">▶</span>'
+        + (marke ? '<span class="ev-vid-marke">' + marke + '</span>' : '') + '</span>'
+        + '<span class="ev-vid-info"><strong class="ev-vid-titel">' + esc(v.titel) + '</strong>'
+        + (v.text ? '<span class="ev-vid-text">' + esc(v.text) + '</span>' : '')
+        + '<span class="ev-vid-meta">' + esc(v.kanal) + ' · ' + esc(nar(v.datum)) + '</span></span></span></a>';
     }).join('');
 
-    return '<div class="ev-funfact-card" id="ev-video-carousel" style="flex-direction:column;align-items:stretch;gap:0;">'
-      + '<div data-slides style="position:relative;">' + slides.join('') + '</div>'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;">'
-      + '<button class="ev-fact-nav" data-carousel-prev>‹</button>'
-      + '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">' + prickar + '</div>'
-      + '<button class="ev-fact-nav" data-carousel-next>›</button></div>'
-      + '<div class="ev-fact-progress"><div class="ev-fact-progress-bar"></div></div>'
-      + '<div style="display:flex;justify-content:center;margin-top:10px;">'
-      + '<button class="ev-fact-play" data-carousel-play aria-pressed="false" title="Pausa karusellen">'
-      + '<span class="ev-fact-play-icon">⏸</span><span data-carousel-play-label>Paus</span>'
-      + '</button></div>'
-      + '<div style="margin-top:8px;font-size:12px;color:#9ca3af;text-align:center;">Fler videor: <a href="'
-      + esc(lista.kanalLank || 'https://www.youtube.com/@alriksbilar') + '" target="_blank" rel="noopener" style="color:#93c5fd;">'
-      + esc(lista.kanal || 'Alriks Bilar') + ' på YouTube</a></div></div>';
+    return '<div class="ev-vid-vagg" id="ev-videovagg">'
+      + '<div class="ev-vid-ingress">De senaste klippen från svenska bilkanaler. Nya hämtas varje dag.</div>'
+      + '<div class="ev-vid-filter" role="group" aria-label="Välj kanal">' + knapp('', 'Alla', videor.length, true)
+      + namn.map(function (k) { return knapp(k, k, antal[k], false); }).join('') + '</div>'
+      + '<div class="ev-vid-scen" tabindex="0" role="region" aria-label="Bilvideor"><div class="ev-vid-grid">'
+      + kort + '</div></div></div>';
   }
 
   function buildFunfactHtml(funFact) {
@@ -3167,7 +3206,7 @@
 
     evInitCarousel('ev-funfact-carousel', '.ev-funfact-slide');
     evInitCarousel('ev-vroom-carousel', '.ev-vroom-slide');
-    evInitCarousel('ev-video-carousel', '.ev-video-slide');
+    evInitVideovagg();
 
     // Varje gång en tabell visas — nytt blad i karusellen, eller fliken "Jämför bilarna"
     // öppnas — scrollas den så att den valda bilens rad står mitt i rutan.
@@ -3175,6 +3214,54 @@
       setTimeout(() => evScrollaTillValdBil(activeSlide), 60);
     });
     setTimeout(() => evScrollaTillValdBil(document), 60);
+  }
+
+  /**
+   * Filtret och djupet i videoväggen. Rader nära över- och underkanten viker sig bakåt och
+   * ytterkolumnerna vinklas inåt, som en böjd vägg. Mitten är plan, så att det man läser är rakt.
+   *
+   * Måtten tas ur offsetTop/offsetLeft: getBoundingClientRect räknar med lutningen och hade gjort
+   * att varje beräkning påverkat nästa.
+   */
+  function evInitVideovagg() {
+    const vagg = document.getElementById('ev-videovagg');
+    if (!vagg) return;
+    const scen = vagg.querySelector('.ev-vid-scen');
+    const grid = vagg.querySelector('.ev-vid-grid');
+    const kort = Array.from(vagg.querySelectorAll('.ev-vid'));
+    const lugnt = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let vantar = false;
+
+    function luta() {
+      vantar = false;
+      const h = scen.clientHeight / 2, b = grid.clientWidth / 2;
+      if (lugnt || !h || !b) return;   // dold flik: ResizeObserver räknar om när den öppnas
+      const kant = v => Math.max(-1.15, Math.min(1.15, v));
+      kort.forEach(function (k) {
+        if (k.hidden) return;
+        const y = kant((grid.offsetTop + k.offsetTop + k.offsetHeight / 2 - scen.scrollTop - h) / h);
+        const x = kant((k.offsetLeft + k.offsetWidth / 2 - b) / b);
+        k.style.transform = 'translateZ(' + (-110 * y * y * y * y).toFixed(1) + 'px) rotateX('
+          + (-30 * y * y * y).toFixed(2) + 'deg) rotateY(' + (-11 * x).toFixed(2) + 'deg)';
+      });
+    }
+    function bestall() { if (!vantar) { vantar = true; requestAnimationFrame(luta); } }
+
+    scen.addEventListener('scroll', bestall, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(bestall).observe(scen);
+    else window.addEventListener('resize', bestall);
+
+    const val = Array.from(vagg.querySelectorAll('[data-vid-kanal]'));
+    val.forEach(function (knapp) {
+      knapp.addEventListener('click', function () {
+        const kanal = knapp.dataset.vidKanal;
+        val.forEach(v => v.setAttribute('aria-pressed', String(v === knapp)));
+        kort.forEach(k => { k.hidden = !!kanal && k.dataset.kanal !== kanal; });
+        scen.scrollTop = 0;
+        bestall();
+      });
+    });
+    bestall();
   }
 
   /**
