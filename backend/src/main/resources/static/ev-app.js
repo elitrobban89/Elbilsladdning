@@ -701,6 +701,53 @@
     "@keyframes ev-glow-pulse{0%,100%{box-shadow:0 0 16px rgba(59,130,246,0.16)}50%{box-shadow:0 0 30px rgba(59,130,246,0.40)}}" +
     ".ev-stations-toggle[aria-expanded='false']{animation:ev-glow-pulse 2.8s ease-in-out infinite;}" +
     "@media (prefers-reduced-motion:reduce){.ev-stations-toggle[aria-expanded='false']{animation:none;box-shadow:0 0 18px rgba(59,130,246,0.22);}}" +
+    // ── Topplistorna i 3D (2026-12-20): pallen med pelare, och listan som en trumma ──
+    // Blått är talet, bärnsten är alltid den valda bilen.
+    ".ev-pall{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:4px 0 12px;padding:12px 8px 10px;border-radius:14px;"
+      + "background:radial-gradient(80% 60% at 50% 62%,rgba(59,130,246,.2),transparent 75%),rgba(4,9,22,.55);border:1px solid rgba(59,130,246,.16);}" +
+    ".ev-pall-bil{--ton:#3b82f6;box-sizing:border-box;flex:0 1 150px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:4px 2px 6px;"
+      + "border:0;border-radius:12px;background:none;box-shadow:none;color:#dbe7ff;font-family:inherit;font-size:.78rem;font-weight:600;line-height:1.3;letter-spacing:0;text-transform:none;text-align:center;cursor:pointer;transition:background .2s;}" +
+    ".ev-pall-bil:hover{background:rgba(147,197,253,.09);color:#fff;}.ev-pall-bil:focus-visible,.ev-fact-scroll:focus-visible{outline:2px solid #fbbf24;outline-offset:-2px;}" +
+    ".ev-pall-etta{--ton:#60a5fa;}.ev-pall-din{--ton:#f59e0b;}" +
+    ".ev-pall-scen{--ph:104px;--b:34px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;height:calc(var(--ph) + 46px);padding-bottom:12px;box-sizing:border-box;perspective:640px;perspective-origin:50% 0;}" +
+    ".ev-pall-tal{margin-bottom:13px;font-size:.95rem;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;}" +
+    ".ev-pelare{position:relative;width:var(--b);height:calc(var(--h)*var(--ph));transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(-13deg) rotateY(-24deg);transition:transform .35s cubic-bezier(.22,1,.36,1);animation:ev-pelare .75s cubic-bezier(.22,1,.36,1) calc(var(--i)*90ms) backwards;}" +
+    ".ev-pall-bil:hover .ev-pelare{transform:rotateX(-13deg) rotateY(24deg);}" +
+    "@keyframes ev-pelare{from{transform:rotateX(-13deg) rotateY(-70deg) scaleY(.02);}}" +
+    ".ev-pelare i{position:absolute;left:0;bottom:0;width:var(--b);height:100%;transform:translateZ(calc(var(--b)/2));background:linear-gradient(180deg,var(--ton),color-mix(in srgb,var(--ton) 66%,#060c1a));}" +
+    ".ev-pelare i:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--b)/2));background:linear-gradient(180deg,color-mix(in srgb,var(--ton) 58%,#060c1a),color-mix(in srgb,var(--ton) 36%,#060c1a));}" +
+    // Vänstersidan syns bara när pelaren vrids vid hovring; den är den andra pseudosidan.
+    ".ev-pelare::before{content:'';position:absolute;left:0;bottom:0;width:var(--b);height:100%;transform:rotateY(-90deg) translateZ(calc(var(--b)/2));background:linear-gradient(180deg,color-mix(in srgb,var(--ton) 58%,#060c1a),color-mix(in srgb,var(--ton) 36%,#060c1a));}" +
+    ".ev-pelare i:nth-child(3){bottom:auto;top:calc(var(--b)/-2);height:var(--b);transform:rotateX(90deg);background:color-mix(in srgb,var(--ton) 55%,#fff);}" +
+    ".ev-pelare::after{content:'';position:absolute;left:-12px;bottom:calc(var(--b)/-2 - 12px);width:calc(var(--b) + 24px);height:calc(var(--b) + 24px);transform:rotateX(90deg);border-radius:12px;background:radial-gradient(closest-side,color-mix(in srgb,var(--ton) 60%,transparent),transparent);}" +
+    ".ev-pall-nr{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:color-mix(in srgb,var(--ton) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ton) 60%,transparent);color:#fff;font-size:.74rem;font-weight:800;}" +
+    ".ev-pall-namn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%;}" +
+    ".ev-pall-not{margin:-4px 0 10px;text-align:center;font-size:.75rem;color:#9fb6e0;}" +
+    ".ev-rl{border-radius:14px;overflow:hidden;background:rgba(4,9,22,.6);border:1px solid rgba(59,130,246,.2);}" +
+    ".ev-rl-rad{display:grid;grid-template-columns:30px minmax(0,1fr) 84px 74px;align-items:center;gap:0 8px;box-sizing:border-box;margin-bottom:5px;padding:7px 12px 8px 8px;border-radius:10px;"
+      + "background:linear-gradient(180deg,rgba(38,60,108,.62),rgba(20,33,66,.62));box-shadow:inset 0 1px 0 rgba(191,219,254,.14),0 5px 10px -7px #000;color:#e8efff;font-size:.84rem;line-height:1.35;}" +
+    ".ev-rl-topp{margin:0;padding:8px 20px 8px 16px;border-radius:0;background:rgba(59,130,246,.1);box-shadow:none;border-bottom:1px solid rgba(59,130,246,.2);font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#a9c3ee;}" +
+    ".ev-fact-scroll{position:relative;height:300px;overflow-y:auto;overflow-x:hidden;padding:8px 8px 3px;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(147,197,253,.35) transparent;}" +
+    ".ev-rl-nr{font-size:.74rem;font-weight:700;color:#9fb6e0;text-align:center;font-variant-numeric:tabular-nums;}" +
+    ".ev-rl-namn{min-width:0;font-weight:600;overflow-wrap:anywhere;}" +
+    ".ev-rl-v1,.ev-rl-v2{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}.ev-rl-v1{font-weight:800;color:#93c5fd;}.ev-rl-v2{color:#d3def5;}.ev-rl-topp .ev-rl-v1,.ev-rl-topp .ev-rl-v2{font-weight:700;color:inherit;white-space:normal;}" +
+    ".ev-rl-ror{position:relative;display:block;height:7px;margin-top:5px;border-radius:99px;background:rgba(147,197,253,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);overflow:hidden;}" +
+    ".ev-rl-ror::before,.ev-rl-ror::after{content:'';position:absolute;left:0;top:0;bottom:0;border-radius:99px;}" +
+    ".ev-rl-ror::before{width:var(--hel,0);background:rgba(147,197,253,.28);}" +
+    ".ev-rl-ror::after{width:var(--v);background:linear-gradient(180deg,#bfdbfe 0,#60a5fa 32%,#2563eb 72%,#1e40af);}" +
+    ".ev-rl-vald{background:linear-gradient(180deg,rgba(146,94,12,.78),rgba(92,58,8,.78));box-shadow:inset 0 0 0 1.5px #f59e0b,0 0 18px -6px rgba(251,191,36,.8);}" +
+    ".ev-rl-vald .ev-rl-nr,.ev-rl-vald .ev-rl-v1,.ev-rl-vald .ev-rl-v2{color:#fde68a;}" +
+    ".ev-rl-vald .ev-rl-ror::after{background:linear-gradient(180deg,#fef3c7 0,#fbbf24 32%,#f59e0b 72%,#b45309);}" +
+    ".ev-rl-namn .ev-picker-din{white-space:nowrap;}" +
+    ".ev-rl-blink{animation:ev-rl-blink 1.5s ease-out .25s;}@keyframes ev-rl-blink{0%,55%{filter:brightness(1.7);}100%{filter:none;}}" +
+    "@media (max-width:600px){#ev-fact-carousel{padding:14px 10px;}#ev-fact-carousel .ev-fact-slide>.ev-funfact-icon{display:none;}"
+      + ".ev-pall{gap:2px;padding:8px 2px;}.ev-pall-bil{flex:1 1 0;font-size:.7rem;}.ev-pall-scen{--ph:84px;--b:26px;}.ev-pall-tal{font-size:.82rem;}.ev-pall-namn{-webkit-line-clamp:4;}"
+      + ".ev-rl-rad{grid-template-columns:24px minmax(0,1fr) 58px 60px;gap:0 5px;padding:7px 7px 8px 3px;font-size:.78rem;}.ev-rl-topp{padding:8px 12px 8px 8px;font-size:.62rem;letter-spacing:0;}.ev-fact-scroll{padding:8px 5px 3px;}"
+      // Namnet får hela bredden, siffrorna en egen rad under.
+      + ".ev-fact-scroll .ev-rl-rad{grid-template:'nr namn namn' auto 'nr v1 v2' auto / 26px 1fr 1fr;row-gap:5px;padding-right:10px;}.ev-fact-scroll .ev-rl-nr{grid-area:nr;}.ev-fact-scroll .ev-rl-namn{grid-area:namn;}"
+      + ".ev-fact-scroll .ev-rl-v1{grid-area:v1;text-align:left;}.ev-fact-scroll .ev-rl-v2{grid-area:v2;}}" +
+    "@media (max-width:400px){.ev-pall-bil{font-size:.64rem;}.ev-pall-tal{font-size:.74rem;}}" +
+    "@media (prefers-reduced-motion:reduce){.ev-pelare{animation:none;transition:none;}.ev-rl-blink{animation:none;}}" +
     ".ev-fact-progress{height:2px;border-radius:2px;background:rgba(147,197,253,0.14);overflow:hidden;margin-top:12px;}" +
     ".ev-fact-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#60a5fa);border-radius:2px;}" +
     ".ev-fact-progress-bar.ev-run{animation:ev-fact-fill 9s linear forwards;}" +
@@ -2358,42 +2405,45 @@
         }
       ];
 
-      const buildRow = (c, rank, hl, stripe, kind, formatVal) => {
-        // Den valda bilens rad: ljus bärnsten med mörk text och en "Din bil"-etikett. Förut var
-        // bakgrunden halvgenomskinligt blå, rgba(59,130,246,0.12) — ovanpå kortets mörka botten
-        // blev den mörkblå, och den mörka texten syntes inte (2026-12-13, VW ID.4).
-        const rowBg  = hl ? 'background:#fef3c7;box-shadow:inset 4px 0 0 #f59e0b;'
-                         : stripe ? 'background:#dbeafe;' : 'background:#ffffff;';
-        const bold   = hl ? 'font-weight:700;' : '';
-        const td     = `padding:6px 10px;color:#111827;${bold}`;
-        const vald   = hl ? ' data-vald="1"' : '';
-        const namn   = hl ? `${c.name} <span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:#f59e0b;color:#1a1305;font-size:10.5px;font-weight:800;vertical-align:1px;">Din bil</span>` : c.name;
-        if (kind === 'wltp') {
-          return `<tr style="${rowBg}"${vald}>
-              <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
-              <td style="${td}">${namn}</td>
-              <td style="${td}text-align:right;color:#374151;">${c.wltp} km</td>
-              <td style="${td}text-align:right;color:#16a34a;">~${c.real} km</td>
-            </tr>`;
-        }
-        if (kind === 'cons') {
-          // approx-raderna står som "omkring 11" i artikeln — tilde i stället för att låtsas
-          // att 11,0 är avläst med en decimal. Lägst förbrukning är bäst, så gröntonen ligger
-          // på siffran i stället för på en prisjämförelse som saknas här.
-          const tilde = c.approx ? '~' : '';
-          return `<tr style="${rowBg}"${vald}>
-              <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
-              <td style="${td}">${namn}</td>
-              <td style="${td}text-align:right;color:#1d4ed8;">${tilde}${formatVal(c.val)}</td>
-              <td style="${td}text-align:right;color:#374151;">${tilde}${(c.val / 10).toFixed(2).replace('.', ',')}</td>
-            </tr>`;
-        }
-        return `<tr style="${rowBg}"${vald}>
-              <td style="${td}color:#9ca3af;font-size:12px;">${rank}</td>
-              <td style="${td}">${namn}</td>
-              <td style="${td}text-align:right;color:#1d4ed8;">${formatVal(c.val)}</td>
-              <td style="${td}text-align:right;color:#374151;">${c.price ? (c.prisModell ? '<span title="För få annonser för just den här versionen — snittet gäller hela modellen">≈' + Math.round(c.price / 1000) + ' tkr</span>' : Math.round(c.price / 1000) + ' tkr') : '<span style="color:#9ca3af;">–</span>'}</td>
-            </tr>`;
+      const tkrCell = c => !c.price ? '–' : c.prisModell
+        ? '<span title="För få annonser för just den här versionen — snittet gäller hela modellen">≈' + Math.round(c.price / 1000) + ' tkr</span>'
+        : Math.round(c.price / 1000) + ' tkr';
+
+      // En rad i topplistan. Röret under namnet är talet från noll, i förhållande till listans
+      // största. För WLTP visar det hela räckvidden med den verkliga ifylld.
+      const buildRow = (c, rank, hl, kind, formatVal, storst) => {
+        const proc = v => Math.max(1, v * 100 / storst).toFixed(1) + '%';
+        // approx-raderna står som "omkring 11" i artikeln — tilde i stället för att låtsas
+        // att 11,0 är avläst med en decimal.
+        const tilde = c.approx ? '~' : '';
+        const tal = kind === 'wltp' ? [c.wltp + ' km', '~' + c.real + ' km']
+                  : kind === 'cons' ? [tilde + formatVal(c.val), tilde + (c.val / 10).toFixed(2).replace('.', ',')]
+                  : [formatVal(c.val), tkrCell(c)];
+        const ror = kind === 'wltp' ? '--v:' + proc(c.real) + ';--hel:' + proc(c.wltp) : '--v:' + proc(c.val);
+        return `<div class="ev-rl-rad${hl ? ' ev-rl-vald' : ''}" role="row" data-rad="${rank}"${hl ? ' data-vald="1"' : ''}>
+              <span class="ev-rl-nr" role="cell">${rank}</span>
+              <span class="ev-rl-namn" role="cell">${esc(c.name)}${hl ? ' <span class="ev-picker-din">Din bil</span>' : ''}<i class="ev-rl-ror" style="${ror}" aria-hidden="true"></i></span>
+              <span class="ev-rl-v1" role="cell">${tal[0]}</span>
+              <span class="ev-rl-v2" role="cell">${tal[1]}</span>
+            </div>`;
+      };
+
+      // Pallen: de tre första som pelare, och din bil bredvid när den inte är en av dem.
+      // Höjden är talet från noll. Ett klick rullar listan till bilen.
+      const buildPall = (data, formatVal) => {
+        const min = data.findIndex(c => c.name === selectedName);
+        const platser = [1, 0, 2].filter(i => i < data.length).concat(min > 2 ? [min] : []);
+        const hogst = Math.max(...platser.map(i => data[i].val));
+        return '<div class="ev-pall">' + platser.map((i, n) => {
+          const c = data[i], tal = (c.approx ? '~' : '') + formatVal(c.val);
+          return `<button type="button" class="ev-pall-bil${i === min ? ' ev-pall-din' : ''}${i === 0 ? ' ev-pall-etta' : ''}" data-till="${i + 1}"
+                aria-label="Plats ${i + 1}: ${esc(c.name)}, ${tal}. Visa i listan" style="--h:${(c.val / hogst).toFixed(3)};--i:${n}">
+              <span class="ev-pall-scen" aria-hidden="true"><span class="ev-pall-tal">${tal}</span><span class="ev-pelare"><i></i><i></i><i></i></span></span>
+              <span class="ev-pall-nr">${i + 1}</span>
+              <span class="ev-pall-namn">${esc(c.name)}</span>
+              ${i === min ? '<span class="ev-picker-din">Din bil</span>' : ''}
+            </button>`;
+        }).join('') + '</div>';
       };
 
       const slides = modes.map((mode, mi) => {
@@ -2406,33 +2456,30 @@
         const kind = mode.kind || 'default';
         const th1 = kind === 'wltp' ? 'WLTP' : colHeader;
         const th2 = kind === 'wltp' ? '~Verklig' : kind === 'cons' ? 'kWh/mil' : kind === 'varde' ? 'Median idag' : 'Begagnat';
-        const rows = data.map((c, i) => buildRow(c, i + 1, c.name === selectedName, i % 2 === 1, kind, formatVal)).join('');
+        const storst = kind === 'varde' ? 100 : Math.max(...data.map(c => kind === 'wltp' ? c.wltp : c.val));
+        const rows = data.map((c, i) => buildRow(c, i + 1, c.name === selectedName, kind, formatVal, storst)).join('');
         // Finns den valda bilen inte i just den här listan säger rutan det, i stället för att
         // låta läsaren leta efter en rad som inte finns.
+        const lagst = kind === 'cons' ? 'Lägst stapel är bäst: den drar minst.' : kind === 'varde' ? 'Lägst stapel har tappat mest i värde.' : '';
         const saknas = selectedName && !data.some(c => c.name === selectedName)
           ? `<div style="margin-top:6px;font-size:12px;color:#9fb6e0;">Din bil, <strong>${esc(selectedName)}</strong>, finns inte i den här listan.</div>`
           : '';
         return `<div class="ev-fact-slide" data-slide="${mi}" style="display:${mi===0?'flex':'none'};gap:12px;align-items:flex-start;">
           <div class="ev-funfact-icon">${icon}</div>
-          <div style="flex:1">
+          <div style="flex:1;min-width:0">
             <div class="ev-funfact-label">${label}</div>
             <div class="ev-funfact-text" style="margin-bottom:10px;">${factText}</div>
-            <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-top:4px;">
-              <!-- FAST höjd, inte max-height: tabellerna har olika många rader (förbruknings-
-                   listan ett tiotal, de andra 73), så med max-height krympte rutan för de
-                   korta och kortet hoppade i storlek vid varje slidebyte. Med en fast höjd
-                   ligger tabellen still och bara innehållet scrollar. -->
-              <div class="ev-fact-scroll" style="overflow-y:auto;height:220px;">
-                <table style="width:100%;border-collapse:collapse;font-size:13px;">
-                  <thead style="position:sticky;top:0;z-index:1;"><tr style="background:#f3f4f6;border-bottom:1px solid #e5e7eb;">
-                    <th style="padding:6px 10px;text-align:left;color:#9ca3af;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;width:24px;">#</th>
-                    <th style="padding:6px 10px;text-align:left;color:#9ca3af;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">Bil</th>
-                    <th style="padding:6px 10px;text-align:right;color:#9ca3af;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">${th1}</th>
-                    <th style="padding:6px 10px;text-align:right;color:#9ca3af;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;">${th2}</th>
-                  </tr></thead>
-                  <tbody>${rows}</tbody>
-                </table>
+            ${buildPall(data, formatVal)}
+            ${lagst ? '<div class="ev-pall-not">' + lagst + '</div>' : ''}
+            <div class="ev-rl" role="table" aria-label="${label}">
+              <div class="ev-rl-rad ev-rl-topp" role="row">
+                <span role="columnheader">#</span><span role="columnheader">Bil</span>
+                <span class="ev-rl-v1" role="columnheader">${th1}</span><span class="ev-rl-v2" role="columnheader">${th2}</span>
               </div>
+              <!-- FAST höjd, inte max-height: listorna har olika många rader (förbruknings-
+                   listan ett tiotal, de andra över 300), och med max-height hoppade kortet i
+                   storlek vid varje slidebyte. -->
+              <div class="ev-fact-scroll" role="rowgroup" tabindex="0" aria-label="${label}, hela listan">${rows}</div>
             </div>
             ${saknas}${kallRad}
           </div>
@@ -3655,6 +3702,10 @@
       card.querySelector('[data-carousel-next]')?.addEventListener('click', () => { showSlide(current + 1); startAuto(); });
       dots.forEach((d, i) => d.addEventListener('click', () => { showSlide(i); startAuto(); }));
       btn?.addEventListener('click', () => setPaused(!paused));
+      // Den som bläddrar i listan läser den. Då ska kortet inte byta tabell.
+      slides.forEach(s => s.querySelectorAll('.ev-rl,.ev-pall').forEach(del =>
+        ['wheel', 'pointerdown', 'keydown'].forEach(h =>
+          del.addEventListener(h, () => { if (!paused) setPaused(true); }, { passive: true }))));
 
       equalizeHeight();
       // Höjden är mätt i pixlar och måste räknas om när radbrytningarna ändras.
@@ -3666,6 +3717,7 @@
     }
 
     document.querySelectorAll('.ev-vid-vagg').forEach(evInitVagg);
+    document.querySelectorAll('#ev-fact-carousel .ev-fact-slide').forEach(evInitTopplista);
 
     // Varje gång en tabell visas — nytt blad i karusellen, eller fliken "Jämför bilarna"
     // öppnas — scrollas den så att den valda bilens rad står mitt i rutan.
@@ -3850,10 +3902,63 @@
    */
   function evScrollaTillValdBil(rot) {
     (rot || document).querySelectorAll('.ev-fact-scroll').forEach(function (ruta) {
-      const rad = ruta.querySelector('tr[data-vald]');
-      if (!rad || !ruta.offsetParent || ruta.clientHeight === 0) return;
-      const r = rad.getBoundingClientRect(), w = ruta.getBoundingClientRect();
-      ruta.scrollTop += (r.top - w.top) - (ruta.clientHeight - r.height) / 2;
+      const rad = ruta.querySelector('[data-vald]');
+      if (rad && ruta.offsetParent && ruta.clientHeight) evRullaTillRad(ruta, rad, false);
+    });
+  }
+
+  // offsetTop och inte getBoundingClientRect: raderna är lutade.
+  function evRullaTillRad(ruta, rad, mjukt) {
+    ruta.scrollTo({ top: rad.offsetTop - (ruta.clientHeight - rad.offsetHeight) / 2, behavior: mjukt ? 'smooth' : 'auto' });
+  }
+
+  /**
+   * Topplistan som en trumma: raderna nära över- och underkanten viker sig bakåt, mitten är rak.
+   * Högst upp och längst ner i listan rätas kanten ut, annars gick första och sista raden inte
+   * att läsa. Samma mätregler som i evInitVagg: alla mått läses en gång, innan något skrivs.
+   */
+  function evInitTopplista(slide) {
+    const ruta = slide.querySelector('.ev-fact-scroll');
+    if (!ruta) return;
+    const rader = Array.from(ruta.children);
+    const lugnt = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let matt = null, halva = 0, langst = 0, vantar = false;
+
+    function luta() {
+      vantar = false;
+      if (lugnt) return;
+      if (!matt) {
+        halva = ruta.clientHeight / 2;
+        if (!halva) return;   // dold lista: ResizeObserver mäter när den visas
+        langst = ruta.scrollHeight - ruta.clientHeight;
+        matt = rader.map(r => ({ r: r, mitt: r.offsetTop + r.offsetHeight / 2, hojd: r.offsetHeight, satt: '' }));
+      }
+      const topp = ruta.scrollTop, centrum = topp + halva;
+      const uppe = Math.min(1, topp / 90), nere = Math.min(1, Math.max(0, langst - topp) / 90);
+      matt.forEach(function (m) {
+        const avstand = m.mitt - centrum;
+        if (Math.abs(avstand) > halva + m.hojd) return;
+        const y = Math.max(-1.1, Math.min(1.1, avstand / halva)), k = y < 0 ? uppe : nere;
+        const t = 'perspective(620px) translateZ(' + (-70 * k * y * y * y * y).toFixed(1) + 'px) rotateX(' + (-50 * k * y * y * y * y * y).toFixed(1) + 'deg)';
+        if (t === m.satt) return;
+        m.satt = t;
+        m.r.style.transform = t;
+        m.r.style.opacity = (1 - 0.5 * k * y * y * y * y).toFixed(2);
+      });
+    }
+    function bestall() { if (!vantar) { vantar = true; requestAnimationFrame(luta); } }
+    ruta.addEventListener('scroll', bestall, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(function () { matt = null; bestall(); }).observe(ruta);
+    bestall();
+
+    slide.querySelectorAll('[data-till]').forEach(function (knapp) {
+      knapp.addEventListener('click', function () {
+        const rad = rader[knapp.dataset.till - 1];
+        evRullaTillRad(ruta, rad, !lugnt);
+        rad.classList.remove('ev-rl-blink');
+        void rad.offsetWidth;
+        rad.classList.add('ev-rl-blink');
+      });
     });
   }
 
