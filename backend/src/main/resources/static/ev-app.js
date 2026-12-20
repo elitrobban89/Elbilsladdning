@@ -37,6 +37,12 @@
     s.defer = true;
     (document.head || document.documentElement).appendChild(s);
   })();
+  // Underrubriken sätts här, för WP-sidan är en manuell kopia av markupen.
+  (function underrubrik() {
+    const p = document.querySelector(".ev-app .ev-hero p");
+    if (p) p.innerHTML = "Hitta rätt laddstation för din bil och få personliga köpråd inför elbilsköpet.<span>Nyttig data, smarta jämförelser och en AI-chatbot som svarar direkt, samlat på ett ställe.</span>";
+  })();
+
   // ── Kallstartsvakt: hellre splash än halvtom sida ─────────────────────────
   //
   // Datatjänsten somnar, och en uppvakning tar ~15-30 s. Utan det här står besökaren
@@ -335,6 +341,7 @@
       // manuell kopia: en ändring i markupen syns inte förrän någon klistrar om blocket.
       ".ev-app .ev-input,.ev-app .ev-select,.ev-app .ev-controls{box-sizing:border-box;}" +
       ".ev-app .ev-input{max-width:100%;}" +
+      ".ev-app .ev-hero p{max-width:620px;margin:0 auto;font-size:.95rem;line-height:1.5;color:#dbeafe;text-wrap:balance;}.ev-app .ev-hero p span{display:block;margin-top:4px;color:#93c5fd;}" +
 
       ".ev-op-chip{padding:4px 11px;border-radius:20px;border:1.5px solid rgba(59,130,246,0.2);background:rgba(59,130,246,0.06);color:rgba(147,197,253,0.7);font-size:.72rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;}" +
       ".ev-op-chip:hover{border-color:rgba(59,130,246,0.5);color:#93c5fd;background:rgba(59,130,246,0.12);}" +
