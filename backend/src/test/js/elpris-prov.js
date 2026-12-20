@@ -24,6 +24,8 @@ const escI = kalla.indexOf("  function esc(s) {");
 if (i < 0 || j < 4 || escI < 0) { console.error("Hittade inte remsans block i ev-app.js"); process.exit(1); }
 const escBlock = kalla.slice(escI, kalla.indexOf("\n  }\n", escI) + 4);
 
+const klipp = namn => { const n = kalla.indexOf("  function " + namn + "("); return "\n" + kalla.slice(n, kalla.indexOf("\n  }\n", n) + 4); };
+
 let fel = 0, ok = 0;
 function prov(namn, villkor, detalj) {
   if (villkor) { ok++; console.log("  ok   " + namn); }
@@ -45,7 +47,7 @@ function bygg(state, laddprisSvar, lager = {}) {
     return new Promise(() => {});
   };
   const [remsa, kontext] = new Function("state", "BILRESA_API", "API",
-    pris + escBlock + kalla.slice(i, j) + "\n return [evElprisRemsa, elprisKontext];")(state, "https://bilresa", "https://api");
+    pris + escBlock + ["evFyll", "evElprisKort", "evTipsrutor", "evPelare"].map(klipp).join("") + "\n function evBil() { return state.bil || null; }" + kalla.slice(i, j) + "\n return [evElprisRemsa, elprisKontext];")(state, "https://bilresa", "https://api");
   const text = () => el.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   return { remsa, kontext, text, anrop };
 }
@@ -75,17 +77,24 @@ const EON = { source: "nearest-station", priceKr: 4.75, station: "Kungsbacka Sto
     prov("ruta 2 visar billigaste tiden allt inräknat", r.text().includes("Ladda hemma 🌙 i natt kl 04:00 ~2,30"), r.text().slice(0, 400));
     prov("ruta 2 räknar laddningen till billigaste priset (40 kWh x 2,30)", r.text().includes("laddningen ~92 kr"));
     prov("källraden säger att alla priser är inkl. moms", r.text().includes("Alla priser inkl. moms"));
-    prov("jämförelsen räknar hemma med priset just nu", r.text().includes("Hemma 132 kr"));
+    const kort = new Function(pris + klipp("evElprisKort") + "\n return evElprisKort;")(), c40 = { batteryKwh: 66, rangeKm: 487 };
+    const L = { hemma: 3.3, eget: null, zon: "SE3", skattKr: 0.36, elnatKr: 0.28, billigast: { nar: "i natt", kl: "04:00", kr: 2.3 }, st: { kr: 5 } };
+    const tal = (...a) => JSON.stringify(kort(...a).map(k => k.stapel[1].map(r => r[0] + " " + r[1])));
+    const zoner = [{ zone: "SE3", spot: 2 }, { zone: "SE1", spot: 1 }];
+    prov("bilens kort: batteriet, milen och elzonerna", tal(c40, L, zoner) === '[["Hemma nu 218","Hemma i natt kl 04:00 152","Närmaste laddare 330"],["Hemma 5.3","Närmaste laddare 8"],["SE1 135","SE3 218"]]', tal(c40, L, zoner));
+    prov("utan laddare i närheten används riksnittet", tal(c40, { ...L, st: null }, null, 4.88).includes("Snabbladdare, snitt 322"), tal(c40, { ...L, st: null }, null, 4.88));
+    prov("eget elpris: varken billigaste tiden eller andra elzoner", tal(c40, { ...L, eget: 2, hemma: 2 }, zoner) === '[["Hemma, ditt pris 132","Närmaste laddare 330"],["Hemma 3.2","Närmaste laddare 8"]]', tal(c40, { ...L, eget: 2, hemma: 2 }, zoner));
+    prov("utan elpris inga kort", kort(c40, { ...L, hemma: null }, zoner).length === 0);
   }
 
   console.log("Reserv för närmaste laddare");
   {
-    const r = bygg(basState({ kwhCharge: 45.6, stationName: null, krPerKwh: null }), EON);
+    const r = bygg({ ...basState({ kwhCharge: 45.6, stationName: null, krPerKwh: null }), bil: { name: "C40", batteryKwh: 66, rangeKm: 487 } }, EON);
     r.remsa();
     prov("utan station söker remsan i stället för att säga 'ingen'", r.text().includes("Söker närmaste laddare"));
     await new Promise(res => setTimeout(res, 20));
     prov("reserven visar E.ON Storgatan med pris", /4,75 kr\/kWh Kungsbacka Storgatan - E\.ON · 0,3 km · 50 kW/.test(r.text()), r.text());
-    prov("jämförelsen räknar med reservpriset", r.text().includes("Publik 217 kr"));
+    prov("bilens kort räknar med reservpriset, 66 kWh x 4,75", r.text().includes("314 kr Närmaste laddare"), r.text());
     r.remsa(); r.remsa();
     prov("en position ger ett enda anrop", r.anrop.filter(u => u.includes("charging-price")).length === 1);
     prov("anropet bär positionen", r.anrop.some(u => u.includes("/api/charging-price?lat=57.4875&lon=12.0761")));

@@ -372,14 +372,18 @@ public class ChargingController {
             @RequestParam(required = false) Double lon,
             HttpServletRequest httpReq) {
 
-        String clientIp = se.elitrobban.elbilsladdning.config.ClientIp.of(httpReq);
-        long now = System.currentTimeMillis();
-        Deque<Long> times = priceTimestamps.computeIfAbsent(clientIp, k -> new ArrayDeque<>());
-        synchronized (times) {
-            while (!times.isEmpty() && now - times.peekFirst() > STATIONS_WINDOW_MS) times.pollFirst();
-            if (times.size() >= PRICE_RATE_LIMIT)
-                return ResponseEntity.status(429).body(Map.of("error", "För många förfrågningar. Försök igen om en stund."));
-            times.addLast(now);
+        // Riksnittet läses ur minnet och räknas inte. Spärren skyddar stationskällan, och många kan
+        // dela IP på ett skolnät eller mobilnät.
+        if (lat != null && lon != null) {
+            String clientIp = se.elitrobban.elbilsladdning.config.ClientIp.of(httpReq);
+            long now = System.currentTimeMillis();
+            Deque<Long> times = priceTimestamps.computeIfAbsent(clientIp, k -> new ArrayDeque<>());
+            synchronized (times) {
+                while (!times.isEmpty() && now - times.peekFirst() > STATIONS_WINDOW_MS) times.pollFirst();
+                if (times.size() >= PRICE_RATE_LIMIT)
+                    return ResponseEntity.status(429).body(Map.of("error", "För många förfrågningar. Försök igen om en stund."));
+                times.addLast(now);
+            }
         }
 
         double avgNational = operatorPrices.nationalAverageKr();

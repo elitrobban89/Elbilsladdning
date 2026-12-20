@@ -293,6 +293,21 @@ class ChargingControllerTest {
            .andExpect(jsonPath("$.priceKr").value(4.72));
     }
 
+    /** Varje sidvisning hämtar riksnittet. På ett delat nät tog spärren annars slut utan att någon sökt. */
+    @Test
+    void riksnittetRaknasInteMotSparren() throws Exception {
+        when(operatorPrices.nationalAverageKr()).thenReturn(4.72);
+        for (int i = 0; i < 40; i++) {
+            mvc.perform(get("/api/charging-price").header("CF-Connecting-IP", "10.6.6.7")).andExpect(status().isOk());
+        }
+        for (int i = 0; i < 30; i++) {
+            mvc.perform(get("/api/charging-price").header("CF-Connecting-IP", "10.6.6.7").param("lat", "59.33").param("lon", "18.06"))
+               .andExpect(status().isOk());
+        }
+        mvc.perform(get("/api/charging-price").header("CF-Connecting-IP", "10.6.6.7").param("lat", "59.33").param("lon", "18.06"))
+           .andExpect(status().isTooManyRequests());
+    }
+
     @Test
     void laddprisFallerTillbakaNarOCMFelar() throws Exception {
         when(ocm.findNearbyDc(anyDouble(), anyDouble(), any()))

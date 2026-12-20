@@ -40,7 +40,7 @@
   // Underrubriken sätts här, för WP-sidan är en manuell kopia av markupen.
   (function underrubrik() {
     const p = document.querySelector(".ev-app .ev-hero p");
-    if (p) p.innerHTML = "Hitta rätt laddstation för din bil och få personliga köpråd inför elbilsköpet.<span>Nyttig data, smarta jämförelser och en AI-chatbot som svarar direkt, samlat på ett ställe.</span>";
+    if (p) p.innerHTML = "Laddning, räckvidd och köpråd för din elbil<span>, med en AI-chatbot som svarar direkt</span>";
   })();
 
   // ── Kallstartsvakt: hellre splash än halvtom sida ─────────────────────────
@@ -341,7 +341,15 @@
       // manuell kopia: en ändring i markupen syns inte förrän någon klistrar om blocket.
       ".ev-app .ev-input,.ev-app .ev-select,.ev-app .ev-controls{box-sizing:border-box;}" +
       ".ev-app .ev-input{max-width:100%;}" +
-      ".ev-app .ev-hero p{max-width:620px;margin:0 auto;font-size:.95rem;line-height:1.5;color:#dbeafe;text-wrap:balance;}.ev-app .ev-hero p span{display:block;margin-top:4px;color:#93c5fd;}" +
+      // Rubriken som en låg rad (2026-12-20): ikon, namn och prenumerationsknapp. Grundstilen ligger
+      // i WP-sidan och i ev-charging.js, därför !important på vadden.
+      ".ev-app .ev-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1px 15px;text-align:left;margin:0 0 14px;padding:14px 18px!important;border-radius:18px;box-shadow:0 7px 0 #060d1d,0 18px 34px rgba(2,6,23,.4);}" +
+      ".ev-app .ev-hero-icon{grid-row:1/3;display:grid;place-items:center;width:48px;height:48px;margin:0;font-size:25px;line-height:1;border-radius:14px;background:linear-gradient(160deg,#2563eb,#172554);border:1px solid rgba(147,197,253,.4);box-shadow:0 4px 0 #0b1533,inset 0 1px 0 rgba(255,255,255,.25);}" +
+      ".ev-app .ev-hero h1{align-self:end;margin:0;font-size:clamp(1.06rem,2.6vw,1.45rem);line-height:1.25;text-align:left;}" +
+      ".ev-app .ev-hero p{grid-column:2;align-self:start;max-width:none;margin:0;font-size:.86rem;line-height:1.45;text-align:left;}" +
+      ".ev-app .ev-hero #ev-sub-bar{grid-column:3;grid-row:1/3;margin:0;}" +
+      "@media (max-width:520px){.ev-app .ev-hero{gap:2px 11px;padding:12px!important;border-radius:16px;}.ev-app .ev-hero-icon{width:40px;height:40px;font-size:21px;border-radius:12px;}.ev-app .ev-hero h1{font-size:1rem;}.ev-app .ev-hero p{font-size:.78rem;line-height:1.4;}.ev-app .ev-hero p span{display:none;}.ev-app .ev-hero .ev-rundknapp{width:38px;height:38px;}}" +
+      ".ev-sektion{padding-top:clamp(28px,4vw,48px)!important;}" +
 
       ".ev-op-chip{padding:4px 11px;border-radius:20px;border:1.5px solid rgba(59,130,246,0.2);background:rgba(59,130,246,0.06);color:rgba(147,197,253,0.7);font-size:.72rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;}" +
       ".ev-op-chip:hover{border-color:rgba(59,130,246,0.5);color:#93c5fd;background:rgba(59,130,246,0.12);}" +
@@ -448,9 +456,18 @@
     ".ev-lad-not button{font:inherit;font-size:12px;font-weight:600;padding:4px 10px;margin-left:4px;border-radius:999px;cursor:pointer;color:#fcd34d;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);}" +
     ".ev-lad-not button:hover,.ev-lad-not button:focus-visible{background:#fbbf24;color:#1c1400;outline:none;}" +
     ".ev-lad-mellan{margin:20px 0 10px;font-size:15px;font-weight:700;color:#fff;}" +
-    ".ev-lad-tips{display:flex;flex-wrap:wrap;gap:12px;}" +
+    ".ev-lad-tips{display:flex;flex-wrap:wrap;gap:18px 16px;margin-bottom:22px;}" +
     ".ev-lad-tips>div{flex:1 1 205px;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;gap:7px;padding:12px 13px;border-radius:12px;background:linear-gradient(165deg,color-mix(in srgb,var(--ton) 15%,#12203c),#0c162b 65%);"
-      + "border:1px solid color-mix(in srgb,var(--ton) 36%,transparent);box-shadow:0 5px 0 #060d1d;}" +
+      + "border:1px solid color-mix(in srgb,var(--ton) 36%,transparent);box-shadow:0 8px 0 color-mix(in srgb,var(--ton) 16%,#050a17),0 9px 0 rgba(255,255,255,.07),0 20px 28px rgba(0,0,0,.42);}" +
+    // Fyra kort står två och två, tre kort på en rad.
+    "@media (min-width:641px){.ev-lad-tips>div:nth-last-child(4):first-child,.ev-lad-tips>div:nth-last-child(4):first-child~div{flex-basis:calc(50% - 8px);}}" +
+    ".ev-k3{transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out;}" +
+    ".ev-k3:hover>strong,.ev-k3:hover>.ev-elpris-varde{transform:translateZ(22px);}.ev-k3:hover>.ev-p3{transform:translateZ(32px);}" +
+    ".ev-lad-tips .ev-p3{--ph:82px;--b:28px;display:flex;justify-content:space-around;gap:6px;margin-top:auto;padding-top:4px;}" +
+    ".ev-p3-del{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:11.5px;line-height:1.3;color:rgba(215,228,255,.88);}" +
+    ".ev-p3-scen{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;height:calc(var(--ph) + 54px);padding-bottom:17px;box-sizing:border-box;perspective:640px;perspective-origin:50% 0;}" +
+    ".ev-p3-scen b{margin-bottom:13px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;}" +
+    ".ev-k3:hover .ev-pelare{transform:rotateX(-13deg) rotateY(24deg);}" +
     ".ev-lad-tips strong{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#fff;}.ev-lad-tips i{font-style:normal;font-size:18px;}.ev-lad-tips .ev-st-bar i{font-size:0;}" +
     ".ev-lad-tips>div>span:not(.ev-st){font-size:12.5px;line-height:1.5;color:rgba(225,235,255,.88);}.ev-lad-tips .ev-st{margin-top:auto;}" +
     ".ev-lad-om{display:grid;gap:8px;}.ev-lad-om>*{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.5;color:rgba(225,235,255,.9);text-decoration:none;}" +
@@ -514,35 +531,24 @@
     ".ev-elpris-zon:hover{color:#fde68a;background:rgba(251,191,36,.10);}" +
     ".ev-elpris-zon.aktiv{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1305;"
       + "box-shadow:0 2px 8px rgba(251,191,36,.35);}" +
-    ".ev-elpris-rutor{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}" +
+    ".ev-elpris-rutor{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:8px;}" +
     "@media (max-width:560px){.ev-elpris-rutor{grid-template-columns:1fr;}}" +
     // Varje ruta tonas i sin egen färg uppifrån, så färgen bär betydelsen även utan etiketten.
-    ".ev-elpris-ruta{position:relative;overflow:hidden;border-radius:11px;padding:10px 12px 11px;"
-      + "background:linear-gradient(180deg,color-mix(in srgb,var(--ton) 13%,transparent),rgba(255,255,255,.015) 70%);"
+    ".ev-elpris-ruta{position:relative;border-radius:13px;padding:13px 14px 14px;box-shadow:0 7px 0 #060d1d,0 16px 24px rgba(0,0,0,.35);"
+      + "background:linear-gradient(165deg,color-mix(in srgb,var(--ton) 20%,#12203c),#0c162b 70%);"
       + "border:1px solid color-mix(in srgb,var(--ton) 26%,transparent);}" +
-    ".ev-elpris-ruta::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;"
+    ".ev-elpris-ruta::before{content:'';position:absolute;left:12px;right:12px;top:0;height:2px;"
       + "background:linear-gradient(90deg,var(--ton),transparent);}" +
     ".ev-elpris-etikett{font-size:11px;font-weight:600;color:rgba(215,228,255,.78);margin-bottom:4px;}" +
-    ".ev-elpris-varde{font-size:1.45rem;font-weight:800;color:var(--ton);line-height:1.15;"
+    ".ev-elpris-varde{font-size:1.7rem;text-shadow:0 2px 0 #060d1d,0 5px 12px rgba(0,0,0,.5);font-weight:800;color:var(--ton);line-height:1.15;"
       + "font-variant-numeric:tabular-nums;letter-spacing:-.01em;}" +
     ".ev-elpris-varde small{font-size:11px;font-weight:600;color:rgba(205,222,255,.6);letter-spacing:0;}" +
     ".ev-elpris-not{font-size:11px;color:rgba(190,210,245,.72);margin-top:4px;line-height:1.45;}" +
     ".ev-elpris-not strong{color:#e6efff;}" +
-    // Jämförelsen hemma mot publik: staplar i rutornas färger och vad man sparar i kronor.
-    ".ev-elpris-jmf{margin-top:10px;padding:10px 12px;border-radius:11px;"
-      + "background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);}" +
-    ".ev-elpris-stapel{display:grid;grid-template-columns:78px 1fr 64px;align-items:center;gap:10px;"
-      + "font-size:11.5px;color:rgba(215,228,255,.8);margin:4px 0;}" +
-    ".ev-elpris-stapel span{white-space:nowrap;}" +
-    ".ev-elpris-stapel b{text-align:right;color:#fff;font-variant-numeric:tabular-nums;}" +
-    ".ev-elpris-spar-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;}" +
-    ".ev-elpris-spar-bar i{display:block;height:100%;border-radius:99px;}" +
-    ".ev-elpris-spar{margin-top:7px;font-size:12px;color:#bbf7d0;}" +
-    ".ev-elpris-spar strong{color:#86efac;font-size:13px;}" +
     ".ev-elpris-eget{margin-top:8px;font-size:11px;color:rgba(190,210,245,.75);display:flex;"
       + "align-items:center;gap:6px;flex-wrap:wrap;}" +
     ".ev-elpris-eget label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}" +
-    ".ev-elpris-eget input{width:52px;font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;"
+    ".ev-elpris-eget label{font-size:11.5px!important;font-weight:500!important;margin:0!important;color:inherit!important;}.ev-elpris-eget input{box-sizing:border-box!important;width:74px!important;height:28px!important;min-height:0!important;margin:0!important;font:inherit;font-size:12px!important;padding:3px 7px!important;border-radius:6px;"
       + "background:rgba(0,0,0,.25);border:1px solid rgba(134,239,172,.35);color:#fff;}" +
     ".ev-elpris-eget input:focus{outline:none;border-color:#86efac;}" +
     ".ev-elpris-eget button{font:inherit;font-size:11px;padding:2px 7px;border-radius:6px;cursor:pointer;"
@@ -3459,14 +3465,79 @@
     ].concat(evBilTips(bil, {}, 0).filter(function (t) { return t.omrade === 'rackvidd'; }));
     if (r.kwhPerAr) kort.push({ ikon: '🔌', ton: '#fbbf24', rubrik: 'El på ett år', text: 'Så mycket går åt på ' + milPerAr.toLocaleString('sv-SE') + ' mil.' + (L.hemma != null ? ' Laddar du allt hemma till dagens pris blir det ungefär ' + (Math.round(r.kwhPerAr * L.hemma / 100) * 100).toLocaleString('sv-SE') + ' kr.' : ''),
       stapel: ['kWh', [['På ett år', r.kwhPerAr], ['På en månad', Math.round(r.kwhPerAr / 12)]]] });
-    $('ev-rv-tips').innerHTML = evTipsrutor(kort);
+    evFyll($('ev-rv-tips'), evTipsrutor(kort));
   };
 
+  /** Korten om den egna bilen: tjocka plattor med pelare i 3D. Samma data som evStaplar. */
   function evTipsrutor(tips) {
     return tips.map(function (t) {
-      return '<div style="--ton:' + t.ton + '"><strong><i aria-hidden="true">' + t.ikon + '</i>' + t.rubrik + '</strong><span>' + t.text + '</span>' + evStaplar(t.stapel[1], t.stapel[0]) + '</div>';
+      return '<div class="ev-k3" style="--ton:' + t.ton + '"><strong><i aria-hidden="true">' + t.ikon + '</i>' + t.rubrik + '</strong><span>' + t.text + '</span>' + evPelare(t.stapel[1], t.stapel[0]) + '</div>';
     }).join('');
   }
+
+  /** [[namn, värde, färg?], ...] som pelare med höjden räknad från noll. */
+  function evPelare(rader, enhet) {
+    const max = Math.max.apply(null, rader.map(function (r) { return r[1]; })) || 1;
+    return '<span class="ev-p3">' + rader.map(function (r, i) {
+      return '<span class="ev-p3-del"' + (r[2] ? ' style="--ton:' + r[2] + '"' : '') + '><span class="ev-p3-scen"><b>' + r[1].toLocaleString('sv-SE') + ' ' + esc(enhet) + '</b>'
+        + '<span class="ev-pelare" aria-hidden="true" style="--i:' + i + ';--h:' + Math.max(0.05, r[1] / max).toFixed(3) + '"><i></i><i></i><i></i></span></span><span>' + esc(r[0]) + '</span></span>';
+    }).join('') + '</span>';
+  }
+
+  /**
+   * Elpriset omräknat till den egna bilen: hela batteriet, en mil och samma laddning i andra elzoner.
+   *
+   * @param L elprisLaget()
+   * @param zoner spotpriset per elzon, eller null
+   * @param snitt riksnittet för snabbladdning i kr/kWh, när närmaste laddaren saknar pris
+   */
+  function evElprisKort(bil, L, zoner, snitt) {
+    if (L.hemma == null) return [];
+    const b = bil.batteryKwh, mil = verkligaMil(bil.rangeKm), nara = L.st && L.st.kr > 0, publik = nara ? L.st.kr : snitt || null, publikNamn = nara ? 'Närmaste laddare' : 'Snabbladdare, snitt', GRON = '#22c55e', BLA = '#60a5fa';
+    const natt = L.eget == null && L.billigast && L.billigast.kr != null && L.billigast.kr < L.hemma ? L.billigast : null;
+    const rad = function (namn, kr, farg) { return [namn, Math.round(b * kr), farg]; };
+    const batteri = [rad(L.eget != null ? 'Hemma, ditt pris' : 'Hemma nu', L.hemma, GRON)];
+    if (natt) batteri.push(rad('Hemma ' + natt.nar + ' kl ' + natt.kl, natt.kr, '#86efac'));
+    if (publik) batteri.push(rad(publikNamn, publik, BLA));
+    const spar = publik ? Math.round(b * (publik - L.hemma)) : 0;
+    const kort = [{ ikon: '🔋', ton: GRON, rubrik: 'Fylla hela batteriet', text: b.toLocaleString('sv-SE') + ' kWh från tomt till fullt. '
+      + (spar > 0 ? 'Hemma sparar du ungefär ' + spar + ' kr.' : spar < 0 ? 'Laddaren är ungefär ' + -spar + ' kr billigare just nu.' : ''), stapel: ['kr', batteri] }];
+    if (mil) {
+      const perMil = function (kr) { return Math.round(b / mil * kr * 10) / 10; }, rader = [['Hemma', perMil(L.hemma), GRON]];
+      if (publik) rader.push([publikNamn, perMil(publik), BLA]);
+      kort.push({ ikon: '🛣️', ton: '#a78bfa', rubrik: 'Köra en mil', text: 'Din bil drar ungefär ' + (b / mil).toLocaleString('sv-SE', { maximumFractionDigits: 1 }) + ' kWh per mil.', stapel: ['kr', rader] });
+    }
+    if (L.eget == null && zoner && zoner.length >= 2) kort.push({ ikon: '🗺️', ton: '#fbbf24', rubrik: 'Samma batteri i andra elzoner', text: 'Hemma, just nu. Du räknas i ' + L.zon + '.',
+      stapel: ['kr', zoner.slice().sort(function (x, y) { return x.zone < y.zone ? -1 : 1; }).map(function (z) {
+        return rad(z.zone, z.zone === L.zon ? L.hemma : hemmaprisKr(z.spot, L.skattKr, L.elnatKr), z.zone === L.zon ? '#fbbf24' : '#64748b');
+      })] });
+    return kort;
+  }
+
+  /** Skriver bara när innehållet ändrats, annars växer pelarna om vid varje omräkning. */
+  function evFyll(el, html) {
+    if (el.evHtml === html) return;
+    el.evHtml = html;
+    el.innerHTML = html;
+  }
+
+  // Korten lutar mot pekaren. Lyssnaren sitter på #ev-output, för korten byts ut hela tiden.
+  (function lutaKort() {
+    const ut = document.getElementById('ev-output');
+    if (!ut || !window.matchMedia || !matchMedia('(hover:hover)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    let kort = null;
+    const rak = function () { if (kort) { kort.style.removeProperty('--rx'); kort.style.removeProperty('--ry'); kort = null; } };
+    ut.addEventListener('pointermove', function (e) {
+      const k = e.target.closest('.ev-k3');
+      if (k !== kort) rak();
+      if (!k) return;
+      const r = k.getBoundingClientRect();
+      kort = k;
+      k.style.setProperty('--ry', ((e.clientX - r.left) / r.width * 14 - 7).toFixed(1) + 'deg');
+      k.style.setProperty('--rx', (5 - (e.clientY - r.top) / r.height * 10).toFixed(1) + 'deg');
+    });
+    ut.addEventListener('pointerleave', rak);
+  })();
 
   /** Fyller laddsidan med siffror. Körs när reglagen, laddsättet, elpriset eller körsträckan ändras. */
   window.evLaddRita = function evLaddRita() {
@@ -3536,7 +3607,7 @@
       + (plus ? ruta('~' + plus + ' mil', 'mer räckvidd', '#c4b5fd') : '') + '</div><div class="ev-lad-not">' + not + '</div>';
 
     const milFalt = $('ev-daily-mil');
-    $('ev-lad-tips').innerHTML = evTipsrutor(evBilTips(bil, pris, milFalt ? parseFloat(milFalt.value) : 0).filter(function (t) { return t.omrade !== 'rackvidd'; }));
+    evFyll($('ev-lad-tips'), evTipsrutor(evBilTips(bil, pris, milFalt ? parseFloat(milFalt.value) : 0).filter(function (t) { return t.omrade !== 'rackvidd'; })));
   };
   window.evValjLaddsatt = function evValjLaddsatt(id) { state.laddSatt = id; window.evLaddRita(); };
 
@@ -5869,24 +5940,10 @@
         : `<br>Lägst just nu: <strong>${lagst.zone}</strong> ~${kr(hemmaprisKr(lagst.spot, skattKr, elnatKr))} kr`;
     }
 
-    // Hemma mot publik för just den här laddningen. Bara när båda priserna finns och den
-    // publika stationen faktiskt tar betalt — gratis eller okänt pris ger ingen jämförelse.
-    let jmf = '';
-    const pub = st ? st.kr : null;
-    if (hemma != null && pub > 0 && calc.kwhCharge) {
-      const max = Math.max(hemma, pub);
-      const spar = Math.round(calc.kwhCharge * (pub - hemma));
-      const kwhTxt = String(calc.kwhCharge).replace('.', ',');
-      jmf = `<div class="ev-elpris-jmf">
-          <div class="ev-elpris-stapel"><span>🏠 Hemma</span><div class="ev-elpris-spar-bar"><i style="width:${Math.round(hemma / max * 100)}%;background:linear-gradient(90deg,#22c55e,#86efac)"></i></div><b>${Math.round(calc.kwhCharge * hemma)} kr</b></div>
-          <div class="ev-elpris-stapel"><span>🔌 Publik</span><div class="ev-elpris-spar-bar"><i style="width:${Math.round(pub / max * 100)}%;background:linear-gradient(90deg,#3b82f6,#93c5fd)"></i></div><b>${Math.round(calc.kwhCharge * pub)} kr</b></div>
-          <div class="ev-elpris-spar">${spar > 0
-            ? `Ladda hemma och spara <strong>~${spar} kr</strong> på ${kwhTxt} kWh`
-            : `Publik laddning är <strong>~${-spar} kr</strong> billigare just nu på ${kwhTxt} kWh`}</div>
-        </div>`;
-    }
+    const bil = evBil(), kort = bil ? evElprisKort(bil, L, state.elzoner, (state.laddpriser || {}).avgNationalKr) : [];
+    const jmf = kort.length ? '<div class="ev-lad-mellan">Så mycket kostar elen till din ' + esc(bil.name) + '</div><div class="ev-lad-tips">' + evTipsrutor(kort) + '</div>' : '';
 
-    el.innerHTML = `
+    evFyll(el, `
       <div class="ev-elpris-topp">
         <div class="ev-elpris-huvud">
           <div class="ev-elpris-ikon" aria-hidden="true">⚡</div>
@@ -5898,25 +5955,25 @@
         <div class="ev-elpris-zoner" role="group" aria-label="Välj elzon">${knappar}</div>
       </div>
       <div class="ev-elpris-rutor">
-        <div class="ev-elpris-ruta" style="--ton:#fbbf24">
+        <div class="ev-elpris-ruta ev-k3" style="--ton:#fbbf24">
           <div class="ev-elpris-etikett">⚡ Elpris ${zon}, allt inräknat</div>
           <div class="ev-elpris-varde">${marknad != null ? `~${kr(marknad)} <small>kr/kWh</small>` : '…'}</div>
           <div class="ev-elpris-not">${spot != null ? delar : 'Hämtar elpriset…'}${zonJmf}</div>
         </div>
-        <div class="ev-elpris-ruta" style="--ton:#86efac">
+        <div class="ev-elpris-ruta ev-k3" style="--ton:#86efac">
           <div class="ev-elpris-etikett">${hemmaEtikett}</div>
           <div class="ev-elpris-varde">${hemmaVarde}</div>
           <div class="ev-elpris-not">${hemmaNot}</div>
           ${egetFalt}
         </div>
-        <div class="ev-elpris-ruta" style="--ton:#93c5fd">
+        <div class="ev-elpris-ruta ev-k3" style="--ton:#93c5fd">
           <div class="ev-elpris-etikett">🔌 Publik laddning, närmast</div>
           ${publik}
         </div>
       </div>
       ${jmf}
       <div class="ev-elpris-kalla"><strong>Alla priser inkl. moms.</strong> Spotpris från <a href="https://www.elprisetjustnu.se" target="_blank" rel="noopener">elprisetjustnu.se</a>.
-        Priset allt inräknat är spot plus energiskatt ${Math.round(skattKr * 125)} öre och typisk rörlig nätavgift ${Math.round(elnatKr * 125)} öre per kWh${ek.kontrollerad ? ' (kontrollerat ' + esc(ek.kontrollerad) + ')' : ''}; fast nätavgift och elhandlarens påslag ingår inte, och ditt elnätsbolag avgör exakt pris.</div>`;
+        Priset allt inräknat är spot plus energiskatt ${Math.round(skattKr * 125)} öre och typisk rörlig nätavgift ${Math.round(elnatKr * 125)} öre per kWh${ek.kontrollerad ? ' (kontrollerat ' + esc(ek.kontrollerad) + ')' : ''}; fast nätavgift och elhandlarens påslag ingår inte, och ditt elnätsbolag avgör exakt pris.</div>`);
   }
 
   /**
@@ -5976,6 +6033,7 @@
       if (isFinite(n) && n >= 0.1 && n <= 10) localStorage.setItem('ev-eget-elpris', String(n));
       else localStorage.removeItem('ev-eget-elpris');
     } catch (_) {}
+    document.getElementById('ev-elpris-remsa').evHtml = null;   // ett ogiltigt pris ska också bort ur fältet
     evElprisRemsa();
   };
 
