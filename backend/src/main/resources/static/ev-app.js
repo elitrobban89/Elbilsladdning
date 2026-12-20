@@ -346,9 +346,10 @@
       ".ev-op-chip{padding:4px 11px;border-radius:20px;border:1.5px solid rgba(59,130,246,0.2);background:rgba(59,130,246,0.06);color:rgba(147,197,253,0.7);font-size:.72rem;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;}" +
       ".ev-op-chip:hover{border-color:rgba(59,130,246,0.5);color:#93c5fd;background:rgba(59,130,246,0.12);}" +
       ".ev-op-chip.ev-op-active{border-color:rgba(59,130,246,0.6);color:#fff;background:linear-gradient(135deg,#1d4ed8,#2563eb);}" +
-      ".ev-route-vag{display:grid;grid-template-columns:28px 1fr auto;gap:8px 10px;align-items:center;font-size:.88rem;color:#e6eeff;}.ev-route-vag i{font-style:normal;font-size:12px;font-weight:800;color:#fff;}.ev-route-vag>span{grid-column:2/-1;}" +
+      ".ev-route-vag{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:.88rem;color:#e6eeff;}.ev-route-vag i{font-style:normal;font-size:12px;font-weight:800;color:#fff;}.ev-route-vag>span{grid-column:2/-1;}" +
+      ".ev-nara{margin-top:20px;padding-top:4px;border-top:1px solid rgba(147,197,253,.18);}#ev-nara-val{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-bottom:16px;}#ev-nara-val>div{min-width:0;}#ev-nara-val .ev-sort-row{flex-wrap:wrap;}#ev-nara-val .ev-sort-btn{flex:1 1 118px;}@media (max-width:480px){#ev-nara-ut .ev-fast-highlight{flex-wrap:wrap;}#ev-nara-ut .ev-fast-highlight-body{flex:1 1 150px;}}#ev-nara-val>div:first-child{grid-column:1/-1;}" +
       "#ev-route-result{font-size:.85rem;color:rgba(215,228,255,.88);margin-top:12px;}#ev-route-karta #ev-map{margin:14px 0 0!important;height:380px!important;}" +
-      ".ev-route-input{flex:1;padding:10px 13px;background:#060c1a;border:1.5px solid rgba(59,130,246,.2);border-radius:9px;color:#f0f4ff;font-size:.88rem;}" +
+      ".ev-route-input{flex:1;min-width:0;width:100%;box-sizing:border-box;padding:10px 13px;background:#060c1a;border:1.5px solid rgba(59,130,246,.2);border-radius:9px;color:#f0f4ff;font-size:.88rem;}" +
       ".ev-route-input:focus{outline:none;border-color:#3b82f6;}" +
       ".ev-route-input::placeholder{color:rgba(200,215,255,.35);}" +
       ".ev-route-btn{padding:10px 18px;background:linear-gradient(135deg,#1d4ed8,#2563eb);border:none;border-radius:9px;color:#fff;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap;}" +
@@ -1065,8 +1066,7 @@
   function renderMap(userLat, userLon, stations) {
     if (!window.L) return;
     const mapEl = document.getElementById("ev-map");
-    // Ligger kartan under en planerad rutt visar den rutten, och stationerna får vänta.
-    if (!mapEl || mapEl.closest("#ev-route-panel")) return;
+    if (!mapEl) return;
     mapEl.style.display = "block";
 
     if (evRoutePolyline) { evRoutePolyline.remove(); evRoutePolyline = null; }
@@ -1081,6 +1081,7 @@
     } else {
       evMapMarkers.forEach(m => m.remove());
       evMapMarkers = [];
+      evMap.invalidateSize();
       evMap.setView([userLat, userLon], 17);
     }
 
@@ -1103,6 +1104,8 @@
       const popup = `<b>${s.name}</b><br>⚡ ${Math.round(s.maxEffKw)} kW · ${s.connectorType}<br>📍 ${s.distanceKm.toFixed(1)} km bort<br>💰 ${price}`;
       evMapMarkers.push(L.marker([s.lat, s.lon], { icon }).addTo(evMap).bindPopup(popup));
     });
+    // Alla laddarna ska synas, inte bara kvarteret man står i.
+    if (stations.length) evMap.fitBounds(L.featureGroup(evMapMarkers).getBounds().pad(0.15), { maxZoom: 17 });
   }
 
   function getUserId() {
@@ -1138,7 +1141,7 @@
       });
       if (resp.ok) { const saved = await resp.json(); if (saved) state.favorites.push(saved); }
     }
-    if (state.lastData) renderResults(state.lastData);
+    renderStationer();
   }
 
   loadFavorites();
@@ -1184,7 +1187,7 @@
   // ny markup där syns inte förrän sidan klistras om för hand. Väljaren skapas därför ur
   // den <select> som redan finns: selecten blir kvar i DOM:en (dold) och är fortfarande
   // sanningen. Väljaren sätter `sel.value` och skickar ett "change"-event, så allt nedanför
-  // — state.carIndex, renderSpecs, fetchAndRender — körs oförändrat och märker aldrig att
+  // — state.carIndex, renderSpecs, sokStationer — körs oförändrat och märker aldrig att
   // gränssnittet bytts ut. Samma skäl som bakom att stilarna injiceras i injectStyles.
   // ---------------------------------------------------------------------------
 
@@ -1782,7 +1785,7 @@
     .then(d => {
       if (!d || !d.bilar) return;
       state.begPris = d;
-      if (state.lastData) renderResults(state.lastData);
+      renderTipsOnly();
     })
     .catch(() => {});
 
@@ -1925,8 +1928,10 @@
     state.laddSatt = null;
     evGlomRutt();
     renderSpecs();
-    // Utan plats går det inte att söka laddare, men laddningen för bilen går att visa ändå.
-    if (state.lat !== null && state.carIndex !== null) fetchAndRender(); else renderTipsOnly();
+    // Stationerna gällde den förra bilen. De söks om när man väljer Planera rutt.
+    state.lastData = state.lastCalc = state.sokNyckel = null;
+    renderStationer();
+    renderTipsOnly();
   });
 
   function renderSpecs() {
@@ -2134,7 +2139,7 @@
       document.querySelectorAll("[data-sort]").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.sort = btn.dataset.sort;
-      if (state.lat !== null && state.carIndex !== null) fetchAndRender();
+      sokStationer();
     });
   });
 
@@ -2143,29 +2148,40 @@
       document.querySelectorAll(".ev-filter-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.filter = btn.dataset.filter;
-      if (state.lastData) renderResults(state.lastData);
+      renderStationer();
     });
   });
 
+  const locPrick = document.getElementById("ev-loc-dot"), locText = document.getElementById("ev-loc-text");
   function setLoc(type, text) {
-    document.getElementById("ev-loc-dot").className = "ev-location-dot " + type;
-    document.getElementById("ev-loc-text").textContent = text;
+    locPrick.className = "ev-location-dot " + type;
+    locText.textContent = text;
+    evRuttpanel().querySelector('#ev-route-start-label').textContent = state.city || 'Din position (GPS)';
   }
 
-  /**
-   * Raden ovanför ämneskartan som säger vad som saknas för laddstationerna. Kartan, tipsen,
-   * nyheterna och videorna behöver ingen plats och visas direkt (2026-12-19): förut skrevs
-   * beskedet som .ev-status, och den som nekade platsen, eller bara lät frågan stå, såg inget annat.
-   * Bara texten byts, så att den som hunnit välja ett ämne inte får kartan omritad under sig.
-   */
+  // Överst på sidan väljer man bara bil och körsträcka (2026-12-20). Positionen, sorteringen och
+  // filtret gäller laddstationerna och flyttas till ruttplaneraren. Flyttas av skriptet, för
+  // WP-sidan är en manuell kopia av markupen.
+  (function flyttaStationsval() {
+    const nara = evRuttpanel().querySelector('#ev-nara-val');
+    [locPrick, document.querySelector('[data-sort]'), document.querySelector('.ev-filter-btn')].forEach(function (el) {
+      const rad = el && el.closest('.ev-controls > div');
+      if (rad) nara.appendChild(rad);
+    });
+    const not = document.querySelector('.ev-app .ev-disclaimer'), karta = document.getElementById('ev-map');
+    if (not) evRuttpanel().appendChild(not);
+    if (karta) evRuttpanel().querySelector('#ev-route-karta').appendChild(karta);
+  })();
+
+  /** Det som saknas för att laddstationerna ska gå att visa. Syns bara i ruttplaneraren. */
   function platsRad(text) {
     state.platsText = text;
-    const rad = document.querySelector('#ev-output .ev-valj-bil');
-    if (rad) rad.textContent = text; else renderTipsOnly();
+    renderStationer();
   }
 
   // WP-sidan börjar med spinnern "Hämtar din position…", en .ev-status som renderTipsOnly väntar på.
-  if (!state.lastData) setOutput('');
+  setOutput('');
+  renderTipsOnly();
   platsRad('Hämtar din position för att hitta laddstationer …');
 
   if (!navigator.geolocation) {
@@ -2177,8 +2193,9 @@
         state.lat = pos.coords.latitude; state.lon = pos.coords.longitude;
         setLoc("", "Position hittad");
         reverseGeocode(state.lat, state.lon);
-        if (state.carIndex !== null) fetchAndRender();
-        else platsRad('Välj din bilmodell ovan för att se laddstationer.');
+        evElprisRemsa();
+        renderStationer();
+        if (state.hubbAmne === 'Planera rutt') sokStationer();
       },
       () => {
         setLoc("error", "Kunde inte hämta GPS-position");
@@ -2198,24 +2215,32 @@
     } catch (_) {}
   }
 
-  async function fetchAndRender() {
-    state.operatorFilter = null;
-    setOutput('<div class="ev-status"><div class="ev-spinner"></div>Söker laddstationer och frågar AI…</div>');
+  /**
+   * Laddstationerna och AI-rekommendationen. Hämtas först när man valt "Planera rutt", och en gång
+   * per bil, plats och sortering: förut söktes allt så fort en bil valdes.
+   */
+  async function sokStationer() {
+    if (state.lat === null || state.carIndex === null) return;
+    const nyckel = [state.carIndex, state.sort, state.lat.toFixed(3), state.lon.toFixed(3)].join();
+    if (state.sokNyckel === nyckel) return;
+    state.sokNyckel = nyckel;
+    state.operatorFilter = state.lastData = state.sokFel = null;
+    state.soker = true;
+    renderStationer();
+    let data = null, fel = null;
     try {
       const cityParam = state.city ? `&city=${encodeURIComponent(state.city)}` : "";
-      const url = `${API}/api/stations?lat=${state.lat}&lon=${state.lon}&carIndex=${state.carIndex}&sort=${state.sort}${cityParam}`;
-      const resp = await fetch(url);
-      if (!resp.ok) {
-        // 429 bär ett svenskt besked ("För många förfrågningar ...") - visa det i stället för
-        // en statuskod. Sökningen tillåter 30 per timme och IP-adress.
-        let msg = "HTTP " + resp.status;
-        try { const j = await resp.json(); if (j && j.error) msg = j.error; } catch (_) {}
-        throw new Error(msg);
-      }
-      renderResults(await resp.json());
-    } catch (e) {
-      setOutput(`<div class="ev-status">Fel: ${e.message}</div>`);
-    }
+      const resp = await fetch(`${API}/api/stations?lat=${state.lat}&lon=${state.lon}&carIndex=${state.carIndex}&sort=${state.sort}${cityParam}`);
+      data = await resp.json().catch(function () { return null; });
+      // 429 bär ett svenskt besked ("För många förfrågningar ..."): visa det hellre än statuskoden.
+      if (!resp.ok) throw new Error(data && data.error || "HTTP " + resp.status);
+    } catch (e) { data = null; fel = e.message; }
+    if (state.sokNyckel !== nyckel) return;   // man hann byta bil eller sortering
+    state.soker = false;
+    state.lastData = data;
+    if (fel) { state.sokFel = fel; state.sokNyckel = null; }
+    renderStationer();
+    window.evCalcUpdate();
   }
 
   const OPERATOR_URLS = {
@@ -2251,76 +2276,12 @@
     return null;
   }
 
-  function renderResults(data) {
-    state.lastData = data;
-    const { carName, stations, recommendation } = data;
-
-    const uniqueOps = [...new Set(
-      stations
-        .filter(s => s.operator && !s.operator.includes("Unknown") && s.operator.trim() !== "")
-        .map(s => s.operator)
-    )].sort();
-
-    let visible = state.filter === "fast"
-        ? stations.filter(s => s.connectorType.includes("DC") && s.maxEffKw >= 50)
-        : stations;
-    if (state.operatorFilter) visible = visible.filter(s => s.operator === state.operatorFilter);
-    const top = visible.slice(0, 10);
-    let html = "";
-    let stationsHtml = "";
+  /**
+   * Sidan: ämneskartan, tabellerna, nyheterna och videorna. Behöver varken plats eller sökning
+   * (2026-12-20). Laddstationerna ritas för sig i ruttplaneraren, se renderStationer.
+   */
+  function renderSida() {
     let factHtml = "";
-
-    const fastDC = stations
-      .filter(s => s.maxEffKw >= 50 && s.connectorType.includes("DC"))
-      .sort((a, b) => a.distanceKm - b.distanceKm)[0];
-
-    if (fastDC) {
-      const url  = operatorUrl(fastDC.operator);
-      const dist = fastDC.distanceKm.toFixed(1);
-      const kw   = Math.round(fastDC.maxEffKw);
-      const nm   = fastDC.name.length > 42 ? fastDC.name.slice(0,40)+"…" : fastDC.name;
-      const pris = fastDC.chargepricePerKwh || "";
-      stationsHtml += `
-        <div class="ev-fast-highlight">
-          <div class="ev-fast-highlight-icon">⚡</div>
-          <div class="ev-fast-highlight-body">
-            <div class="ev-fast-highlight-label">Närmaste snabbladdare</div>
-            <div class="ev-fast-highlight-title">${nm} · ${kw} kW</div>
-            <div class="ev-fast-highlight-sub">${dist} km bort · ${fastDC.connectorType}${pris ? " · " + pris : ""}</div>
-          </div>
-          ${url ? `<a class="ev-fast-highlight-link" href="${url}" target="_blank" rel="noopener">Se priser →</a>` : ""}
-        </div>`;
-    }
-
-    if (state.sort === "price") {
-      const bat = state.carIndex !== null ? state.cars[state.carIndex]?.batteryKwh : null;
-      const homeMin = bat ? Math.round(bat * 1.5) : null;
-      const homeMax = bat ? Math.round(bat * 3.5) : null;
-      const homeCostStr = homeMin ? ` · 🔋 Full laddning ~${homeMin}–${homeMax} kr` : "";
-      html += `
-        <div class="ev-home-tip">
-          <div class="ev-home-tip-icon">🏠</div>
-          <div><strong>Billigast: hemmaladdning</strong>
-          <span> · ~1,50–3,50 kr/kWh beroende på elavtal${homeCostStr}. Ladda hemma om du kan!</span></div>
-        </div>`;
-    }
-
-    if (recommendation) {
-      html += `
-        <div class="ev-ai-card">
-          <div class="ev-ai-icon">🤖</div>
-          <div style="flex:1">
-            <div class="ev-ai-label" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              AI-rekommendation · ${carName}
-              <span style="font-size:10px;font-weight:700;letter-spacing:0.6px;background:#f55036;color:#fff;border-radius:4px;padding:2px 7px;white-space:nowrap;">⚡ GROQ</span>
-            </div>
-            <div class="ev-ai-text">${recommendation}</div>
-          </div>
-        </div>`;
-    }
-
-    const funfactHtml = buildFunfactHtml(data.funFact);
-
     if (state.carIndex !== null && state.cars.length > 0) {
       const selectedName = state.cars[state.carIndex]?.name;
       // PRISET I TABELLERNA ÄR BEGAGNATPRISET PÅ BLOCKET (2026-12-13): genomsnittet av
@@ -2542,6 +2503,125 @@
         </div>`;
     }
 
+    setOutput(carouselArea(buildFunfactHtml(null), factHtml, buildNyhetsHtml(), buildVideoHtml(), buildBastaHtml()));
+  }
+
+  function evBindStationer(ut) {
+    // Stationslistans öppna/stäng. Etiketten för stängt läge bärs i data-open-label, så
+    // antalet stationer inte behöver räknas om här — det är renderingen som vet det.
+    const stToggle = document.getElementById('ev-stations-toggle');
+    if (stToggle) {
+      stToggle.addEventListener('click', () => {
+        const oppen = stToggle.getAttribute('aria-expanded') !== 'true';
+        state.stationsOpen = oppen;
+        stToggle.setAttribute('aria-expanded', String(oppen));
+        const body = document.getElementById('ev-stations-body');
+        if (body) body.style.display = oppen ? 'block' : 'none';
+        const label = document.getElementById('ev-stations-toggle-label');
+        if (label) label.textContent = oppen ? 'Dölj stationerna' : stToggle.dataset.openLabel;
+      });
+    }
+
+    ut.querySelectorAll(".ev-op-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.operatorFilter = btn.dataset.op || null;
+        renderStationer();
+      });
+    });
+
+    ut.querySelectorAll(".ev-fav-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const lat = parseFloat(btn.dataset.lat);
+        const lon = parseFloat(btn.dataset.lon);
+        const station = state.lastData?.stations.find(s => Math.abs(s.lat - lat) < 0.0005);
+        if (station) await toggleFavorite(station);
+      });
+    });
+
+    ut.querySelectorAll(".ev-fav-remove").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = parseInt(btn.dataset.id);
+        const fav = state.favorites.find(f => f.id === id);
+        if (fav) await toggleFavorite({ lat: fav.lat, lon: fav.lon, name: fav.name, address: fav.address, maxEffKw: fav.maxEffKw, connectorType: fav.connectorType, operator: fav.operator });
+      });
+    });
+  }
+
+  /** Laddstationerna nära dig, AI-rekommendationen och favoriterna, under "Planera rutt". */
+  function renderStationer() {
+    const ut = evRuttpanel().querySelector('#ev-nara-ut'), data = state.lastData;
+    if (!data) {
+      ut.innerHTML = state.soker ? '<div class="ev-status"><div class="ev-spinner"></div>Söker laddstationer och frågar AI…</div>'
+        : '<div class="ev-status">' + (state.sokFel ? 'Fel: ' + esc(state.sokFel)
+          : state.lat === null ? esc(state.platsText || 'Hämtar din position…') : 'Välj din elbil överst på sidan, så visas laddstationerna som passar den.') + '</div>';
+      evVisaKarta();
+      return;
+    }
+    const { carName, stations, recommendation } = data;
+
+    const uniqueOps = [...new Set(
+      stations
+        .filter(s => s.operator && !s.operator.includes("Unknown") && s.operator.trim() !== "")
+        .map(s => s.operator)
+    )].sort();
+
+    let visible = state.filter === "fast"
+        ? stations.filter(s => s.connectorType.includes("DC") && s.maxEffKw >= 50)
+        : stations;
+    if (state.operatorFilter) visible = visible.filter(s => s.operator === state.operatorFilter);
+    const top = visible.slice(0, 10);
+    let html = "";
+    let stationsHtml = "";
+
+    const fastDC = stations
+      .filter(s => s.maxEffKw >= 50 && s.connectorType.includes("DC"))
+      .sort((a, b) => a.distanceKm - b.distanceKm)[0];
+
+    if (fastDC) {
+      const url  = operatorUrl(fastDC.operator);
+      const dist = fastDC.distanceKm.toFixed(1);
+      const kw   = Math.round(fastDC.maxEffKw);
+      const nm   = fastDC.name.length > 42 ? fastDC.name.slice(0,40)+"…" : fastDC.name;
+      const pris = fastDC.chargepricePerKwh || "";
+      stationsHtml += `
+        <div class="ev-fast-highlight">
+          <div class="ev-fast-highlight-icon">⚡</div>
+          <div class="ev-fast-highlight-body">
+            <div class="ev-fast-highlight-label">Närmaste snabbladdare</div>
+            <div class="ev-fast-highlight-title">${nm} · ${kw} kW</div>
+            <div class="ev-fast-highlight-sub">${dist} km bort · ${fastDC.connectorType}${pris ? " · " + pris : ""}</div>
+          </div>
+          ${url ? `<a class="ev-fast-highlight-link" href="${url}" target="_blank" rel="noopener">Se priser →</a>` : ""}
+        </div>`;
+    }
+
+    if (state.sort === "price") {
+      const bat = state.carIndex !== null ? state.cars[state.carIndex]?.batteryKwh : null;
+      const homeMin = bat ? Math.round(bat * 1.5) : null;
+      const homeMax = bat ? Math.round(bat * 3.5) : null;
+      const homeCostStr = homeMin ? ` · 🔋 Full laddning ~${homeMin}–${homeMax} kr` : "";
+      html += `
+        <div class="ev-home-tip">
+          <div class="ev-home-tip-icon">🏠</div>
+          <div><strong>Billigast: hemmaladdning</strong>
+          <span> · ~1,50–3,50 kr/kWh beroende på elavtal${homeCostStr}. Ladda hemma om du kan!</span></div>
+        </div>`;
+    }
+
+    if (recommendation) {
+      html += `
+        <div class="ev-ai-card">
+          <div class="ev-ai-icon">🤖</div>
+          <div style="flex:1">
+            <div class="ev-ai-label" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              AI-rekommendation · ${carName}
+              <span style="font-size:10px;font-weight:700;letter-spacing:0.6px;background:#f55036;color:#fff;border-radius:4px;padding:2px 7px;white-space:nowrap;">⚡ GROQ</span>
+            </div>
+            <div class="ev-ai-text">${recommendation}</div>
+          </div>
+        </div>`;
+    }
+
     if (state.favorites.length > 0) {
       html += `<div class="ev-favorites-section">
         <div class="ev-favorites-title">♥ Mina favoriter (${state.favorites.length})</div>
@@ -2666,19 +2746,6 @@
     });
 
     /*
-     * Ordningen lagd om 2026-08-18. Förut: AI-kort → faktakarusell → favoriter → stationslista
-     * → tabellkarusell. De två karusellerna hörde uppenbart ihop men hade fem stationskort
-     * emellan sig, så den som ville jämföra tabellerna fick skrolla förbi listan varje gång.
-     *
-     * Nu: AI-kort och favoriter → KARUSELLOMRÅDET (båda korten under en gemensam rubrik) →
-     * stationslistan hopfälld bakom en knapp. Laddkalkylen, elpriset och ruttplaneraren är
-     * val i ämneskartan sedan 2026-12-20.
-     */
-    // Tva argument och inte en ihopslagen strang: avdelningen bygger flikar av dem, och
-    // da maste den veta var den ena slutar och den andra borjar.
-    const carouselSection = carouselArea(funfactHtml, factHtml, buildNyhetsHtml(), buildVideoHtml(), buildBastaHtml());
-
-    /*
      * Stationslistan är hopfälld från start. Öppet läge lever i state och inte i DOM:en:
      * operatörschippen och sorteringen renderar om HELA utdatan, så utan det hade listan
      * fällts ihop mitt under att man filtrerade i den.
@@ -2705,17 +2772,10 @@
          <div id="ev-stations-body" style="display:${stationsOpen ? 'block' : 'none'};">${stationsHtml}</div>`
       : '');
 
-    // Stationsknappen FÖRST i utdatan, alltså direkt under kartan — #ev-map ligger
-    // omedelbart ovanför #ev-output i elbilsladdning-web.html. Kartan visar samma
-    // stationer som listan, så knappen hör hemma i anslutning till den.
-    setOutput(stationsSection + html + carouselSection);
-
-    if (state.lat && state.lon && top.length > 0)
-      setTimeout(() => renderMap(state.lat, state.lon, top), 50);
-    else if (state.lat && state.lon && evMap)
-      // Tomt svar: töm kartan. Förut stod förra sökningens stationer kvar, och kartan och
-      // listan sa då olika saker om vad som finns i närheten.
-      setTimeout(() => renderMap(state.lat, state.lon, []), 50);
+    ut.innerHTML = stationsSection + html;
+    state.kartStationer = top;
+    evBindStationer(ut);
+    evVisaKarta();
   }
   /**
    * Bygger "Visste du att"-kortet. Egen funktion sedan 2026-08-18 for att tipsen ska ga att
@@ -2785,23 +2845,11 @@
       </div>`;
   }
 
-  /**
-   * Forstavyn: tipsen ensamma, innan man valt bil och sokt.
-   *
-   * Utan den motts man av en tom yta, och de statiska fakta behover varken bil eller
-   * position for att vara lasvarda. Kors direkt vid start och en gang till nar
-   * forsaljningstoppen hunnit hem, sa den dynamiska raden kommer med nar den finns.
-   *
-   * Ror ALDRIG en fardig sokning - state.lastData satts av renderResults, och den vyn
-   * ar rikare an den har.
-   */
+  /** Ritar om sidan när en källa svarat. Väntar tills startens spinner är borta. */
   function renderTipsOnly() {
-    if (state.lastData) return;
     const el = document.getElementById("ev-output");
-    if (!el || el.querySelector('.ev-status')) return;   // spinnern far vara ifred
-    // Egen klass, inte .ev-status: den hade fatt raden ovan att avsta vid nasta omritning.
-    const valjBil = state.platsText ? `<div class="ev-valj-bil">${state.platsText}</div>` : '';
-    setOutput(valjBil + carouselArea(buildFunfactHtml(null), null, buildNyhetsHtml(), buildVideoHtml(), buildBastaHtml()));
+    if (!el || el.querySelector(':scope > .ev-status')) return;
+    renderSida();
   }
 
   /** "i dag", "i går", "3 dagar sedan" eller "8 dec." ur ett ISO-datum. */
@@ -3146,11 +3194,15 @@
     return state.carIndex != null && state.cars && state.cars[state.carIndex] || null;
   }
 
-  /** Snabbladdaren appen räknar på: en av de visade i första hand, annars den närmaste i hela sökområdet. */
+  /**
+   * Närmaste snabbladdaren: ur sökningen om man gjort en, annars den som /api/charging-price
+   * gav för positionen. Den räcker för tid och kostnad, och kostar varken stationslista eller AI.
+   */
   function evSnabbladdare() {
-    const data = state.lastData || {};
-    return (data.stations || []).find(function (s) { return s.connectorType.includes('DC') && s.maxEffKw > 0; })
-      || (data.nearestDc && data.nearestDc.maxEffKw > 0 ? data.nearestDc : null);
+    const d = state.lastData || {}, n = state.narmastLaddare, har = d.nearestDc && d.nearestDc.maxEffKw > 0 ? d.nearestDc : null;
+    return har || (d.stations || []).filter(function (s) { return s.connectorType.includes('DC') && s.maxEffKw > 0; })
+        .sort(function (a, b) { return a.distanceKm - b.distanceKm; })[0]
+      || (n && n.namn && n.kw ? { name: n.namn, distanceKm: n.km, maxEffKw: n.kw, connectorType: 'DC', chargepricePerKwh: n.kr.toFixed(2).replace('.', ',') + ' kr/kWh' } : null);
   }
 
   /** "27 min", "5 tim 30 min" eller, från tio timmar, "29 tim". */
@@ -3336,7 +3388,7 @@
       not += ' <button type="button" data-hubb="Elpriset">Elpris och elzon</button>';
     } else if (valt.id === 'max') {
       not = '🚀 Kräver en laddare på minst ' + tal(bil.maxDcKw) + ' kW.' + (snitt ? ' Kostnaden är räknad på riksnittet ' + kr(snitt) + ' kr/kWh.' : '')
-        + (!dc && state.lastData ? ' Ingen snabbladdare hittades inom 15 km.' : '');
+        + (dc || !L.nyckel || L.reservFel ? '' : L.reservKlar ? ' Ingen snabbladdare med känt pris hittades inom 15 km.' : ' Söker närmaste snabbladdare …');
     } else {
       not = '📍 ' + esc(dc.name) + ', ' + dc.distanceKm.toFixed(1).replace('.', ',') + ' km bort. ' + (calc.krPerKwh === 0 ? 'Gratis.'
         : calc.krPerKwh != null ? kr(calc.krPerKwh) + ' kr/kWh' + (calc.prisSnitt ? ' (riksnitt, stationens pris saknas).' : '.') : 'Priset saknas.');
@@ -3713,7 +3765,7 @@
     rutt.remove();
     document.getElementById("ev-output").innerHTML = html;
     const ruttPlats = document.getElementById('ev-rutt-plats');
-    if (ruttPlats) ruttPlats.appendChild(rutt); else evKartaHem();
+    if (ruttPlats) ruttPlats.appendChild(rutt);
 
     if (document.getElementById('ev-calc-card')) evCalcUpdate(); else if (ruttPlats) evElprisRemsa();
 
@@ -3726,7 +3778,7 @@
       flikList.addEventListener('click', function (e) {
         const knapp = e.target.closest('.ev-flik');
         if (!knapp) return;
-        const vald = knapp.dataset.flik;
+        const vald = state.flik = knapp.dataset.flik;
         flikList.querySelectorAll('.ev-flik').forEach(function (k) {
           const aktiv = k.dataset.flik === vald;
           k.classList.toggle('ev-flik-aktiv', aktiv);
@@ -3738,46 +3790,9 @@
         // Panelen var dold och kunde inte scrollas; nu när den syns hoppar tabellen till bilen.
         if (vald === 'tabeller') setTimeout(function () { evScrollaTillValdBil(document); }, 30);
       });
+      const forra = state.flik && flikList.querySelector('[data-flik="' + state.flik + '"]');
+      if (forra && !forra.classList.contains('ev-flik-aktiv')) forra.click();
     }
-
-    // Stationslistans öppna/stäng. Etiketten för stängt läge bärs i data-open-label, så
-    // antalet stationer inte behöver räknas om här — det är renderingen som vet det.
-    const stToggle = document.getElementById('ev-stations-toggle');
-    if (stToggle) {
-      stToggle.addEventListener('click', () => {
-        const oppen = stToggle.getAttribute('aria-expanded') !== 'true';
-        state.stationsOpen = oppen;
-        stToggle.setAttribute('aria-expanded', String(oppen));
-        const body = document.getElementById('ev-stations-body');
-        if (body) body.style.display = oppen ? 'block' : 'none';
-        const label = document.getElementById('ev-stations-toggle-label');
-        if (label) label.textContent = oppen ? 'Dölj stationerna' : stToggle.dataset.openLabel;
-      });
-    }
-
-    document.querySelectorAll(".ev-op-chip").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.operatorFilter = btn.dataset.op || null;
-        if (state.lastData) renderResults(state.lastData);
-      });
-    });
-
-    document.querySelectorAll(".ev-fav-btn").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const lat = parseFloat(btn.dataset.lat);
-        const lon = parseFloat(btn.dataset.lon);
-        const station = state.lastData?.stations.find(s => Math.abs(s.lat - lat) < 0.0005);
-        if (station) await toggleFavorite(station);
-      });
-    });
-
-    document.querySelectorAll(".ev-fav-remove").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const id = parseInt(btn.dataset.id);
-        const fav = state.favorites.find(f => f.id === id);
-        if (fav) await toggleFavorite({ lat: fav.lat, lon: fav.lon, name: fav.name, address: fav.address, maxEffKw: fav.maxEffKw, connectorType: fav.connectorType, operator: fav.operator });
-      });
-    });
 
     function evFadeSlide(slides, dots, next, total) {
       const prev = slides[next._prev !== undefined ? next._prev : -1];
@@ -5176,6 +5191,25 @@
       if (topRange.length) contextParts.push("Längst räckvidd (topp 3): " + topRange.map(c => c.name + " " + c.rangeKm + " km").join(", "));
     }
 
+    const r = state.lastRoute;
+    if (r) {
+      contextParts.push("--- PLANERAD RUTT ---");
+      const durStr = r.durationMin ? " (~" + Math.floor(r.durationMin / 60) + " tim " + (r.durationMin % 60) + " min körtid)" : "";
+      contextParts.push("Från: " + r.startDisplay + " → Till: " + r.destination + " · " + r.distanceKm + " km" + durStr + " · Bil: " + r.carName);
+      const behov = evRuttBehov(r, state.cars);
+      if (behov) contextParts.push("Åtgång: ~" + behov.atgang + " % av batteriet till " + (r.stopsNeeded === 0 ? "målet" : "första stoppet") + " (" + behov.km + " km). Ha minst " + behov.start + " % vid start.");
+      if (r.stopsNeeded === 0) {
+        contextParts.push("Bilen klarar sträckan utan laddningsstopp.");
+      } else {
+        contextParts.push("Antal laddningsstopp längs rutten: " + r.stopsNeeded);
+        r.stops.forEach(function(stop, i) {
+          const s = stop.station;
+          const price = s.chargepricePerKwh || s.usageCost || "okänt pris";
+          contextParts.push("Stopp " + (i+1) + ": " + s.name + " · " + Math.round(s.maxEffKw) + " kW " + s.connectorType + " · " + price + " · " + stop.distanceFromStartKm + " km från start");
+        });
+      }
+    }
+
     if (!d || !d.stations || d.stations.length === 0) {
       return contextParts.length ? contextParts.join("\n") : null;
     }
@@ -5197,23 +5231,6 @@
     if (cheapest) contextParts.push("Billigaste publik station: " + cheapest.name + " (" + (cheapest.chargepricePerKwh || cheapest.usageCost) + ", " + cheapest.distanceKm.toFixed(1) + " km bort)");
     if (d.recommendation) contextParts.push("AI-rekommendation: " + d.recommendation);
     if (state.vardeFakta || d.carFact) contextParts.push("Faktaruta visad: " + (state.vardeFakta || d.carFact));
-
-    const r = state.lastRoute;
-    if (r) {
-      contextParts.push("--- PLANERAD RUTT ---");
-      const durStr = r.durationMin ? " (~" + Math.floor(r.durationMin / 60) + " tim " + (r.durationMin % 60) + " min körtid)" : "";
-      contextParts.push("Från: " + r.startDisplay + " → Till: " + r.destination + " · " + r.distanceKm + " km" + durStr + " · Bil: " + r.carName);
-      if (r.stopsNeeded === 0) {
-        contextParts.push("Bilen klarar sträckan utan laddningsstopp.");
-      } else {
-        contextParts.push("Antal laddningsstopp längs rutten: " + r.stopsNeeded);
-        r.stops.forEach(function(stop, i) {
-          const s = stop.station;
-          const price = s.chargepricePerKwh || s.usageCost || "okänt pris";
-          contextParts.push("Stopp " + (i+1) + ": " + s.name + " · " + Math.round(s.maxEffKw) + " kW " + s.connectorType + " · " + price + " · " + stop.distanceFromStartKm + " km från start");
-        });
-      }
-    }
 
     return contextParts.join("\n");
   }
@@ -5621,11 +5638,11 @@
     const L = elprisLaget();
     const { zon, hand, gissad, egen, spot, ek, skattKr, elnatKr, eget, hemma, calc, st } = L;
     const nod = document.getElementById('ev-nod-elpris');
-    if (nod && hemma != null) nod.textContent = `${zon} ~${kr(hemma)} kr/kWh`;
-    // Dold vy hämtar inget i onödan: zonens kvartspris behövs först när man valt bil eller öppnat
-    // elpriset, och närmaste laddare (som frågar stationskällan) bara när elpriset är framme.
+    if (nod && hemma != null) nod.textContent = `${zon} ~${kr(hemma)} kr`;
+    // Dold vy hämtar inget i onödan: zonens kvartspris och närmaste laddare behövs först när man
+    // valt bil eller öppnat elpriset.
     if (!egen && (!el.hidden || state.carIndex != null)) hamtaZonpris(zon);
-    if (!st && !L.reservKlar && !el.hidden) hamtaNarmastLaddare(L.nyckel);
+    if (!st && !L.reservKlar && (!el.hidden || state.carIndex != null)) hamtaNarmastLaddare(L.nyckel);
     if (st && !L.senast) sparaKandLaddare(st);
 
     const plats = hand ? 'vald för hand'
@@ -5766,7 +5783,7 @@
         // Ritar om efter en minut, då provas reserven igen.
         setTimeout(() => evElprisRemsa(), 61000);
       })
-      .finally(() => { state.narmastHamtar = null; evElprisRemsa(); });
+      .finally(() => { state.narmastHamtar = null; if (document.getElementById('ev-calc-card')) window.evCalcUpdate(); else evElprisRemsa(); });
   }
 
   const KAND_LADDARE = 'ev-kand-laddare';
@@ -5818,30 +5835,34 @@
     panel.innerHTML = '<div class="ev-lad-huvud"><strong>Planera rutt med laddstopp</strong><span id="ev-route-bil"></span></div>'
       + '<div class="ev-route-vag"><i class="ev-route-dot start">A</i><span id="ev-route-start-label">Din position (GPS)</span>'
       + '<i class="ev-route-dot end">B</i><input class="ev-route-input" id="ev-route-end" type="text" placeholder="Destination, t.ex. Göteborg" aria-label="Destination">'
-      + '<button type="button" class="ev-route-btn" id="ev-route-go">Sök</button></div><div id="ev-route-result" aria-live="polite"></div><div id="ev-route-karta"></div>';
+      + '<button type="button" class="ev-route-btn" id="ev-route-go">Sök</button></div><div id="ev-route-result" aria-live="polite"></div><div id="ev-route-karta"></div>'
+      + '<div class="ev-nara"><div class="ev-lad-fraga">Laddstationer nära dig</div><div id="ev-nara-val"></div><div id="ev-nara-ut"></div></div>';
     panel.querySelector('#ev-route-go').addEventListener('click', planRoute);
     panel.querySelector('#ev-route-end').addEventListener('keydown', function (e) { if (e.key === 'Enter') planRoute(); });
     return panel;
   }
 
-  /** Kartan är en enda. Den flyttas in under rutten när man planerar och tillbaka när man lämnar den. */
-  function evKartaHem() {
-    const el = state.kartEl;
-    if (!el || !el.closest('#ev-route-panel')) return;
-    state.kartHem.after(el);
-    if (state.lat && state.lastData) renderMap(state.lat, state.lon, state.lastData.stations.slice(0, 10));
-    else el.style.display = 'none';
-    if (evMap) setTimeout(function () { evMap.invalidateSize(); }, 60);
+  /** Kartan i ruttplaneraren: rutten när man planerat en, annars laddstationerna nära dig. */
+  function evVisaKarta() {
+    const el = document.getElementById('ev-map');
+    if (!el || state.hubbAmne !== 'Planera rutt') return;   // dold karta får fel mått
+    setTimeout(function () {
+      if (!el.parentElement.offsetWidth) return;
+      if (state.ruttKarta) renderRouteMap.apply(null, state.ruttKarta);
+      else if (state.lastData) renderMap(state.lat, state.lon, state.kartStationer || []);
+      else el.style.display = 'none';
+    }, 60);
   }
 
   /** Körs när man väljer i ämneskartan, och när sidan ritats om. */
   function evVerktygByts(kanal) {
     if (kanal === 'Elpriset') evElprisRemsa();
-    if (kanal !== 'Planera rutt') { evKartaHem(); return; }
+    if (kanal !== 'Planera rutt') return;
+    sokStationer();
     const bil = evBil();
     document.getElementById('ev-route-bil').textContent = bil ? 'Laddstoppen räknas för din ' + bil.name : 'Välj din elbil överst på sidan, så räknas laddstoppen för den';
     document.getElementById('ev-route-start-label').textContent = state.city || 'Din position (GPS)';
-    setTimeout(function () { if (state.ruttKarta && state.hubbAmne === 'Planera rutt') renderRouteMap.apply(null, state.ruttKarta); }, 60);
+    evVisaKarta();
   }
 
   /** Rutten räknades för en annan bil: ta bort den hellre än att visa fel laddstopp. */
@@ -5849,7 +5870,6 @@
     if (!state.ruttKarta) return;
     state.ruttKarta = state.lastRoute = null;
     state.ruttpanel.querySelector('#ev-route-result').textContent = 'Du har bytt bil. Sök igen, så räknas laddstoppen om.';
-    evKartaHem();
   }
 
   async function geocodeCity(city) {
@@ -5893,6 +5913,7 @@
     }
     const btn = document.getElementById('ev-route-go');
     btn.disabled = true; btn.textContent = 'Söker…';
+    state.lastRoute = null;
     resultEl.innerHTML = '<div style="color:rgba(147,197,253,.55);font-size:.82rem;margin-top:8px">Hämtar rutt och laddstationer…</div>';
     try {
       const eg = await geocodeCity(endCity);
@@ -5909,7 +5930,7 @@
       renderRouteResult(data, sg, eg, osrm);
       if (state.lastRoute) triggerRouteProactiveMessage();
       state.ruttKarta = [sg, data.stops, eg, osrm?.coordinates];
-      setTimeout(() => { if (state.ruttKarta && state.hubbAmne === 'Planera rutt') renderRouteMap(...state.ruttKarta); }, 80);
+      evVisaKarta();
     } catch (e) {
       resultEl.innerHTML = `<p style="color:#ef4444;font-size:.82rem;margin:8px 0">Fel: ${e.message}</p>`;
     } finally {
@@ -5919,15 +5940,8 @@
 
   function renderRouteMap(sg, stops, eg, osrmCoords) {
     if (!window.L) return;
-    const mapEl = state.kartEl || document.getElementById('ev-map');
-    const plats = document.getElementById('ev-route-karta');
-    if (!mapEl || !plats) return;
-    if (!state.kartEl) {
-      state.kartEl = mapEl;
-      state.kartHem = document.createComment('kartans plats');
-      mapEl.before(state.kartHem);
-    }
-    plats.appendChild(mapEl);
+    const mapEl = document.getElementById('ev-map');
+    if (!mapEl) return;
     mapEl.style.display = 'block';
 
     // Clear previous route polyline and markers
@@ -6041,18 +6055,34 @@
     resultEl.innerHTML = html;
   }
 
+  /**
+   * Hur mycket av batteriet som går åt till första laddstoppet, eller till målet utan stopp.
+   * Räknas här, för språkmodellen räknade fel på egen hand. Verklig räckvidd = 85 % av WLTP.
+   */
+  function evRuttBehov(r, cars) {
+    const bil = cars.find(function (c) { return c.name === r.carName; });
+    if (!bil || !bil.rangeKm) return null;
+    const km = Math.round(r.stops.length ? r.stops[0].distanceFromStartKm : r.distanceKm);
+    const atgang = Math.round(km / (bil.rangeKm * 0.85) * 100);
+    return { km: km, atgang: atgang, start: Math.min(100, Math.ceil((atgang + 10) / 5) * 5) };
+  }
+
+  /** Frågan som ställs åt användaren när rutten är klar. Bilen står alltid med. */
+  function evRuttFraga(r, behov) {
+    const till = r.stopsNeeded === 0 ? "hela vägen" : "till första laddstoppet (" + (behov ? behov.km : "?") + " km)";
+    const batteri = behov ? " Det går åt ungefär " + behov.atgang + " % av batteriet " + till + ", så jag bör ha minst " + behov.start + " % när jag kör." : "";
+    return "Jag har precis planerat en rutt till " + r.destination + " (" + r.distanceKm + " km) med min " + r.carName
+      + (r.stopsNeeded === 0
+        ? ", och den klarar sträckan utan laddningsstopp." + batteri + " Ge mig ett par konkreta tips inför resan."
+        : " och " + r.stopsNeeded + " laddningsstopp." + batteri + " Sammanfatta rutten och laddstoppet kort, och säg hur mycket jag bör ladda innan jag kör.");
+  }
+
   async function triggerRouteProactiveMessage() {
     const context = buildStationContext();
     const r = state.lastRoute;
-    let trigger;
-    if (r && r.stopsNeeded === 0) {
-      trigger = `Jag har precis planerat en rutt till ${r.destination} (${r.distanceKm} km) och min ${r.carName} klarar sträckan utan laddningsstopp. Ge mig ett par konkreta tips inför resan — bör jag ladda fullt hemma eller vid startpunkten innan avfärd, och finns det något annat jag bör tänka på?`;
-    } else if (r && r.stopsNeeded > 0) {
-      trigger = `Jag har precis planerat en rutt till ${r.destination} (${r.distanceKm} km) med ${r.stopsNeeded} laddningsstopp. Ge en kort sammanfattning av rutten och laddstoppet, och om det är värt att ladda extra vid startpunkten innan avfärd.`;
-    } else {
-      trigger = "Jag har precis sökt en rutt. Kan du ge mig tips om resan och laddning längs vägen?";
-    }
-    const messages = [...chatHistory.slice(-4), { role: "user", content: trigger }];
+    if (!r) return;
+    // Utan de gamla chattraderna: hade man frågat om en annan bil förut räknade boten rutten på den.
+    const messages = [{ role: "user", content: evRuttFraga(r, evRuttBehov(r, state.cars)) }];
 
     const fabLabel = document.querySelector(".ev-chat-fab-label");
     if (fabLabel) fabLabel.textContent = "💬 Ny info om din rutt!";
