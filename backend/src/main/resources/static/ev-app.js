@@ -3667,12 +3667,16 @@
    */
   function evAmne(text, typ) {
     const t = text.replace(/<[^>]*>/g, '');
-    if (/krasch|krock|återkall|på verkstad|brand|brinn|rattlös|förarstöd|robotaxi|självkör|översvämm|12-volt|bromsfel|konstruera om/i.test(t)) return 'Säkerhet & fel';
-    if (/V2[LH]|reservkraft|B-läget|campingläge|byggström|taktält|takbox/i.test(t)) return 'Vardag med elbil';
-    if (/snabbladd|laddbox|laddar? hemma|hemmaladd|laddnätverk|laddpunkt|laddkurva|laddeffekt|laddstopp|ladda elbil|stolpe|elpris|spotpris|(?:kr|öre)\/kWh|supercharger|\d kW\b/i.test(t)) return 'Laddning';
-    if (/\bEU\b|Euro 7/.test(t) || /regler|\bskatt|premie|utsläpp|förbud|förbjud|böter|godkänn|domstol|polis/i.test(t)) return 'Regler & skatt';
-    if (/räckvidd|batteri|WLTP|förbrukning|laddhybrid|kyla|vinter|\d mil\b/i.test(t)) return 'Räckvidd & batteri';
-    if (/pris|\bkr\b|kronor|leas|försälj|såld|sälj|nyregistr|marknad|fabrik|lager|julstopp|kris|median|personbilar|miljard|miljon|bilindustri|konkurs|garanti|begagnad|billig/i.test(t)) return 'Pris & bransch';
+    if (/battericell/i.test(t)) return 'Räckvidd & batteri';
+    if (/krasch|krock|återkall|på verkstad|brand|brinn|rattlös|förarstöd|robotaxi|självkör|översvämm|12-volt|bromsfel|konstruera om|dödsdom|garantistrid|småfel/i.test(t)) return 'Säkerhet & fel';
+    if (/V2[LH]|reservkraft|B-läget|campingläge|byggström|taktält|takbox|\bdäck\b|servicen|garage klarar|fördelarna med elbil|kört elbil i/i.test(t)) return 'Vardag med elbil';
+    if (/snabbladd|laddbox|laddar? hemma|hemmaladd|laddnätverk|laddpunkt|laddkurva|laddeffekt|laddstopp|ladda elbil|stolpe|elpris|elsystem|spotpris|(?:kr|öre)\/kWh|supercharger|\d kW\b/i.test(t)) return 'Laddning';
+    if (/\bEU\b|Euro 7/.test(t) || /regler|\bskatt|premie|utsläpp|förbud|förbjud|böter|godkänn|domstol|polis|tvång/i.test(t)) return 'Regler & skatt';
+    // Ett test eller en ny bil är det även när priset nämns, och en affär även när milen nämns.
+    if (typ !== 'tips' && (/provkör|\btest(?:et)? av\b|\btest:|begagnattest|recension|första titt|\bmissar\b/i.test(t) || /^Nya [A-ZÅÄÖ]/.test(t))) return 'Nya bilar & tester';
+    if (/fynd|nypris|nyregistr|mest såld|begagnatmarknad|begagnade elbilar|personbilar|batterijätt/i.test(t)) return 'Pris & bransch';
+    if (/räckvidd|batteri|WLTP|förbrukning|kyla|vinter|\d mil\b/i.test(t)) return 'Räckvidd & batteri';
+    if (/pris|\bkr\b|kronor|leas|försälj|såld|sälj|marknad|fabrik|lager|julstopp|kris|median|miljard|miljon|bilindustri|konkurs|garanti|begagnad|billig|\brea\b|läggs? ner|klubban|auktion|flest bilar|överleva|hur många är elbilar|köpa bil/i.test(t)) return 'Pris & bransch';
     return { tips: 'Vardag med elbil', nyhet: 'Nya bilar & tester', video: 'Nya bilar & tester' }[typ];
   }
 
