@@ -316,7 +316,17 @@ public class ChargingController {
 
         // Närmaste DC-station ur HELA listan - de fem ovan kan alla vara AC-laddare, och då
         // hade laddtidskalkylatorn inget att räkna mot (se StationResponse.nearestDc).
-        StationDto nearestDc = medPris(narmasteDc(allStations), stations, operatorPrices::getApproxPrice);
+        // Är alla i listan långsamma frågas källan en gång till, bara efter snabbladdare.
+        StationDto dc = narmasteDc(allStations);
+        if (dc == null && sourceError == null && car.maxDcKw() > 0) {
+            try {
+                dc = narmasteDc(CompletableFuture.supplyAsync(() -> ocm.findNearbyDc(lat, lon, car), IO_POOL)
+                        .get(KALLA_TAK_S, TimeUnit.SECONDS));
+            } catch (Exception e) {
+                log.warn("Sökningen efter snabbladdare gav inget svar ({}): {}", e.getClass().getSimpleName(), e.getMessage());
+            }
+        }
+        StationDto nearestDc = medPris(dc, stations, operatorPrices::getApproxPrice);
 
         return ResponseEntity.ok(new StationResponse(car.name(), stations, groqResult.recommendation(),
                                                     groqResult.funFact(), buildCarFact(car), sourceError, nearestDc));
@@ -377,7 +387,7 @@ public class ChargingController {
         if (lat != null && lon != null) {
             List<StationDto> stations;
             try {
-                stations = ocm.findNearby(lat, lon, PRICE_PROBE_CAR);
+                stations = ocm.findNearbyDc(lat, lon, PRICE_PROBE_CAR);
             } catch (Exception e) {
                 stations = List.of();
             }

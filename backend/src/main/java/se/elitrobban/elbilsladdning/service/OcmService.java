@@ -30,10 +30,22 @@ public class OcmService {
 
     /** Samma sökning med egen radie — ruttplaneringen vidgar den när ett stopp hamnar i glesbygd. */
     public List<StationDto> findNearby(double lat, double lon, CarSpec car, int radiusKm) {
+        return search(lat, lon, car, radiusKm, "");
+    }
+
+    /**
+     * Bara snabbladdare inom 15 km. Den vanliga sökningen får de 15 närmaste laddarna, och mitt i en
+     * stad är alla 15 ofta AC: i centrala Göteborg (2026-12-20) sa appen att ingen snabbladdare fanns.
+     */
+    public List<StationDto> findNearbyDc(double lat, double lon, CarSpec car) {
+        return search(lat, lon, car, 15, "&connectiontypeid=" + OCM_IDS.get("ccs")[0] + "," + OCM_IDS.get("chademo")[0]);
+    }
+
+    private List<StationDto> search(double lat, double lon, CarSpec car, int radiusKm, String filter) {
         String url = OCM_URL +
                 "?output=json&latitude=" + lat + "&longitude=" + lon +
                 "&distance=" + radiusKm + "&distanceunit=KM&maxresults=15" +
-                "&compact=false&verbose=false&key=" + apiKey;
+                filter + "&compact=false&verbose=false&key=" + apiKey;
 
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> raw = http.get()

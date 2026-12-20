@@ -103,6 +103,26 @@ class ChargingControllerTest {
            .andExpect(jsonPath("$.carFact").isNotEmpty());
     }
 
+    /** Mitt i en stad är de 15 närmaste laddarna ofta AC. Då frågas källan en gång till, bara efter snabbladdare. */
+    @Test
+    void snabbladdarenHittasAvenNarAllaNaraArLangsamma() throws Exception {
+        StationDto ac = new StationDto("P-huset", "", 0.2, 57.7, 11.97, 22, 22, "Type 2 (AC)", "", "", null, 2, "1");
+        StationDto dc = new StationDto("Snabbladdaren", "", 4.1, 57.72, 12.0, 150, 150, "CCS Combo 2 (DC)", "", "", null, 2, "2");
+        when(carSpecService.getCars()).thenReturn(CARS);
+        when(ocm.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(ac));
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any())).thenReturn(List.of(dc));
+        when(nobil.getStations(anyDouble(), anyDouble())).thenReturn(List.of());
+        when(groq.recommend(any(), any(), any())).thenReturn(new GroqService.GroqResult("", ""));
+
+        mvc.perform(get("/api/stations")
+                .header("CF-Connecting-IP", "10.9.9.11")
+                .param("lat", "57.7").param("lon", "11.97").param("carIndex", "0"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$.stations.length()").value(1))
+           .andExpect(jsonPath("$.stations[0].name").value("P-huset"))
+           .andExpect(jsonPath("$.nearestDc.name").value("Snabbladdaren"));
+    }
+
     /**
      * NOBIL bidrar bara med antalet kontakter per station. Före 2026-08-30 låg båda källorna
      * i ETT try, så ett NOBIL-fel tömde OCM:s stationslista och svaret blev noll stationer
@@ -227,7 +247,7 @@ class ChargingControllerTest {
                 "CCS Combo 2 (DC)", "Lokal BRF", null, null, 0, "2");
         StationDto ionityDc  = new StationDto("Ionity Arlanda", "Gata 3", 2.75, 59.0, 18.0, 250, 350,
                 "CCS Combo 2 (DC)", "Ionity", null, null, 0, "3");
-        when(ocm.findNearby(anyDouble(), anyDouble(), any()))
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any()))
                 .thenReturn(List.of(ionityDc, ac, okandDc));
         when(operatorPrices.getApproxPrice("Ionity", "Ionity Arlanda")).thenReturn("~6,96 kr/kWh");
         when(operatorPrices.parseKr("~6,96 kr/kWh")).thenReturn(6.96);
@@ -250,7 +270,7 @@ class ChargingControllerTest {
         // OCM:s "(Unknown Operator)"-platshållare ska inte läcka till konsument-UI:t
         StationDto lidl = new StationDto("Lidl Kungsbacka", "Gata 4", 1.1, 57.5, 12.1, 150, 150,
                 "CCS Combo 2 (DC)", "(Unknown Operator)", null, null, 0, "4");
-        when(ocm.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(lidl));
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any())).thenReturn(List.of(lidl));
         when(operatorPrices.getApproxPrice("(Unknown Operator)", "Lidl Kungsbacka")).thenReturn("~2,99 kr/kWh");
         when(operatorPrices.parseKr("~2,99 kr/kWh")).thenReturn(2.99);
         when(operatorPrices.nationalAverageKr()).thenReturn(4.75);
@@ -275,7 +295,7 @@ class ChargingControllerTest {
 
     @Test
     void laddprisFallerTillbakaNarOCMFelar() throws Exception {
-        when(ocm.findNearby(anyDouble(), anyDouble(), any()))
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any()))
                 .thenThrow(new RuntimeException("OCM nere"));
         when(operatorPrices.nationalAverageKr()).thenReturn(4.72);
 

@@ -4107,7 +4107,7 @@
         const gunga = lugnt ? 0 : Math.sin((tid || 0) / 1100 + i * 1.3) * 3;
         const x = cx + ut(v) + lutX * (djup - 0.4) * 30, y = cy + Math.sin(v) * ry + lutY * (djup - 0.4) * 18 + gunga;
         n.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + ((0.76 + djup * 0.3) * (i === valt ? 1.12 : 1)).toFixed(3) + ')';
-        const z = i === valt ? 30 : Math.round(djup * 20);
+        const z = Math.round(djup * 20);   // den som är närmast ligger överst, så att den går att trycka på
         if (n.ordning !== z) { n.ordning = z; n.style.zIndex = z; n.style.setProperty('--djup', (0.74 + djup * 0.26).toFixed(2)); }
         // Ljuset från solen till planeten, med en puls som vandrar utåt.
         const py = y - lyft, ljus = g.createLinearGradient(cx, cy - lyft, x, py);
