@@ -23,7 +23,7 @@ function klipp(start) {
   if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
   return rader.slice(0, slut + 1).join("\n");
 }
-const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evBegrepp("), klipp("  function buildNyhetsHtml(")].join("\n");
+const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evPelare("), klipp("  function evDiagram("), klipp("  function evBegrepp("), klipp("  function buildNyhetsHtml(")].join("\n");
 
 let fel = 0;
 function prov(namn, fn) {

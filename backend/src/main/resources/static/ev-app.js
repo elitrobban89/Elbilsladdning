@@ -463,7 +463,7 @@
     "@media (min-width:641px){.ev-lad-tips>div:nth-last-child(4):first-child,.ev-lad-tips>div:nth-last-child(4):first-child~div{flex-basis:calc(50% - 8px);}}" +
     ".ev-k3{transform-style:preserve-3d;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out;}" +
     ".ev-k3:hover>strong,.ev-k3:hover>.ev-elpris-varde{transform:translateZ(22px);}.ev-k3:hover>.ev-p3{transform:translateZ(32px);}" +
-    ".ev-lad-tips .ev-p3{--ph:82px;--b:28px;display:flex;justify-content:space-around;gap:6px;margin-top:auto;padding-top:4px;}" +
+    ".ev-p3{--ph:66px;--b:24px;display:flex;justify-content:space-around;gap:6px;margin-top:auto;padding-top:4px;}.ev-lad-tips .ev-p3{--ph:82px;--b:28px;}" +
     ".ev-p3-del{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:11.5px;line-height:1.3;color:rgba(215,228,255,.88);}" +
     ".ev-p3-scen{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;height:calc(var(--ph) + 54px);padding-bottom:17px;box-sizing:border-box;perspective:640px;perspective-origin:50% 0;}" +
     ".ev-p3-scen b{margin-bottom:13px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;}" +
@@ -571,29 +571,42 @@
       + "background:radial-gradient(120% 70% at 50% 50%,rgba(37,99,235,.20),rgba(5,10,25,.55) 75%);border:1px solid rgba(147,197,253,.14);"
       + "scrollbar-width:thin;scrollbar-color:rgba(147,197,253,.35) transparent;}" +
     ".ev-vid-grid{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));grid-auto-flow:dense;"
-      + "gap:14px;padding:22px 18px;}" +
+      + "gap:22px 16px;padding:24px 20px 30px;}" +
     ".ev-vid-rullar .ev-vid-grid{pointer-events:none;}" +
     ".ev-vid{display:block;text-decoration:none;color:inherit;position:relative;min-width:0;}" +
     ".ev-vid[hidden]{display:none;}" +
     ".ev-vid-bred{grid-column:span 2;}" +
-    ".ev-vid-kort{position:relative;display:flex;flex-direction:column;height:100%;box-sizing:border-box;border-radius:11px;overflow:hidden;background:#101a33;"
-      + "border:1px solid rgba(147,197,253,.16);box-shadow:0 6px 14px rgba(0,0,0,.4);pointer-events:none;transition:transform .14s ease-out,opacity .14s;}" +
+    ".ev-vid-kort{position:relative;display:flex;flex-direction:column;height:100%;box-sizing:border-box;border-radius:12px;background:#101a33;"
+      + "border:1px solid rgba(147,197,253,.16);box-shadow:0 7px 0 color-mix(in srgb,var(--ton,#3b82f6) 14%,#050a17),0 8px 0 rgba(255,255,255,.06),0 18px 24px rgba(0,0,0,.45);pointer-events:none;transform-style:preserve-3d;transition:transform .16s ease-out,opacity .14s;}" +
     // Guldskenet runt kortet ligger färdigritat och tonas in: att animera en skugga ritar om den varje bildruta.
     ".ev-vid::before{content:'';position:absolute;inset:0;border-radius:13px;pointer-events:none;opacity:0;transition:opacity .14s,transform .14s ease-out;"
       + "box-shadow:0 0 0 3px #fbbf24,0 0 26px 6px rgba(251,191,36,.6),0 18px 36px rgba(0,0,0,.65);}" +
-    // Skimret: en blank guldstrimma som sveper över hela kortet.
-    ".ev-vid-kort::after{content:'';position:absolute;inset:0;opacity:0;transform:translateX(-110%);"
-      + "background:linear-gradient(105deg,transparent 30%,rgba(251,191,36,.28) 42%,rgba(255,244,200,.62) 50%,rgba(251,191,36,.28) 58%,transparent 70%);}" +
-    "@keyframes ev-vid-skimmer{0%{transform:translateX(-110%)}55%,100%{transform:translateX(110%)}}" +
+    // Skimret och ljuset från pekaren. Bakgrunden rör sig, så att lagren i kortet slipper klippas.
+    ".ev-vid-kort::after{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;background:radial-gradient(240px circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.26),transparent 70%),"
+      + "linear-gradient(105deg,transparent 38%,rgba(251,191,36,.24) 45%,rgba(255,244,200,.5) 50%,rgba(251,191,36,.24) 55%,transparent 62%) 130% 0/300% 100% no-repeat;}" +
+    "@keyframes ev-vid-skimmer{0%{background-position:0 0,130% 0}55%,100%{background-position:0 0,-30% 0}}" +
+    // I vila gungar korten svagt, vart och ett i sin egen takt. Pekar man på väggen stannar de.
+    "@keyframes ev-svaj{from{transform:perspective(900px) rotateY(-5deg) rotateX(2deg) translateY(3px)}to{transform:perspective(900px) rotateY(5deg) rotateX(-2.5deg) translateY(-4px)}}" +
+    ".ev-svajar>.ev-vid-kort{animation:ev-svaj 4.6s ease-in-out -1s infinite alternate;}.ev-svajar:nth-child(3n+1)>.ev-vid-kort{animation-duration:5.4s;animation-delay:-3.1s;}.ev-svajar:nth-child(3n+2)>.ev-vid-kort{animation-duration:6.2s;animation-delay:-4.6s;}" +
+    ".ev-svajar.ev-hel>.ev-vid-kort{animation:none;}" +
+    ".ev-vid-grid:hover .ev-vid-kort,.ev-vid-rullar .ev-vid-kort{animation-play-state:paused;}" +
+    // Korten flyger in ur djupet. Egna egenskaper, för transform sätts av skriptet.
+    "@keyframes ev-flyg{from{opacity:0;scale:.35;translate:0 90px;rotate:y -75deg}60%{opacity:1}to{opacity:1;scale:1;translate:0 0;rotate:y 0deg}}" +
+    ".ev-flyger:not(.ev-hubb-rubrik){animation:ev-flyg .75s cubic-bezier(.2,1.25,.4,1) var(--vanta,0ms) backwards;}" +
+    "@media (prefers-reduced-motion:reduce){.ev-svajar>.ev-vid-kort,.ev-flyger:not(.ev-hubb-rubrik){animation:none;}}" +
     ".ev-vid:hover,.ev-vid:focus-visible{z-index:3;outline:none;}" +
     ".ev-vid:hover::before,.ev-vid:focus-visible::before{opacity:1;transform:scale(1.07);}" +
-    ".ev-vid:hover .ev-vid-kort,.ev-vid:focus-visible .ev-vid-kort{transform:scale(1.07);border-color:#fde68a;background:#1d1a10;}" +
+    ".ev-vid:hover .ev-vid-kort,.ev-vid:focus-visible .ev-vid-kort{animation:none;transform:perspective(800px) rotateX(var(--lx,0deg)) rotateY(var(--ly,0deg)) scale(1.07);border-color:#fde68a;background:#1d1a10;}" +
     ".ev-vid:hover .ev-vid-kort::after,.ev-vid:focus-visible .ev-vid-kort::after{opacity:1;animation:ev-vid-skimmer 1.6s ease-in-out infinite;}" +
     ".ev-vid:hover .ev-vid-titel,.ev-vid:focus-visible .ev-vid-titel{color:#fcd34d;}" +
+    // Lagren i kortet lyfter olika mycket mot läsaren.
+    ".ev-vid-info,.ev-nyh-topp{transform-style:preserve-3d;}.ev-nyh-ikon,.ev-tips-tal,.ev-vid-titel,.ev-vid-bild,.ev-vid-info .ev-p3{transition:transform .2s ease-out;}" +
+    ".ev-vid:hover .ev-nyh-ikon{transform:translateZ(20px) scale(1.12);}.ev-vid:hover .ev-tips-tal{transform:translateZ(20px);}.ev-vid:hover .ev-vid-titel{transform:translateZ(14px);}.ev-vid:hover .ev-vid-bild{transform:translateZ(16px);}.ev-vid:hover .ev-p3{transform:translateZ(20px);}" +
+    ".ev-vid:hover .ev-pelare{transform:rotateX(-13deg) rotateY(24deg);}" +
     ".ev-vid:hover .ev-vid-bild img,.ev-vid:focus-visible .ev-vid-bild img{transform:scale(1.06);}" +
     // De andra korten tonas ned, så att det inte råder någon tvekan om vilket man är på.
     "@media (hover:hover){.ev-vid-grid:hover .ev-vid:not(:hover) .ev-vid-kort{opacity:.5;}}" +
-    ".ev-vid-bild{position:relative;display:block;aspect-ratio:16/9;background:#0a1124;overflow:hidden;}" +
+    ".ev-vid-bild{position:relative;display:block;aspect-ratio:16/9;background:#0a1124;overflow:hidden;border-radius:11px 11px 0 0;}" +
     ".ev-vid-bild img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease-out;}" +
     ".ev-vid-play{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;padding-left:3px;box-sizing:border-box;"
       + "font-size:17px;color:#1c1400;background:#fbbf24;opacity:0;transform:scale(.6);transition:opacity .14s,transform .14s ease-out;}" +
@@ -610,7 +623,7 @@
     ".ev-vid-ingress strong{color:#fcd34d;}" +
     "button.ev-vid{font:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;}" +
     ".ev-nyh .ev-vid-kort,.ev-tips .ev-vid-kort{border-top:3px solid var(--ton);}" +
-    ".ev-nyh-topp{display:flex;align-items:center;gap:8px;padding:9px 11px 8px;background:linear-gradient(100deg,color-mix(in srgb,var(--ton) 24%,transparent),transparent 85%);}" +
+    ".ev-nyh-topp{display:flex;align-items:center;gap:8px;padding:9px 11px 8px;border-radius:10px 10px 0 0;background:linear-gradient(100deg,color-mix(in srgb,var(--ton) 24%,transparent),transparent 85%);}" +
     ".ev-nyh-ikon{font-size:19px;line-height:1;}" +
     ".ev-nyh-amne{font-size:11.5px;font-weight:700;color:color-mix(in srgb,var(--ton) 65%,#fff);}" +
     ".ev-nyh-ny{margin-left:auto;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#fbbf24;color:#1c1400;white-space:nowrap;}" +
@@ -3514,6 +3527,11 @@
     return kort;
   }
 
+  /** Pelare när namnen får plats bredvid varandra på ett smalt kort, annars liggande staplar. */
+  function evDiagram(rader, enhet) {
+    return (rader.length <= 3 && rader.every(function (r) { return r[0].length <= 34 / rader.length; }) ? evPelare : evStaplar)(rader, enhet);
+  }
+
   /** Skriver bara när innehållet ändrats, annars växer pelarna om vid varje omräkning. */
   function evFyll(el, html) {
     if (el.evHtml === html) return;
@@ -3907,7 +3925,7 @@
           + (farskt(f) && !forst ? '<span class="ev-nyh-ny">Nytt</span>' : '') + '</span>'
           + '<span class="ev-vid-info">' + (siffra ? '<span class="ev-tips-tal">' + siffra + '</span>' : '')
           + '<span class="ev-tips-text">' + d.text + '</span>'
-          + (f.stapel ? evStaplar(f.stapel[1], f.stapel[0]) : evBegrepp(f.text, grupp))
+          + (f.stapel ? evDiagram(f.stapel[1], f.stapel[0]) : evBegrepp(f.text, grupp))
           + '<span class="ev-vid-meta"><span>' + d.kalla + (f.datum ? (d.kalla ? ' · ' : '') + evNar(f.datum) : '') + '</span>'
           + (lang ? '<span class="ev-tips-mer" aria-hidden="true"></span>'
             : f.lank ? '<span class="ev-tips-lank">' + (/^https:\/\/www\.youtube\.com\//.test(f.lank) ? 'Se videon' : 'Läs hos källan') + '</span>' : '') + '</span></span></span>';
@@ -4155,6 +4173,10 @@
     const kort = Array.from(vagg.querySelectorAll('.ev-vid'));
     const lugnt = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     let vantar = false, matt = null, halva = 0, rullslut;
+    // Sidan ritas om varje gång en källa svarat. Korten flyger bara in första gången, när man byter
+    // ämne och när man rullar fram nya.
+    const flugit = state.vaggFlugit = state.vaggFlugit || {};
+    let flyg = !flugit[vagg.id];
 
     function mat() {
       halva = scen.clientHeight / 2;
@@ -4179,14 +4201,24 @@
       if (!matt) mat();
       if (!matt) return;
       const centrum = scen.scrollTop + halva;
+      let nya = 0;
       matt.forEach(function (m) {
-        const avstand = m.mitt - centrum;
+        const avstand = m.mitt - centrum, syns = Math.abs(avstand) < halva + m.hojd / 2;
+        if (syns !== m.syns) {
+          m.syns = syns;
+          m.k.classList.toggle('ev-svajar', syns);
+          if (syns && !m.k.classList.contains('ev-inne')) {
+            m.k.classList.add('ev-inne');
+            if (flyg) { m.k.style.setProperty('--vanta', Math.min(nya++, 9) * 55 + 'ms'); m.k.classList.add('ev-flyger'); }
+          }
+        }
         if (Math.abs(avstand) > halva + m.hojd) return;
         const y = Math.max(-1.15, Math.min(1.15, avstand / halva));
-        const t = 'perspective(900px) translateZ(' + (-110 * y * y * y * y).toFixed(0) + 'px) rotateX('
-          + (-30 * y * y * y).toFixed(1) + 'deg)' + m.ry;
+        const t = 'perspective(900px) translateZ(' + (-115 * y * y * y * y).toFixed(0) + 'px) rotateX('
+          + (-32 * y * y * y).toFixed(1) + 'deg)' + m.ry;
         if (t !== m.satt) { m.k.style.transform = t; m.satt = t; }
       });
+      flyg = flugit[vagg.id] = true;
     }
     function bestall() { if (!vantar) { vantar = true; requestAnimationFrame(luta); } }
     function matOm() { matt = null; bestall(); }
@@ -4200,6 +4232,19 @@
     }, { passive: true });
     if (window.ResizeObserver) { const ro = new ResizeObserver(matOm); ro.observe(scen); ro.observe(grid); }
     else window.addEventListener('resize', matOm);
+
+    // Kortet under pekaren lutar mot den, och ljuset följer med. Breda kort lutar mindre.
+    if (!lugnt && window.matchMedia && matchMedia('(hover:hover)').matches) {
+      grid.addEventListener('pointermove', function (e) {
+        const k = e.target.closest('.ev-vid');
+        if (!k) return;
+        const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, grad = 26 * Math.min(1, 240 / r.width);
+        k.style.setProperty('--ly', ((x - 0.5) * grad).toFixed(1) + 'deg');
+        k.style.setProperty('--lx', ((0.5 - y) * grad).toFixed(1) + 'deg');
+        k.style.setProperty('--gx', (x * 100).toFixed(0) + '%');
+        k.style.setProperty('--gy', (y * 100).toFixed(0) + '%');
+      });
+    }
 
     const val = Array.from(vagg.querySelectorAll('[data-vid-kanal]'));
     const verktyg = Array.from(vagg.querySelectorAll('[data-verktyg]'));
@@ -4217,6 +4262,7 @@
       });
     });
     function visa(kanal) {
+      kort.forEach(k => k.classList.remove('ev-inne', 'ev-flyger'));
       val.forEach(v => v.setAttribute('aria-pressed', String(v.dataset.vidKanal === kanal)));
       kort.forEach(k => {
         k.hidden = kanal ? k.dataset.kanal !== kanal || k.dataset.lage === 'allt' : k.dataset.lage === 'amne';

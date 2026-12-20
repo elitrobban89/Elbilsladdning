@@ -24,7 +24,7 @@ function klipp(start) {
   if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
   return rader.slice(0, slut + 1).join("\n");
 }
-const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function evBil("), klipp("  function buildFunfactHtml(")].join("\n");
+const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evPelare("), klipp("  function evDiagram("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function evBil("), klipp("  function buildFunfactHtml(")].join("\n");
 
 let fel = 0;
 function prov(namn, fn) {
@@ -238,7 +238,7 @@ prov("nybörjarguiden: varje kapitel öppnar videon på sin tid", () => {
 prov("varje tips har ett diagram eller ett begrepp under texten", () => {
   const h = bygg(tomtState, null);
   const kort = h.split('class="ev-vid ev-tips').slice(1).filter(k => !/^ ev-hel ev-(kw|vg|tl)"/.test(k));
-  const utan = kort.filter(k => !k.includes('class="ev-st"') && !k.includes('class="ev-bg"'));
+  const utan = kort.filter(k => !/class="ev-(st|p3)"/.test(k) && !k.includes('class="ev-bg"'));
   if (kort.length < 20 || utan.length) throw new Error(utan.length + " av " + kort.length + " kort saknar bild");
 });
 
