@@ -662,14 +662,33 @@
       + "background:radial-gradient(42% 55% at 14% 22%,rgba(168,85,247,.34),transparent 72%),radial-gradient(46% 60% at 88% 74%,rgba(14,165,233,.3),transparent 72%),"
       + "radial-gradient(36% 46% at 78% 12%,rgba(236,72,153,.2),transparent 72%),radial-gradient(30% 38% at 50% 43%,rgba(251,191,36,.24),transparent 75%),linear-gradient(180deg,#05060f,#0a0d22 60%,#05060f);"
       + "box-shadow:0 9px 0 #04060e,0 10px 0 rgba(147,197,253,.16),0 24px 40px rgba(0,0,0,.5),inset 0 0 70px rgba(0,0,0,.6);}" +
+    ".ev-karta-min{border-color:rgba(74,222,128,.35);background:radial-gradient(44% 58% at 12% 24%,rgba(16,185,129,.32),transparent 72%),radial-gradient(46% 60% at 88% 76%,rgba(56,189,248,.32),transparent 72%),"
+      + "radial-gradient(30% 38% at 50% 43%,rgba(251,191,36,.24),transparent 75%),linear-gradient(180deg,#030a10,#06182a 60%,#030a10);}" +
+    ".ev-system{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 14px;}" +
+    ".ev-system button{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 14px;font:inherit;text-align:left;color:#e6eeff;cursor:pointer;border-radius:13px;background:linear-gradient(180deg,#1b2b4c,#13203b);border:1px solid rgba(147,197,253,.22);box-shadow:0 5px 0 #070e1e;transition:transform .12s,box-shadow .12s;}" +
+    ".ev-system button>span{min-width:0;}.ev-system i{font-style:normal;font-size:24px;line-height:1;}.ev-system strong{display:block;font-size:15px;line-height:1.25;color:#fff;}.ev-system small{display:block;font-size:12px;line-height:1.35;color:rgba(205,222,255,.82);}" +
+    ".ev-system button:hover{border-color:#fde68a;}.ev-system button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
+    ".ev-system button[aria-pressed='true']{transform:translateY(4px);box-shadow:0 1px 0 #070e1e,0 0 20px rgba(251,191,36,.28);border-color:#fbbf24;background:linear-gradient(180deg,#5b3d0a,#2c1f0a);}" +
+    ".ev-system button[data-hubb='Min elbil'][aria-pressed='true']{border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0b2f1b);box-shadow:0 1px 0 #070e1e,0 0 20px rgba(34,197,94,.35);}" +
+    ".ev-min-kort{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px;}" +
+    ".ev-min-kort button{display:flex;flex-direction:column;gap:5px;min-width:0;padding:13px;font:inherit;text-align:left;color:#e6eeff;cursor:pointer;border-radius:13px;background:linear-gradient(165deg,color-mix(in srgb,var(--ton) 22%,#12203c),#0c162b 70%);"
+      + "border:1px solid color-mix(in srgb,var(--ton) 42%,transparent);box-shadow:0 6px 0 #060d1d;transition:transform .14s,box-shadow .14s;}" +
+    ".ev-min-kort button:hover,.ev-min-kort button:focus-visible{transform:translateY(-3px);box-shadow:0 9px 0 #060d1d,0 0 22px color-mix(in srgb,var(--ton) 40%,transparent);outline:none;border-color:var(--ton);}" +
+    ".ev-min-kort span{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:650;}.ev-min-kort i{font-style:normal;font-size:19px;}.ev-min-kort strong{font-size:21px;line-height:1.15;color:color-mix(in srgb,var(--ton) 70%,#fff);font-variant-numeric:tabular-nums;}.ev-min-kort small{font-size:11.5px;line-height:1.4;color:rgba(215,228,255,.82);}" +
+    ".ev-mer-om{display:block;width:100%;box-sizing:border-box;margin-top:18px;padding:11px 14px;font:inherit;font-size:13px;font-weight:600;color:#fcd34d;cursor:pointer;border-radius:11px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.35);}.ev-mer-om:hover,.ev-mer-om:focus-visible{background:#fbbf24;color:#1c1400;outline:none;}" +
+    "#ev-rv .ev-calc-reglage{grid-template-columns:1fr;}#ev-rv-svar strong{white-space:nowrap;}.ev-rv-scen{grid-template-columns:1fr;background:radial-gradient(70% 90% at 50% 20%,rgba(56,189,248,.22),transparent 70%),rgba(4,9,22,.6);}" +
+    ".ev-rv-vader{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px;}.ev-rv-vader i{font-style:normal;}" +
+    ".ev-rv-vader button{padding:10px 6px;font:inherit;font-size:13px;font-weight:600;color:#e6eeff;cursor:pointer;border-radius:11px;background:linear-gradient(180deg,#1b2b4c,#13203b);border:1px solid rgba(147,197,253,.2);box-shadow:0 4px 0 #070e1e;}.ev-rv-vader button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
+    ".ev-rv-vader button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(56,189,248,.35);border-color:#38bdf8;background:linear-gradient(180deg,#0c4a6e,#082f49);}" +
+    "@media (max-width:640px){#ev-rv-svar .ev-lad-rutor{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}#ev-rv-svar strong{font-size:min(16px,3.6vw);}.ev-rv-vader button{font-size:12px;}.ev-min-kort{grid-template-columns:1fr 1fr;gap:10px;}.ev-min-kort button{padding:11px;}.ev-min-kort strong{font-size:18px;}.ev-system{gap:9px;}.ev-system button{padding:9px 10px;gap:8px;}.ev-system strong{font-size:13.5px;}.ev-system small{font-size:11px;}.ev-system i{font-size:20px;}}" +
     ".ev-karta:active{cursor:grabbing;}.ev-karta canvas{position:absolute;inset:0;width:100%;height:100%;}" +
     ".ev-nod{position:absolute;left:0;top:0;width:116px;font:inherit;color:#eef4ff;background:none;border:0;padding:0;cursor:pointer;text-align:center;opacity:var(--djup,1);will-change:transform;}" +
     // Planeten: ljus sida mot solen, skugga på andra sidan och en atmosfär i ämnets färg.
     ".ev-nod i{position:relative;display:grid;place-items:center;width:60px;height:60px;margin:0 auto 6px;border-radius:50%;font-style:normal;font-size:26px;"
       + "background:radial-gradient(circle at 34% 27%,color-mix(in srgb,var(--ton) 35%,#fff),color-mix(in srgb,var(--ton) 88%,#0a1124) 34%,color-mix(in srgb,var(--ton) 38%,#05060f) 74%,#05060f);"
       + "box-shadow:0 0 20px 1px color-mix(in srgb,var(--ton) 55%,transparent),inset -7px -9px 15px rgba(0,0,0,.5),inset 3px 4px 7px rgba(255,255,255,.35);transition:box-shadow .16s;}" +
-    // Verktygen bär en ring, så att de går att skilja från ämnena.
-    ".ev-nod-verktyg i::after{content:'';position:absolute;left:-15px;right:-15px;top:21px;height:18px;border-radius:50%;border:3px solid color-mix(in srgb,var(--ton) 72%,#fff);border-top-color:transparent;transform:rotate(-16deg);opacity:.9;}" +
+    // Den egna bilens planeter bär en ring, så att de går att skilja från de allmänna.
+    ".ev-nod[hidden]{display:none;}.ev-nod-min:not(.ev-nod-mitt) i::after{content:'';position:absolute;left:-15px;right:-15px;top:21px;height:18px;border-radius:50%;border:3px solid color-mix(in srgb,var(--ton) 72%,#fff);border-top-color:transparent;transform:rotate(-16deg);opacity:.9;}" +
     ".ev-nod strong{display:block;font-size:13px;line-height:1.2;text-shadow:0 1px 4px #03040a,0 0 9px #03040a,0 0 14px #03040a;}" +
     ".ev-nod em{font-style:normal;}.ev-nod span{display:block;line-height:1.25;text-shadow:0 1px 4px #03040a,0 0 8px #03040a;font-size:11.5px;color:rgba(215,228,255,.88);font-variant-numeric:tabular-nums;}" +
     ".ev-nod:hover,.ev-nod:focus-visible,.ev-nod[aria-pressed='true']{opacity:1;outline:none;}" +
@@ -687,7 +706,7 @@
     ".ev-hubb-rubrik::before{display:none;}" +
     ".ev-hubb-rubrik button{margin-left:auto;font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:999px;cursor:pointer;color:#fcd34d;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);}" +
     ".ev-hubb-rubrik button:hover,.ev-hubb-rubrik button:focus-visible{background:#fbbf24;color:#1c1400;outline:none;}" +
-    "@media (max-width:480px){.ev-karta{height:420px;}.ev-nod{width:74px;}.ev-nod[aria-pressed='true']:not(.ev-nod-mitt){width:92px;}.ev-nod i{width:46px;height:46px;font-size:20px;}.ev-nod strong{font-size:11.5px;}.ev-nod span{font-size:11px;}.ev-nod-mitt i{width:58px;height:58px;font-size:26px;}.ev-nod-verktyg i::after{left:-11px;right:-11px;top:15px;height:15px;}}" +
+    "@media (max-width:480px){.ev-karta{height:420px;}.ev-nod{width:74px;}.ev-nod[aria-pressed='true']:not(.ev-nod-mitt){width:92px;}.ev-nod i{width:46px;height:46px;font-size:20px;}.ev-nod strong{font-size:11.5px;}.ev-nod span{font-size:11px;}.ev-nod-mitt i{width:58px;height:58px;font-size:26px;}.ev-nod-min:not(.ev-nod-mitt) i::after{left:-11px;right:-11px;top:15px;height:15px;}}" +
     "@media (prefers-reduced-motion:reduce){.ev-nod-mitt i::before{animation:none;}}" +
     // Diagrammen och begreppen under texten på varje kort.
     ".ev-st{display:grid;gap:6px;margin:3px 0;}" +
@@ -1926,6 +1945,8 @@
     const idx = parseInt(this.value);
     state.carIndex = isNaN(idx) ? null : idx;
     state.laddSatt = null;
+    // Väljer man bil medan man läser det allmänna vill man se den bilen.
+    if (!evArMin(state.hubbAmne)) state.hubbAmne = null;
     evGlomRutt();
     renderSpecs();
     // Stationerna gällde den förra bilen. De söks om när man väljer Planera rutt.
@@ -1939,7 +1960,7 @@
     if (state.carIndex === null) { box.style.display = "none"; renderChargingNotice(false); return; }
     const c = state.cars[state.carIndex];
     const rangeMil  = c.rangeKm ? Math.round(c.rangeKm / 10) : null;
-    const realMil   = rangeMil ? Math.round(rangeMil * 0.85) : null;
+    const realMil   = verkligaMil(c.rangeKm);
     const freqBadge = chargingFreqBadge(rangeMil);
     // Databasens pris är ett europeiskt listpris i euro, omräknat — därför "ca" och "EU". Det
     // visas bara tills Blockets svenska priser kommit, se laddaMarknadspris nedan.
@@ -2117,7 +2138,7 @@
     hint.className = "ev-mil-hint";
     hint.innerHTML = "Förvalt: <b>1 243 mil/år</b> — genomsnittssvensken. Ändra till din egen siffra.";
     f.parentNode.insertBefore(hint, f.nextSibling);
-    f.addEventListener("input", function () { window.evLaddRita(); });
+    f.addEventListener("input", function () { window.evLaddRita(); window.evMinRita(); });
   })();
 
   function chargingFreqBadge(rangeMil) {
@@ -3259,7 +3280,7 @@
         text: 'Så många mil får du på åtta timmar. ' + (bil.maxAcKw > 11 ? 'Bilen klarar ' + t(bil.maxAcKw) + ' kW, men över en natt räcker 11 kW.'
           : 'Bilen tar högst ' + t(bil.maxAcKw || 11) + ' kW hemma, så en starkare box hjälper inte.'),
         stapel: ['mil', [['Laddbox ' + t(ac) + ' kW', natt(ac)], ['Vanligt uttag', natt(2.3)]]] });
-      tips.push({ ikon: '❄️', ton: '#7dd3fc', rubrik: 'Räkna med mindre på vintern', text: 'Kyla tar 20 till 40 % av räckvidden. Värm bilen medan den sitter i laddaren.',
+      tips.push({ omrade: 'rackvidd', ikon: '❄️', ton: '#7dd3fc', rubrik: 'Räkna med mindre på vintern', text: 'Kyla tar 20 till 40 % av räckvidden. Värm bilen medan den sitter i laddaren.',
         stapel: ['mil', [['Sommar', mil], ['Kall dag, bäst', Math.round(mil * 0.8)], ['Kall dag, sämst', Math.round(mil * 0.6)]]] });
       if (milPerAr > 0) {
         const kwhManad = milPerAr / 12 * b / mil, rader = [];
@@ -3281,27 +3302,14 @@
    * Här byggs stommen. Siffrorna fylls i av evLaddRita, så att reglagen och kranens animation
    * inte byggs om varje gång ett värde ändras.
    */
-  function buildLaddning(bil, bilFakta, facts, press) {
+  function buildLaddning(bil) {
     const namn = esc(bil.name), marke = markeAv(bil.name), linje = linjeAv(modellAv(bil.name, marke));
-    // Tips och nyheter som nämner bilen. Ett namn utan både bokstav och siffra, som Zoe eller 208,
-    // är för vanligt i löptext och kräver att märket också nämns.
-    const ord = new RegExp('(^|[^\\p{L}\\d])' + linje.replace(/[^\p{L}\d\s]/gu, '\\$&') + '($|[^\\p{L}\\d])', 'iu');
-    const tydligt = /\d/.test(linje) && /\p{L}/u.test(linje);
-    const omBilen = function (text) {
-      const r = text.replace(/<[^>]*>/g, '');
-      return ord.test(r) && (tydligt || r.toLowerCase().includes(marke.toLowerCase()));
-    };
-    const om = (bilFakta ? [{ icon: '🤖', text: bilFakta }] : []).concat(facts.filter(function (f) { return omBilen(f.text); }).slice(0, 3));
-    const nytt = press.filter(function (n) { return omBilen(n.rubrik); }).map(function (n) { return { lank: n.lank, rubrik: n.rubrik, kalla: n.kalla }; })
-      .concat(evVideor().filter(function (v) { return omBilen(v.titel); }).map(function (v) {
-        return { lank: 'https://www.youtube.com/watch?v=' + v.id, rubrik: v.titel, kalla: v.kanal };
-      })).slice(0, 4);
     const fran = state.laddFran != null ? state.laddFran : 20, till = state.laddTill != null ? state.laddTill : 80;
     const reglage = function (id, etikett, min, max, varde) {
       return '<label><div class="ev-calc-etikett">' + etikett + ' <b id="ev-calc-' + id + '-val">' + varde + '</b> %</div>'
         + '<input type="range" class="ev-calc-slider" id="ev-calc-' + id + '" min="' + min + '" max="' + max + '" value="' + varde + '" oninput="evCalcUpdate()"></label>';
     };
-    return '<div class="ev-lad" id="ev-calc-card" data-verktyg="Laddning" hidden>'
+    return '<div class="ev-lad" id="ev-calc-card" data-verktyg="Min laddning" hidden>'
       + '<div class="ev-lad-huvud"><strong>Laddning för din ' + namn + '</strong><span>Batteri ' + bil.batteryKwh.toLocaleString('sv-SE') + ' kWh'
       + (bil.maxDcKw > 0 ? ' · snabbladdar upp till ' + bil.maxDcKw.toLocaleString('sv-SE') + ' kW' : ' · kan inte snabbladda') + '</span></div>'
       + '<div class="ev-lad-scen"><svg class="ev-lad-bild" viewBox="0 0 420 214" role="img" aria-label="En kran som fyller bilens batteri med ström">'
@@ -3324,12 +3332,140 @@
       + '<div class="ev-lad-fraga">Var laddar du?</div><div id="ev-lad-satt" class="ev-lad-satt" role="group" aria-label="Var laddar du?"></div>'
       + '<div id="ev-calc-result" class="ev-calc-svar"></div>'
       + '<div class="ev-lad-mellan">Tips för din ' + esc(linje) + '</div><div id="ev-lad-tips" class="ev-lad-tips"></div>'
+      + evMerOm('Laddning', 'laddning')
+      + '</div>';
+  }
+
+  /** Knappen från den egna bilens sida till det allmänna om samma sak. */
+  function evMerOm(amne, text) {
+    return '<button type="button" class="ev-mer-om" data-hubb="' + esc(amne) + '">🌍 Allmänt om ' + text + ': tips, nyheter och videor</button>';
+  }
+
+  /**
+   * "Min elbil" (2026-12-20): solen i den egna bilens system. Fyra kort med bilens viktigaste tal,
+   * ett per planet, och det som skrivits om just den bilen. Talen fylls i av evMinRita.
+   */
+  function buildMinElbil(bil, bilFakta, facts, press) {
+    const marke = markeAv(bil.name), linje = linjeAv(modellAv(bil.name, marke));
+    // Tips och nyheter som nämner bilen. Ett namn utan både bokstav och siffra, som Zoe eller 208,
+    // är för vanligt i löptext och kräver att märket också nämns.
+    const ord = new RegExp('(^|[^\\p{L}\\d])' + linje.replace(/[^\p{L}\d\s]/gu, '\\$&') + '($|[^\\p{L}\\d])', 'iu');
+    const tydligt = /\d/.test(linje) && /\p{L}/u.test(linje);
+    const omBilen = function (text) {
+      const r = text.replace(/<[^>]*>/g, '');
+      return ord.test(r) && (tydligt || r.toLowerCase().includes(marke.toLowerCase()));
+    };
+    const om = (bilFakta ? [{ icon: '🤖', text: bilFakta }] : []).concat(facts.filter(function (f) { return omBilen(f.text); }).slice(0, 3));
+    const nytt = press.filter(function (n) { return omBilen(n.rubrik); }).map(function (n) { return { lank: n.lank, rubrik: n.rubrik, kalla: n.kalla }; })
+      .concat(evVideor().filter(function (v) { return omBilen(v.titel); }).map(function (v) {
+        return { lank: 'https://www.youtube.com/watch?v=' + v.id, rubrik: v.titel, kalla: v.kanal };
+      })).slice(0, 4);
+    const kort = function (kanal, ikon, ton, rubrik, id) {
+      return '<button type="button" data-hubb="' + kanal + '" style="--ton:' + ton + '"><span><i aria-hidden="true">' + ikon + '</i>' + rubrik + '</span><strong id="ev-min-' + id + '">–</strong><small id="ev-min-' + id + '-text"></small></button>';
+    };
+    return '<div class="ev-lad" data-verktyg="Min elbil" hidden>'
+      + '<div class="ev-lad-huvud"><strong>Din ' + esc(bil.name) + '</strong><span>Allt här är räknat på din bil, din körsträcka och din elzon. Välj vad du vill göra.</span></div>'
+      + '<div class="ev-min-kort">' + kort('Min laddning', '⚡', '#22c55e', 'Laddning', 'laddning') + kort('Min räckvidd', '🔋', '#38bdf8', 'Räckvidd & batteri', 'rackvidd')
+      + kort('Elpriset', '💡', '#facc15', 'Elpriset', 'elpris') + kort('Planera rutt', '🗺️', '#60a5fa', 'Planera rutt', 'rutt') + '</div>'
       + (om.length || nytt.length ? '<div class="ev-lad-mellan">Skrivet om ' + esc(linje) + '</div><div class="ev-lad-om">'
         + om.map(function (f) { return '<div><i aria-hidden="true">' + f.icon + '</i><span>' + f.text + '</span></div>'; }).join('')
         + nytt.map(function (n) {
             return '<a href="' + esc(n.lank) + '" target="_blank" rel="noopener"><i aria-hidden="true">📰</i><span>' + esc(n.rubrik) + ' <small>' + esc(n.kalla || '') + '</small></span></a>';
           }).join('') + '</div>' : '')
       + '</div>';
+  }
+
+  /** Räckvidden och batteriet för den valda bilen. Reglaget och vädret ritas av evMinRita. */
+  function buildRackvidd(bil) {
+    const skala = Math.max(10, Math.ceil(verkligaMil(bil.rangeKm) / 10) * 10), x = function (mil) { return 20 + 372 * mil / skala; };
+    const steg = skala > 50 ? 20 : 10;
+    let streck = '';
+    for (let m = 0; m <= skala; m += steg) streck += '<path d="M' + x(m) + ' 112v9" stroke="#93c5fd" stroke-width="2"/><text x="' + x(m) + '" y="137" text-anchor="middle" font-size="12" fill="#cfe0ff">' + m + '</text>';
+    const pct = state.batteriNu != null ? state.batteriNu : 80;
+    return '<div class="ev-lad" id="ev-rv" data-verktyg="Min räckvidd" data-skala="' + skala + '" hidden>'
+      + '<div class="ev-lad-huvud"><strong>Räckvidd och batteri för din ' + esc(bil.name) + '</strong><span>Batteri ' + bil.batteryKwh.toLocaleString('sv-SE') + ' kWh'
+      + (bil.rangeKm ? ' · ' + Math.round(bil.rangeKm / 10) + ' mil enligt WLTP, ungefär ' + verkligaMil(bil.rangeKm) + ' mil i verkligheten' : '') + '</span></div>'
+      + '<div class="ev-lad-scen ev-rv-scen"><svg class="ev-lad-bild" viewBox="0 0 420 144" role="img" aria-label="En väg som visar hur långt bilen kommer">'
+      + '<defs><linearGradient id="evrv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0369a1"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs>'
+      + '<path d="M28 74h380l-16 22H12z" fill="#24324f"/><path d="M12 96h380v12H12z" fill="#0d1730"/><path d="M392 96l16-22v12l-16 22z" fill="#0a1226"/>'
+      + '<path id="ev-rv-fyll" fill="url(#evrv)"/><path d="M20 85h380" stroke="#fff" stroke-width="2" stroke-dasharray="14 12" opacity=".75"/>'
+      + '<g id="ev-rv-bil"><text x="0" y="82" text-anchor="middle" font-size="42" transform="scale(-1 1)">🚗</text><rect x="-34" y="4" width="68" height="28" rx="14" fill="#0b1c38" stroke="#7dd3fc" stroke-width="2"/>'
+      + '<text id="ev-rv-mil" x="0" y="23" text-anchor="middle" font-size="15" font-weight="800" fill="#fff"></text></g>' + streck + '</svg></div>'
+      + '<div class="ev-calc-reglage"><label><div class="ev-calc-etikett">Så mycket är batteriet laddat <b id="ev-rv-pct">' + pct + '</b> %</div>'
+      + '<input type="range" class="ev-calc-slider" id="ev-rv-batteri" min="5" max="100" step="5" value="' + pct + '" oninput="evMinRita()"></label></div>'
+      + '<div class="ev-rv-vader" role="group" aria-label="Väder">' + [['sommar', '☀️', 'Sommar'], ['kallt', '❄️', 'Kallt'], ['smallkallt', '🥶', 'Smällkallt']].map(function (v) {
+          return '<button type="button" data-vader="' + v[0] + '" onclick="evValjVader(\'' + v[0] + '\')"><i aria-hidden="true">' + v[1] + '</i> ' + v[2] + '</button>';
+        }).join('') + '</div>'
+      + '<div id="ev-rv-svar" class="ev-calc-svar"></div>'
+      + '<div class="ev-lad-mellan">Batteriet i vardagen</div><div id="ev-rv-tips" class="ev-lad-tips"></div>'
+      + evMerOm('Räckvidd & batteri', 'räckvidd och batteri') + '</div>';
+  }
+
+  /**
+   * Räckvidden i siffror. Vintern är samma 20 till 40 % som i tipsen, och dagarna mellan
+   * laddningarna räknas som märket vid bilvalet: från 80 ner till 20 % av batteriet.
+   *
+   * @param bilar alla bilar i listan, för jämförelsen
+   */
+  function evRackvidd(bil, bilar, pct, vader, milPerAr) {
+    const full = verkligaMil(bil.rangeKm), kvar = { sommar: 1, kallt: 0.8, smallkallt: 0.6 }[vader];
+    if (!full) return null;
+    const alla = bilar.map(function (c) { return verkligaMil(c.rangeKm); }).filter(function (m) { return m > 0; });
+    const vardag = bil.rangeKm / 10 * 0.85 * 0.6 * kvar, forbrukning = bil.batteryKwh / full;
+    return { full: full, mil: Math.round(bil.rangeKm / 10 * 0.85 * kvar * pct / 100), vardag: Math.round(vardag), kwhPerMil: forbrukning / kvar,
+      dagar: milPerAr > 0 ? vardag / (milPerAr / 365) : null, kwhPerAr: milPerAr > 0 ? Math.round(milPerAr * forbrukning) : null,
+      slar: Math.round(alla.filter(function (m) { return m < full; }).length / alla.length * 100), antal: alla.length,
+      snitt: Math.round(alla.reduce(function (a, m) { return a + m; }, 0) / alla.length), langst: Math.max.apply(null, alla) };
+  }
+
+  window.evValjVader = function evValjVader(v) { state.vader = v; window.evMinRita(); };
+
+  /** Fyller översikten, räckvidden och planeternas texter för den valda bilen. */
+  window.evMinRita = function evMinRita() {
+    const bil = evBil(), $ = function (id) { return document.getElementById(id); }, rv = $('ev-rv');
+    if (!bil || !rv) return;
+    const tal = function (n) { return n.toLocaleString('sv-SE', { maximumFractionDigits: 1 }); };
+    const milFalt = $('ev-daily-mil'), milPerAr = milFalt ? parseFloat(milFalt.value) : 0;
+    const L = elprisLaget(), snabb = bil.maxDcKw > 0, ac = Math.min(11, bil.maxAcKw || 11);
+    const tid = evTid(snabb ? dcLaddtidMin(bil.batteryKwh, 10, 80, bil.maxDcKw, null).min : Math.round(bil.batteryKwh * 0.7 / ac * 60));
+    const pct = state.batteriNu = +$('ev-rv-batteri').value, vader = state.vader || 'sommar', r = evRackvidd(bil, state.cars, pct, vader, milPerAr);
+    $('ev-min-laddning').textContent = tid;
+    $('ev-min-laddning-text').textContent = '10 till 80 % ' + (snabb ? 'på en snabbladdare' : 'på laddbox');
+    $('ev-min-rackvidd').textContent = r ? '~' + r.full + ' mil' : tal(bil.batteryKwh) + ' kWh';
+    $('ev-min-rackvidd-text').textContent = r ? 'i verkligheten, med fullt batteri' : 'batteri';
+    $('ev-min-elpris').textContent = L.hemma != null ? L.hemma.toFixed(2).replace('.', ',') + ' kr' : '…';
+    $('ev-min-elpris-text').textContent = L.eget != null ? 'per kWh, ditt eget elpris' : 'per kWh hemma i ' + L.zon + ' just nu';
+    $('ev-min-rutt').textContent = 'Vart ska du?';
+    $('ev-min-rutt-text').textContent = 'Laddstopp för din bil, och laddare nära dig';
+    $('ev-nod-laddning').textContent = '~' + tid;
+    if (!r) return;
+    $('ev-nod-rackvidd').textContent = '~' + r.full + ' mil';
+
+    const slut = 20 + 372 * Math.min(1, r.mil / rv.dataset.skala);
+    $('ev-rv-pct').textContent = pct;
+    $('ev-rv-mil').textContent = '~' + r.mil + ' mil';
+    $('ev-rv-fyll').setAttribute('d', 'M28 74H' + (slut + 8) + 'l-16 22H12z');
+    $('ev-rv-bil').setAttribute('transform', 'translate(' + Math.min(384, Math.max(36, slut)) + ' 0)');
+    rv.querySelectorAll('[data-vader]').forEach(function (k) { k.setAttribute('aria-pressed', String(k.dataset.vader === vader)); });
+    const ruta = function (varde, text, farg) { return '<div><strong style="color:' + farg + '">' + varde + '</strong><span>' + text + '</span></div>'; };
+    const ofta = !r.dagar ? null : r.dagar < 1.5 ? 'varje dag' : r.dagar < 2.5 ? 'varannan dag' : 'var ' + Math.round(r.dagar) + ':e dag';
+    $('ev-rv-svar').innerHTML = '<div class="ev-lad-rutor">' + ruta('~' + r.mil + ' mil', 'kommer du på ' + pct + ' % batteri', '#7dd3fc')
+      + ruta(tal(r.kwhPerMil) + ' kWh', 'går åt per mil', '#86efac') + (ofta ? ruta(ofta, 'behöver du ladda', '#f9a8d4') : '') + '</div>';
+    const kort = [
+      { ikon: '🔋', ton: '#22c55e', rubrik: 'Från 80 ner till 20 %', text: 'Många laddar till 80 % och sätter i sladden igen vid 20 %. ' + (r.dagar ? 'För dig räcker det ' + (r.dagar < 1.5 ? 'ungefär en dag.' : 'ungefär ' + Math.round(r.dagar) + ' dagar.') : ''),
+        stapel: ['mil', [['80 till 20 %', r.vardag], ['Hela batteriet', Math.round(r.full * { sommar: 1, kallt: 0.8, smallkallt: 0.6 }[vader])]]] },
+      { ikon: '🏁', ton: '#a78bfa', rubrik: 'Jämfört med andra elbilar', text: 'Din bil går längre än ' + r.slar + ' % av de ' + r.antal + ' elbilarna i appen.',
+        stapel: ['mil', [['Din bil', r.full], ['Snittet', r.snitt], ['Den som går längst', r.langst]]] }
+    ].concat(evBilTips(bil, {}, 0).filter(function (t) { return t.omrade === 'rackvidd'; }));
+    if (r.kwhPerAr) kort.push({ ikon: '🔌', ton: '#fbbf24', rubrik: 'El på ett år', text: 'Så mycket går åt på ' + milPerAr.toLocaleString('sv-SE') + ' mil.' + (L.hemma != null ? ' Laddar du allt hemma till dagens pris blir det ungefär ' + (Math.round(r.kwhPerAr * L.hemma / 100) * 100).toLocaleString('sv-SE') + ' kr.' : ''),
+      stapel: ['kWh', [['På ett år', r.kwhPerAr], ['På en månad', Math.round(r.kwhPerAr / 12)]]] });
+    $('ev-rv-tips').innerHTML = evTipsrutor(kort);
+  };
+
+  function evTipsrutor(tips) {
+    return tips.map(function (t) {
+      return '<div style="--ton:' + t.ton + '"><strong><i aria-hidden="true">' + t.ikon + '</i>' + t.rubrik + '</strong><span>' + t.text + '</span>' + evStaplar(t.stapel[1], t.stapel[0]) + '</div>';
+    }).join('');
   }
 
   /** Fyller laddsidan med siffror. Körs när reglagen, laddsättet, elpriset eller körsträckan ändras. */
@@ -3400,9 +3536,7 @@
       + (plus ? ruta('~' + plus + ' mil', 'mer räckvidd', '#c4b5fd') : '') + '</div><div class="ev-lad-not">' + not + '</div>';
 
     const milFalt = $('ev-daily-mil');
-    $('ev-lad-tips').innerHTML = evBilTips(bil, pris, milFalt ? parseFloat(milFalt.value) : 0).map(function (t) {
-      return '<div style="--ton:' + t.ton + '"><strong><i aria-hidden="true">' + t.ikon + '</i>' + t.rubrik + '</strong><span>' + t.text + '</span>' + evStaplar(t.stapel[1], t.stapel[0]) + '</div>';
-    }).join('');
+    $('ev-lad-tips').innerHTML = evTipsrutor(evBilTips(bil, pris, milFalt ? parseFloat(milFalt.value) : 0).filter(function (t) { return t.omrade !== 'rackvidd'; }));
   };
   window.evValjLaddsatt = function evValjLaddsatt(id) { state.laddSatt = id; window.evLaddRita(); };
 
@@ -3739,16 +3873,22 @@
       const summa = Object.values(antal).reduce((x, y) => x + y, 0);
       const nod = (namn, ikon, etikett, n, ton, klass) => '<button type="button" class="ev-nod' + klass + '" data-vid-kanal="' + esc(namn)
         + '" aria-pressed="' + !namn + '" style="--ton:' + ton + '"><i aria-hidden="true">' + ikon + '</i><strong>' + esc(etikett) + '</strong><span>' + n + '</span></button>';
-      const amnesNod = a => nod(a.namn, a.ikon, bil && a.namn === 'Laddning' ? 'Laddning för din bil' : a.namn, antal[a.namn], a.ton, '');
-      // Elpriset och rutten ligger på var sin sida om laddningen, för de hör ihop med den.
-      const ring = [amnesNod(EV_AMNEN[0]), nod('Elpriset', '💡', 'Elpriset', '<em id="ev-nod-elpris">i din elzon</em>', '#facc15', ' ev-nod-verktyg')]
-        .concat(EV_AMNEN.slice(1).map(amnesNod), [nod('Planera rutt', '🗺️', 'Planera rutt', 'med laddstopp', '#60a5fa', ' ev-nod-verktyg')]);
+      // Två solsystem (2026-12-20): det som räknas på den egna bilen, och det allmänna.
+      const flik = (kanal, ikon, text, under) => '<button type="button" data-hubb="' + kanal + '" aria-pressed="false"><i aria-hidden="true">' + ikon + '</i><span><strong>' + text + '</strong><small>' + under + '</small></span></button>';
+      const utanBil = v => '<div class="ev-lad" data-verktyg="' + v + '" hidden><div class="ev-lad-huvud"><strong>Välj din elbil överst på sidan</strong><span>Då räknas det här på just din bil.</span></div></div>';
       funfactHtml += '<div class="ev-vid-vagg" id="ev-tipsvagg">'
-        + '<div class="ev-vid-ingress">Tryck på en planet, eller dra för att snurra. ' + (bil ? 'Laddningen och rutten räknas på din bil.' : 'Välj din elbil högst upp, så räknas laddningen på den.') + '</div>'
+        + '<div class="ev-system" role="group" aria-label="Välj vad menyn visar">'
+        + flik('Min elbil', '🚘', 'Min elbil', bil ? esc(bil.name) : 'Välj bil överst på sidan')
+        + flik('', '🌍', 'Allmänt om elbil', summa + ' tips, nyheter och videor') + '</div>'
         + '<div class="ev-karta" role="group" aria-label="Ämnen"><canvas aria-hidden="true"></canvas>'
-        + nod('', '🚘', 'Allt om elbil', summa, '#fbbf24', ' ev-nod-mitt')
-        + ring.join('') + '</div>'
-        + (bil ? buildLaddning(bil, bilFakta, facts, press) : '')
+        + nod('Min elbil', '🚘', 'Min elbil', bil ? esc(bil.name) : 'ingen bil vald', '#4ade80', ' ev-nod-mitt ev-nod-min')
+        + nod('Min laddning', '⚡', 'Laddning', '<em id="ev-nod-laddning">hemma och ute</em>', '#22c55e', ' ev-nod-min')
+        + nod('Elpriset', '💡', 'Elpriset', '<em id="ev-nod-elpris">i din elzon</em>', '#facc15', ' ev-nod-min')
+        + nod('Min räckvidd', '🔋', 'Räckvidd & batteri', '<em id="ev-nod-rackvidd">så långt kommer du</em>', '#38bdf8', ' ev-nod-min')
+        + nod('Planera rutt', '🗺️', 'Planera rutt', 'med laddstopp', '#60a5fa', ' ev-nod-min')
+        + nod('', '🌍', 'Allt om elbil', summa, '#fbbf24', ' ev-nod-mitt')
+        + EV_AMNEN.map(a => nod(a.namn, a.ikon, a.namn, antal[a.namn], a.ton, '')).join('') + '</div>'
+        + (bil ? buildMinElbil(bil, bilFakta, facts, press) + buildLaddning(bil) + buildRackvidd(bil) : ['Min elbil', 'Min laddning', 'Min räckvidd'].map(utanBil).join(''))
         + '<div class="ev-elpris-remsa" id="ev-elpris-remsa" data-verktyg="Elpriset" hidden></div><div id="ev-rutt-plats" data-verktyg="Planera rutt" hidden></div>'
         + '<div class="ev-vid-scen" tabindex="0" role="region" aria-label="Allt om det valda ämnet"><div class="ev-vid-grid">'
         + (((state.basta || {}).bilar || []).length ? rubrik({ namn: '', ton: '#fbbf24' }, '🏆 Bästa elbilarna just nu', ALLT, '<button type="button" data-flik-till="basta">Se listan</button>') : '')
@@ -4027,8 +4167,8 @@
     const kartEl = vagg.querySelector('.ev-karta');
     const karta = kartEl && evInitKarta(kartEl, lugnt);
     if (karta) {
-      // Den som valt bil men inget i kartan får laddningen för bilen först.
-      const forval = state.hubbAmne == null && evBil() ? 'Laddning' : state.hubbAmne;
+      // Den som valt bil men inget i kartan får sin egen bil först.
+      const forval = state.hubbAmne == null && evBil() ? 'Min elbil' : state.hubbAmne;
       const valt = val.some(v => v.dataset.vidKanal === forval) ? forval : '';
       visa(valt);
       karta(valt, true);
@@ -4063,10 +4203,9 @@
    * @returns funktion som snurrar fram ett ämne (tomt = mitten); andra argumentet hoppar dit direkt
    */
   function evInitKarta(el, lugnt) {
-    const noder = Array.from(el.querySelectorAll('.ev-nod:not(.ev-nod-mitt)'));
-    const toner = noder.map(function (n) { return n.style.getPropertyValue('--ton'); });
+    const alla = Array.from(el.querySelectorAll('.ev-nod'));
+    let noder = [], toner = [], steg = 1, system = null;   // planeterna i det solsystem som visas
     const duk = el.querySelector('canvas'), g = duk.getContext('2d');
-    const steg = 2 * Math.PI / noder.length;
     let vrid = 0, mal = 0, lutX = 0, lutY = 0, malX = 0, malY = 0, bredd = 0, hojd = 0, ram = 0, valt = -1, fart = 0, syns = true, drag = null, fall = null;
 
     const ny = function (djup) { return { x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: djup, ton: ['#ffffff', '#dbeafe', '#bfdbfe', '#fde68a'][Math.random() * 4 | 0] }; };
@@ -4178,7 +4317,24 @@
       drag = null;
     }, true);
 
+    /** Byter solsystem. Planeterna i det andra göms, och de nya snurrar in. */
+    function bytSystem(min) {
+      if (system === min) return false;
+      system = min;
+      el.classList.toggle('ev-karta-min', min);
+      alla.forEach(function (n) { n.hidden = n.classList.contains('ev-nod-min') !== min; });
+      noder = alla.filter(function (n) { return !n.hidden && !n.classList.contains('ev-nod-mitt'); });
+      toner = noder.map(function (n) { return n.style.getPropertyValue('--ton'); });
+      steg = 2 * Math.PI / noder.length;
+      el.parentNode.querySelectorAll('.ev-system button').forEach(function (k) { k.setAttribute('aria-pressed', String((k.dataset.hubb === 'Min elbil') === min)); });
+      // I vila står planeterna på var sida om solen, inte rakt bakom den.
+      mal = steg / 2;
+      vrid = mal - 1.6;
+      return true;
+    }
+
     return function (namn, direkt) {
+      const bytt = bytSystem(evArMin(namn));
       valt = noder.findIndex(function (n) { return n.dataset.vidKanal === namn && !!namn; });
       if (valt >= 0) {
         // Kortaste vägen runt.
@@ -4186,7 +4342,7 @@
         mal = mot + Math.round((vrid - mot) / (2 * Math.PI)) * 2 * Math.PI;
         if (direkt) vrid = mal;
       }
-      if (!direkt && !lugnt) fart = 0.035;
+      if (direkt) vrid = mal; else if (!lugnt) fart = bytt ? 0.09 : 0.035;
       bestall();
     };
   }
@@ -5629,6 +5785,7 @@
 
   function evElprisRemsa() {
     if (window.evLaddRita) window.evLaddRita();
+    if (window.evMinRita) window.evMinRita();
     const el = document.getElementById('ev-elpris-remsa');
     if (!el) return;
     // Rita inte om medan någon skriver sitt eget pris: ett elpris som kommer in under tiden
@@ -5855,6 +6012,9 @@
   }
 
   /** Körs när man väljer i ämneskartan, och när sidan ritats om. */
+  /** Kanalerna i "Min elbil". Resten av menyn är allmän. */
+  function evArMin(kanal) { return ['Min elbil', 'Min laddning', 'Min räckvidd', 'Elpriset', 'Planera rutt'].indexOf(kanal) >= 0; }
+
   function evVerktygByts(kanal) {
     if (kanal === 'Elpriset') evElprisRemsa();
     if (kanal !== 'Planera rutt') return;

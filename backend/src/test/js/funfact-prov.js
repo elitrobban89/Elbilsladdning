@@ -311,9 +311,21 @@ prov("laddsidan: bilens egna mått, och en bil utan snabbladdning får inga snab
   for (const bil of [ex60, langsam]) for (const t of tips(bil, p, 1243)) for (const r of t.stapel[1]) if (!(r[1] >= 0)) throw new Error(t.rubrik + ": " + r);
 });
 
-prov("ämneskartan har laddningen, elpriset och rutten", () => {
-  const h = bygg(tomtState, null);
-  for (const v of ["Laddning", "Elpriset", "Planera rutt"]) if (!h.includes('data-vid-kanal="' + v + '"')) throw new Error(v + " saknas");
+prov("menyn skiljer på den egna bilen och det allmänna", () => {
+  const h = bygg(tomtState, null), min = new Function(klipp("  function evArMin(") + "\n return evArMin;")();
+  const noder = [...h.matchAll(/class="ev-nod([^"]*)" data-vid-kanal="([^"]*)"/g)].map(m => [m[2], m[1].includes("ev-nod-min")]);
+  if (noder.length !== 13) throw new Error(noder.length + " noder");
+  for (const [kanal, egen] of noder) if (min(kanal) !== egen) throw new Error(kanal + " ligger i fel system");
+  for (const v of ["Min elbil", "Min laddning", "Elpriset", "Min räckvidd", "Planera rutt"]) if (!h.includes('data-verktyg="' + v + '"')) throw new Error(v + " saknar vy");
+});
+
+prov("räckvidden: vädret, körsträckan och jämförelsen", () => {
+  const rackvidd = new Function(klipp("  function verkligaMil(") + klipp("  function evRackvidd(") + "\n return evRackvidd;")();
+  const c40 = { name: "C40", batteryKwh: 66, rangeKm: 487 }, bilar = [c40, { rangeKm: 300 }, { rangeKm: 800 }, { rangeKm: 0 }];
+  const a = rackvidd(c40, bilar, 100, "sommar", 1243), b = rackvidd(c40, bilar, 50, "smallkallt", 0);
+  if (a.mil !== 41 || a.full !== 41 || a.vardag !== 25 || Math.round(a.dagar) !== 7 || a.antal !== 3 || a.slar !== 33 || a.langst !== 68) throw new Error(JSON.stringify(a));
+  if (b.mil !== 12 || b.dagar !== null || b.kwhPerAr !== null || !(b.kwhPerMil > a.kwhPerMil)) throw new Error(JSON.stringify(b));
+  if (rackvidd({ batteryKwh: 50, rangeKm: 0 }, bilar, 80, "sommar", 1243) !== null) throw new Error("bil utan räckvidd");
 });
 
 console.log(fel === 0 ? "\nAlla prov gröna\n" : "\n" + fel + " prov föll\n");
