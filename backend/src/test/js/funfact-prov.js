@@ -24,7 +24,7 @@ function klipp(start) {
   if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
   return rader.slice(0, slut + 1).join("\n");
 }
-const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function buildFunfactHtml(")].join("\n");
+const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function evBil("), klipp("  function buildFunfactHtml(")].join("\n");
 
 let fel = 0;
 function prov(namn, fn) {
@@ -272,15 +272,15 @@ prov("ämneskartan samlar tips, nyheter och videor, och antalen stämmer", () =>
     const kort = h.split('class="ev-vid ').slice(1).filter(k => !k.startsWith("ev-hel ev-hubb-rubrik") && k.includes('data-kanal="' + namn + '"')).length;
     if (kort !== +n) throw new Error(namn + ": " + n + " i kartan men " + kort + " kort");
   }
-  const ladda = h.split('class="ev-vid ').filter(k => k.includes('data-kanal="Tanka &amp; ladda"')).join("");
-  if (!ladda.includes("Östersund") || !ladda.includes("rcq_ny8kZrA") || !ladda.includes("IONITY")) throw new Error("något saknas under Tanka & ladda");
+  const ladda = h.split('class="ev-vid ').filter(k => k.includes('data-kanal="Laddning"')).join("");
+  if (!ladda.includes("Östersund") || !ladda.includes("rcq_ny8kZrA") || !ladda.includes("IONITY")) throw new Error("något saknas under Laddning");
 });
 
 prov("ämnet väljs efter det texten handlar om", () => {
   const amne = new Function(klipp("  function evAmne(") + "\n  return evAmne;")();
   for (const [text, typ, ratt] of [
     ["Rattlös i Tesla i krasch – nu reagerar polisen", "nyhet", "Säkerhet & fel"], ["Bakslag för elbilarna: EU röstar igenom mildare utsläppsmål", "nyhet", "Regler & skatt"],
-    ["Volvos satsning: Återbäring till bilägare som laddar hemma", "nyhet", "Tanka & ladda"], ["Volvos stora lagermiss – måste sälja av bilar", "nyhet", "Pris & bransch"],
+    ["Volvos satsning: Återbäring till bilägare som laddar hemma", "nyhet", "Laddning"], ["Volvos stora lagermiss – måste sälja av bilar", "nyhet", "Pris & bransch"],
     ["Volkswagens räckviddsmaxare möter föregångaren", "nyhet", "Räckvidd & batteri"], ["Jeeps elektriska äventyrare gör entré i Europa", "nyhet", "Nya bilar & tester"],
     ["<b>B-läget</b> motorbromsar", "tips", "Vardag med elbil"]]) if (amne(text, typ) !== ratt) throw new Error(text + " → " + amne(text, typ));
 });
@@ -294,6 +294,26 @@ prov("bildguiden: tiderna är batteriet delat med effekten", () => {
     const minuter = t(tid) * (enhet === "tim" ? 60 : 1);
     if (Math.abs(minuter * t(kw) / 60 - 60) > 1) throw new Error(kw + " kW gav " + tid + " " + enhet);
   }
+});
+
+prov("laddsidan: bilens egna mått, och en bil utan snabbladdning får inga snabbladdare", () => {
+  const pris = kalla.slice(kalla.indexOf("// ===== PRISLOGIK BÖRJAR"), kalla.indexOf("// ===== PRISLOGIK SLUTAR"));
+  const [satt, tips] = new Function(pris + klipp("  function evLaddSatt(") + klipp("  function evBilTips(") + "\n return [evLaddSatt, evBilTips];")();
+  const ex60 = { name: "Volvo EX60", batteryKwh: 112, maxAcKw: 22, maxDcKw: 370, rangeKm: 810 }, p = { hemma: 2, publik: 5, snitt: 4.88 };
+  const a = satt(ex60, 20, 80, { maxEffKw: 150 }, p);
+  if (a.map(s => s.id).join() !== "uttag,box,snabb,max") throw new Error(a.map(s => s.id).join());
+  if (a[1].kw !== 11 || a[1].min !== 367 || a[1].kr !== 134 || a[2].kr !== 336) throw new Error(JSON.stringify(a));
+  if (satt(ex60, 20, 80, { maxEffKw: 400 }, p).some(s => s.id === "max")) throw new Error("bilens max visas fast laddaren räcker");
+  if (satt(ex60, 20, 80, null, p).map(s => s.id).join() !== "uttag,box,max") throw new Error("utan laddare i närheten");
+  const langsam = { name: "X", batteryKwh: 20, maxAcKw: 3.7, maxDcKw: 0, rangeKm: 150 };
+  if (satt(langsam, 20, 80, { maxEffKw: 150 }, p).map(s => s.id + s.kw).join() !== "uttag2.3,box3.7") throw new Error("bil utan snabbladdning");
+  if (tips(langsam, p, 1243).some(t => /%$|kW$/.test(t.rubrik))) throw new Error("snabbladdningstips för en bil som inte kan");
+  for (const bil of [ex60, langsam]) for (const t of tips(bil, p, 1243)) for (const r of t.stapel[1]) if (!(r[1] >= 0)) throw new Error(t.rubrik + ": " + r);
+});
+
+prov("ämneskartan har laddningen, elpriset och rutten", () => {
+  const h = bygg(tomtState, null);
+  for (const v of ["Laddning", "Elpriset", "Planera rutt"]) if (!h.includes('data-vid-kanal="' + v + '"')) throw new Error(v + " saknas");
 });
 
 console.log(fel === 0 ? "\nAlla prov gröna\n" : "\n" + fel + " prov föll\n");
