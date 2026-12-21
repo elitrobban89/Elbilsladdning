@@ -60,7 +60,7 @@ public class OperatorPriceService {
         PRICES.put("tesla",          "~4,50 kr/kWh");
         PRICES.put("vattenfall",  "~3,49 kr/kWh");
         PRICES.put("incharge",    "~3,49 kr/kWh");
-        PRICES.put("recharge",    "~3,49 kr/kWh");
+        PRICES.put("recharge",    "~6,49 kr/kWh"); // rechargeinfra.com/se/priser 2026-12-21, DC utan abonnemang (laddarna vid McDonald's)
         PRICES.put("circle k",    "~5,99 kr/kWh");
         PRICES.put("circlek",     "~5,99 kr/kWh");
         PRICES.put("bee",         "~3,29 kr/kWh");
