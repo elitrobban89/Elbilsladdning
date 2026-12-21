@@ -65,9 +65,27 @@ public class OcmService {
             @SuppressWarnings("unchecked")
             var s = (Map<String, Object>) item;
             StationDto dto = parse(s, car, allowed);
-            if (dto != null) result.add(dto);
+            if (dto != null && !borttagen(dto)) result.add(dto);
         }
         return result;
+    }
+
+    /**
+     * Laddare som finns kvar i OpenChargeMap men är borta på riktigt. OCM uppdateras av användare
+     * och en riven laddare kan stå kvar i åratal; appen föreslog den som billigast (2026-12-21).
+     * Varje rad: en bit av namnet och en bit av adressen eller namnet som anger orten, båda i
+     * gemener. Rapportera också till openchargemap.org, så att den försvinner för alla.
+     */
+    static final List<String[]> BORTTAGNA = List.<String[]>of(
+            new String[]{"borgmästaregatan", "kungsbacka"}   // ombyggt, laddarna borta (Robert, 2026-12-21)
+    );
+
+    static boolean borttagen(StationDto s) {
+        String namn = s.name() == null ? "" : s.name().toLowerCase();
+        String allt = namn + " " + (s.address() == null ? "" : s.address().toLowerCase());
+        for (String[] b : BORTTAGNA)
+            if (namn.contains(b[0]) && allt.contains(b[1])) return true;
+        return false;
     }
 
     @SuppressWarnings("unchecked")
