@@ -77,8 +77,8 @@ public class OperatorPriceService {
         // Betalplattform utan eget publikt kWh-pris — baserat på Mer-DC 6 kr/kWh
         // via Easypark + 15 % serviceavgift (Small-planen). Tillagd 2026-07-15.
         PRICES.put("easypark",    "~6,90 kr/kWh");
-        PRICES.put("e.on",        "~4,75 kr/kWh");
-        PRICES.put("eon",         "~4,75 kr/kWh");
+        PRICES.put("e.on",        "~5,59 kr/kWh"); // E.ON Drive under 100 kW; 100-400 kW från 6,19 (priskoll 2026-11-30, var 4,75)
+        PRICES.put("eon",         "~5,59 kr/kWh");
         PRICES.put("clever",      "~3,99 kr/kWh");
         PRICES.put("chargenode",            "~5,00 kr/kWh");
         PRICES.put("p-hus kungsgatan 6",    "~5,00 kr/kWh");
@@ -91,7 +91,7 @@ public class OperatorPriceService {
         // så ett tal här vore en gissning. Utan siffror räknas raden aldrig in i snittet.
         PRICES.put("virta",               "Ägaren sätter priset – se Virta-appen");
         PRICES.put("preem",               "~3,49 kr/kWh");
-        PRICES.put("st1",                 "~3,49 kr/kWh");
+        PRICES.put("st1",                 "~5,54 kr/kWh"); // priskoll 2026-11-30, var 3,49
     }
 
     /** Hämtar nattrutinens belagda priser från CarAdvice. Första gången en minut efter uppstart. */
