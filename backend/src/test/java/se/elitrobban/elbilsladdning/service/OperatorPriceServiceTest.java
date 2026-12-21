@@ -170,4 +170,23 @@ class OperatorPriceServiceTest {
         service.tillampa(priser("[{\"natverk\":\"lidl\",\"pris\":\"~2,49 kr/kWh\"}]"));
         assertThat(service.billigast().kr()).isEqualTo(2.49);
     }
+
+    @Test
+    void platsprisGarForeNatverketOchVisarNarDetSags() throws Exception {
+        int n = service.tillampaPlatser(priser("""
+                [{"plats":"sankt gertrudsgatan","pris":"~5,23 kr/kWh","kontrollerad":"2026-12-21","gammal":false},
+                 {"plats":"p-hus","pris":"~5,00 kr/kWh","kontrollerad":"2026-12-21"},
+                 {"plats":"kungsmässan","pris":"billigt","kontrollerad":"2026-12-21"}]"""));
+        assertThat(n).isEqualTo(1);
+        assertThat(service.getApproxPrice("ChargeNode", "Kungsbacka - Sankt Gertrudsgatan 4"))
+                .isEqualTo("~5,23 kr/kWh · sett 21 dec, platsägaren ändrar priset");
+        assertThat(service.getApproxPrice("IONITY", "Kungsbacka E6")).doesNotContain("sett");
+    }
+
+    @Test
+    void gammaltPlatsprisSagsUt() throws Exception {
+        service.tillampaPlatser(priser("""
+                [{"plats":"sankt gertrudsgatan","pris":"~5,23 kr/kWh","kontrollerad":"2026-10-01","gammal":true}]"""));
+        assertThat(service.getApproxPrice(null, "Sankt Gertrudsgatan")).endsWith("(gammal uppgift)");
+    }
 }

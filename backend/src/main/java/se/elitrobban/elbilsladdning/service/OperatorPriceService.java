@@ -43,6 +43,15 @@ public class OperatorPriceService {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ObjectMapper json = new ObjectMapper();
 
+    /**
+     * Priser för enskilda stationer från CarAdvice {@code GET /api/platspriser} (sedan 2026-12-21):
+     * nyckel = en bit av stationens namn, värde = priset med datum, som "~5,23 kr/kWh · kollat
+     * 21 dec 2026". De går före nätverkspriserna. Hos ChargeNode sätter varje platsägare sitt eget
+     * pris, så ett nätverkspris vore en gissning; de här har Robert läst av själv. Räknas inte in i
+     * riksgenomsnittet, eftersom de gäller en plats och inte ett nätverk.
+     */
+    private volatile LinkedHashMap<String, String> platser = new LinkedHashMap<>();
+
     /** Priserna som gäller just nu: reserven, med CarAdvice uppdateringar ovanpå. */
     private volatile LinkedHashMap<String, String> aktuella = new LinkedHashMap<>(PRICES);
 
@@ -73,7 +82,6 @@ public class OperatorPriceService {
         PRICES.put("clever",      "~3,99 kr/kWh");
         PRICES.put("chargenode",            "~5,00 kr/kWh");
         PRICES.put("p-hus kungsgatan 6",    "~5,00 kr/kWh");
-        PRICES.put("sankt gertrudsgatan",   "~5,23 kr/kWh"); // ChargeNode, Kungsbacka - uppgift från Robert 2026-12-21
         PRICES.put("kungsmässan",           "~5,00 kr/kWh");
         PRICES.put("bissmarksgatan",        "~4,75 kr/kWh");
         PRICES.put("borgmästaregatan",      "~4,75 kr/kWh");
@@ -99,6 +107,49 @@ public class OperatorPriceService {
         } catch (Exception e) {
             log.warn("Kunde inte hämta laddpriser från CarAdvice ({}), förra listan står kvar", e.getMessage());
         }
+        try {
+            HttpRequest req = HttpRequest.newBuilder(URI.create(caradviceUrl + "/api/platspriser"))
+                    .timeout(Duration.ofSeconds(20)).GET().build();
+            HttpResponse<String> svar = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (svar.statusCode() != 200) throw new IllegalStateException("HTTP " + svar.statusCode());
+            int n = tillampaPlatser(json.readTree(svar.body()).path("priser"));
+            if (n > 0) log.info("Platspriser: {} stationer från CarAdvice", n);
+        } catch (Exception e) {
+            log.warn("Kunde inte hämta platspriser från CarAdvice ({}), förra listan står kvar", e.getMessage());
+        }
+    }
+
+    private static final String[] MANAD = {"jan", "feb", "mars", "april", "maj", "juni", "juli", "aug", "sep", "okt", "nov", "dec"};
+
+    /**
+     * Platspriserna med datum i etiketten. Samma vakter som nätverkspriserna utom hoppvakten, som
+     * inte har någon reserv att mäta mot. Ett pris äldre än CarAdvice gräns får "kan ha ändrats".
+     *
+     * @return antal platser som tillämpades
+     */
+    int tillampaPlatser(JsonNode priser) {
+        LinkedHashMap<String, String> ny = new LinkedHashMap<>();
+        for (JsonNode p : priser) {
+            String plats = p.path("plats").asString("").trim().toLowerCase();
+            String pris = p.path("pris").asString("").trim();
+            String fel = plats.length() < 6 ? "för kort platsnamn" : fel(plats, pris);
+            java.time.LocalDate datum;
+            try {
+                datum = java.time.LocalDate.parse(p.path("kontrollerad").asString(""));
+            } catch (Exception e) {
+                fel = "kontrollerad-datum";
+                datum = null;
+            }
+            if (fel != null) {
+                log.warn("Platspris för {} avvisat ({}): {}", plats, fel, pris);
+                continue;
+            }
+            String etikett = pris + " · sett " + datum.getDayOfMonth() + " " + MANAD[datum.getMonthValue() - 1] + ", platsägaren ändrar priset"
+                    + (p.path("gammal").asBoolean(false) ? " (gammal uppgift)" : "");
+            ny.put(plats, etikett);
+        }
+        platser = ny;
+        return ny.size();
     }
 
     /**
@@ -144,9 +195,20 @@ public class OperatorPriceService {
      * Returns null if neither matches a known network.
      */
     public String getApproxPrice(String operator, String stationName) {
+        String plats = platsPris(stationName);
+        if (plats != null) return plats;
         String price = matchIn(operator);
         if (price == null) price = matchIn(stationName);
         return price;
+    }
+
+    private String platsPris(String stationName) {
+        if (stationName == null || stationName.isBlank()) return null;
+        String lower = stationName.toLowerCase();
+        for (Map.Entry<String, String> e : platser.entrySet()) {
+            if (lower.contains(e.getKey())) return e.getValue();
+        }
+        return null;
     }
 
     private String matchIn(String text) {
