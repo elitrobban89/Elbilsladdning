@@ -196,6 +196,56 @@
   const HEMMA_KR_PER_KWH = 2.0;
 
   /**
+   * Parkeringen kommer ovanpå laddpriset (2026-12-21). I ett parkeringshus betalar man för platsen
+   * medan bilen laddar, och på en 11 kW-laddare blir det flera timmar: med 5 kr/tim kan
+   * parkeringen bli en stor del av kostnaden. Vid ett köpcentrum är parkeringen ofta gratis en tid.
+   *
+   * Källorna har inga parkeringsuppgifter, så det här läses ur stationens namn och adress.
+   * KANDA_PARKERINGAR har platser där vi vet villkoren; de går före de allmänna reglerna.
+   *
+   * @return {{text: string, avgift: boolean}|null}
+   */
+  const KANDA_PARKERINGAR = [
+    { ord: "kungsmässan", text: "Gratis parkering ca 3 tim (köpcentrum)", avgift: false }
+  ];
+  const PHUS_KR_PER_TIM = 5;   // vanlig timtaxa i p-hus i mindre städer; visas alltid som exempel
+  function parkeringFor(s) {
+    const text = ((s && s.name) || "") + " " + ((s && s.address) || "");
+    const lower = text.toLowerCase();
+    const kand = KANDA_PARKERINGAR.find(k => lower.includes(k.ord));
+    if (kand) return { text: kand.text, avgift: kand.avgift };
+    if (/\b(p-hus|phus|p-däck|parkeringshus|parkeringsdäck|garage)\b/.test(lower))
+      return { text: "Parkeringsavgift tillkommer", avgift: true };
+    if (/(köpcentrum|köpcenter|galleria|handelsplats|shopping|outlet|\bikea\b|\blidl\b|\bwillys\b|ica maxi|coop forum|\bmax\b)/.test(lower))
+      return { text: "Parkeringen är ofta gratis en tid – se skyltningen", avgift: false };
+    return null;
+  }
+
+  // Vad parkeringen ungefär kostar medan bilen laddar 20→80 %, vid PHUS_KR_PER_TIM. Null utan bil.
+  function parkeringUnderLaddning(s, car) {
+    const p = parkeringFor(s);
+    if (!p || !p.avgift || !car?.batteryKwh || !(s.maxEffKw > 0)) return null;
+    const isDC = String(s.connectorType || "").includes("DC");
+    const kw = isDC ? Math.min(s.maxEffKw, car.maxDcKw || s.maxEffKw) : Math.min(s.maxEffKw, car.maxAcKw || 11);
+    const tim = car.batteryKwh * 0.6 / kw / (isDC ? 0.75 : 1);   // DC går långsammare mot 80 %
+    return { tim: Math.max(0.25, Math.round(tim * 4) / 4), kr: Math.round(Math.max(0.25, tim) * PHUS_KR_PER_TIM) };
+  }
+
+  function parkeringTag(s, car) {
+    const p = parkeringFor(s);
+    if (!p) return "";
+    const u = parkeringUnderLaddning(s, car);
+    const tid = u ? (u.tim < 1 ? Math.round(u.tim * 60) + " min" : String(u.tim).replace(".", ",") + " tim") : "";
+    const titel = p.avgift
+      ? "Parkeringshus tar betalt för platsen medan bilen laddar." + (u ? ` Med ${PHUS_KR_PER_TIM} kr/tim blir ${tid} laddning (20→80 %) ca ${u.kr} kr extra.` : "")
+      : "Kontrollera skyltningen på plats.";
+    const farg = p.avgift ? "245,158,11" : "34,197,94";
+    return `<span class="ev-park-tag" title="${titel}" style="font-size:.72rem;padding:2px 7px;border-radius:5px;` +
+      `color:rgba(${farg},0.95);border:1px solid rgba(${farg},0.3);background:rgba(${farg},0.08)">` +
+      `🅿️ ${p.text}${u ? ` · ~${u.kr} kr vid ${PHUS_KR_PER_TIM} kr/tim` : ""}</span>`;
+  }
+
+  /**
    * Tolkar ett laddpris från OpenChargeMap, som är fritext och inte ett belopp.
    *
    * {@code varEur} finns för att stationskorten visar det omräknade priset i stället för
@@ -1139,7 +1189,8 @@
         iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -15]
       });
       const price = s.chargepricePerKwh || s.usageCost || "okänt pris";
-      const popup = `<b>${s.name}</b><br>⚡ ${Math.round(s.maxEffKw)} kW · ${s.connectorType}<br>📍 ${s.distanceKm.toFixed(1)} km bort<br>💰 ${price}`;
+      const park = parkeringFor(s);
+      const popup = `<b>${s.name}</b><br>⚡ ${Math.round(s.maxEffKw)} kW · ${s.connectorType}<br>📍 ${s.distanceKm.toFixed(1)} km bort<br>💰 ${price}${park ? `<br>🅿️ ${park.text}` : ""}`;
       evMapMarkers.push(L.marker([s.lat, s.lon], { icon }).addTo(evMap).bindPopup(popup));
     });
     // Alla laddarna ska synas, inte bara kvarteret man står i.
@@ -2731,6 +2782,7 @@
           : timeMin < 60 ? `~${timeMin} min`
           : `~${Math.floor(timeMin/60)} tim ${timeMin % 60} min`;
       const timeTag    = timeStr ? `<span class="ev-time-tag">⏱ ${timeStr} (20→80%)</span>` : "";
+      const parkTag    = parkeringTag(s, car);
 
       const _appEl = document.querySelector('.ev-app') || document.getElementById('ev-output');
       const isMob = (_appEl ? _appEl.offsetWidth : window.innerWidth) <= 600;
@@ -2751,7 +2803,7 @@
                     ${opTag}
                     <span class="ev-dist" style="font-size:.73rem;font-weight:700;color:var(--muted);">${s.distanceKm.toFixed(1)} km</span>
                     ${priceBadgeMob}
-                    ${connTag}${timeTag}
+                    ${connTag}${timeTag}${parkTag}
                     <button class="ev-fav-btn${favClass}" data-lat="${s.lat}" data-lon="${s.lon}" title="${favTitle}" style="margin-left:auto;">♥</button>
                   </div>
                 </div>
@@ -2779,6 +2831,7 @@
                 ${opTag}
                 ${connTag}
                 ${timeTag}
+                ${parkTag}
               </div>
             </div>
           </div>`;
