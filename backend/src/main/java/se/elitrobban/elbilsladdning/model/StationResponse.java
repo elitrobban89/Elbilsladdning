@@ -15,6 +15,9 @@ import java.util.List;
  *                  alla fem närmaste AC-laddare, och kalkylatorn skrev "Ingen DC-station
  *                  hittad" fast snabbladdare fanns 1,6 km bort (2026-09-27). null om ingen finns.
  *
+ * @param kandidater alla laddare i sökområdet som har ett pris, närmaste och snabbladdarna,
+ *                   för appens tre förslag. Se ChargingController.kandidater.
+ *
  * @author Robert Andersson Kopler
  */
 public record StationResponse(
@@ -24,5 +27,6 @@ public record StationResponse(
         String funFact,
         String carFact,
         String sourceError,
-        StationDto nearestDc
+        StationDto nearestDc,
+        List<StationDto> kandidater
 ) {}

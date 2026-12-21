@@ -123,6 +123,30 @@ class ChargingControllerTest {
            .andExpect(jsonPath("$.nearestDc.name").value("Snabbladdaren"));
     }
 
+    /** Förslagen behöver laddarna utanför de fem visade, med pris ur operatörstabellen. Utan pris kommer de inte med. */
+    @Test
+    void kandidaternaHarSnabbladdarnaUtanforDeFemMedPris() throws Exception {
+        StationDto ac = new StationDto("P-huset", "", 0.2, 57.5, 12.07, 11, 11, "Type 2 (AC)", "", "", null, 2, "1");
+        StationDto ck = new StationDto("Circle K Kungsbacka", "", 3.9, 57.5, 12.1, 150, 400, "CCS Combo 2 (DC)", "Circle K", "", null, 4, "2");
+        StationDto okand = new StationDto("BRF Laddaren", "", 4.5, 57.5, 12.1, 50, 50, "CCS Combo 2 (DC)", "Lokal BRF", "", null, 1, "3");
+        when(carSpecService.getCars()).thenReturn(CARS);
+        when(ocm.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(ac));
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any())).thenReturn(List.of(ck, okand));
+        when(nobil.getStations(anyDouble(), anyDouble())).thenReturn(List.of());
+        when(groq.recommend(any(), any(), any())).thenReturn(new GroqService.GroqResult("", ""));
+        when(operatorPrices.getApproxPrice("", "P-huset")).thenReturn("~5,00 kr/kWh");
+        when(operatorPrices.getApproxPrice("Circle K", "Circle K Kungsbacka")).thenReturn("~6,69 kr/kWh");
+
+        mvc.perform(get("/api/stations")
+                .header("CF-Connecting-IP", "10.9.9.12")
+                .param("lat", "57.49").param("lon", "12.07").param("carIndex", "0"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$.stations.length()").value(1))
+           .andExpect(jsonPath("$.kandidater.length()").value(2))
+           .andExpect(jsonPath("$.kandidater[1].name").value("Circle K Kungsbacka"))
+           .andExpect(jsonPath("$.kandidater[1].chargepricePerKwh").value("~6,69 kr/kWh"));
+    }
+
     /**
      * NOBIL bidrar bara med antalet kontakter per station. Före 2026-08-30 låg båda källorna
      * i ETT try, så ett NOBIL-fel tömde OCM:s stationslista och svaret blev noll stationer

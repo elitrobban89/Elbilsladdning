@@ -1966,6 +1966,12 @@
     .catch(() => {})
     .finally(() => renderTipsOnly());
 
+  // Nätverkens abonnemang (Recharge Move m.fl.) ur CarAdvice nattrutin, för laddförslagen.
+  fetch(CARADVICE + "/api/laddpriser")
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && Array.isArray(d.priser)) { state.natverkspriser = d.priser; if (state.lastData) renderStationer(); } })
+    .catch(() => {});
+
   fetch(BILRESA_API + "/api/electricity-price?zone=alla")
     .then(r => (r.ok ? r.json() : null))
     .then(d => { if (d && Array.isArray(d.zones) && d.zones.length >= 2) { state.elzoner = d.zones; evElprisRemsa(); } })
@@ -2638,6 +2644,76 @@
     });
   }
 
+  /**
+   * Tre laddförslag överst i stationslistan (2026-12-21), i stället för "Närmaste snabbladdare".
+   * Hemmaladdningstipset står kvar under dem. Förslagen:
+   *  - 💰 Mest prisvärd: lägst kostnad för 20→80 % MED parkeringen. En AC-laddare i ett p-hus kan
+   *    bli dyrare än en vid köpcentrum där parkeringen är gratis, fast kWh-priset är lägre.
+   *  - ⚡ Snabbladdning: billigaste DC-laddaren (50 kW och uppåt), när det måste gå fortare.
+   *  - 🚀 Ultrasnabb: billigaste laddaren på 200 kW och uppåt (Circle K, IONITY ...).
+   * Samma station visas bara en gång. Underlaget är backendens kandidater: alla laddare i
+   * sökområdet som har ett pris, inte bara de fem i listan. Laddare utan pris och "gratis för
+   * kunder" räknas inte, eftersom vi inte vet vad de kostar.
+   */
+  function laddForslag(data, car) {
+    const kand = (data.kandidater && data.kandidater.length) ? data.kandidater : (data.stations || []);
+    const kwh = car && car.batteryKwh ? car.batteryKwh * 0.6 : 40;
+    const rader = kand.map(s => {
+      const pris = tolkaLaddpris(s.chargepricePerKwh || s.usageCost);
+      if (pris.gratis || !(pris.krPerKwh > 0)) return null;
+      const u = parkeringUnderLaddning(s, car);
+      const dc = String(s.connectorType || "").includes("DC");
+      return { s, kr: pris.krPerKwh, park: u ? u.kr : 0, total: Math.round(kwh * pris.krPerKwh + (u ? u.kr : 0)), dc, kw: Math.max(s.stationKw || 0, s.maxEffKw || 0) };
+    }).filter(Boolean);
+    const tagna = new Set(), ut = [];
+    const valj = (lista, nyckel, mall) => {
+      const r = lista.filter(x => !tagna.has(x.s.name)).sort((a, b) => a[nyckel] - b[nyckel] || a.s.distanceKm - b.s.distanceKm)[0];
+      if (!r) return;
+      tagna.add(r.s.name);
+      ut.push(Object.assign({ s: r.s, rad: r, kwh }, mall));
+    };
+    valj(rader, "total", { ikon: "💰", rubrik: "Mest prisvärd · laddning + parkering" });
+    valj(rader.filter(r => r.dc && r.kw >= 50), "kr", { ikon: "⚡", rubrik: "Snabbladdning · billigast" });
+    valj(rader.filter(r => r.dc && r.kw >= 200), "kr", { ikon: "🚀", rubrik: "Ultrasnabb · 200 kW och uppåt" });
+    return ut;
+  }
+
+  /** Nätverkets abonnemang ur nattrutinens lista, om stationen hör till ett nätverk som har ett. */
+  function abonnemangFor(s) {
+    const text = ((s.operator || "") + " " + (s.name || "")).toLowerCase();
+    const p = (state.natverkspriser || []).find(x => x && x.abonnemang && x.natverk && text.includes(String(x.natverk).toLowerCase()));
+    return p ? p.abonnemang : null;
+  }
+
+  function forslagKort(f) {
+    const s = f.s, url = operatorUrl(s.operator) || operatorUrl(s.name);
+    const nm = s.name.length > 42 ? s.name.slice(0, 40) + "…" : s.name;
+    const kw = Math.round(Math.max(s.stationKw || 0, s.maxEffKw || 0));
+    const pris = s.chargepricePerKwh || s.usageCost || "";
+    const delar = [s.distanceKm.toFixed(1) + " km bort", s.connectorType];
+    if (pris) delar.push(esc(pris));
+    let kostnad = "";
+    if (f.rad) {
+      const park = parkeringFor(s);
+      kostnad = "20→80 % ~" + f.rad.total + " kr"
+        + (f.rad.park ? " varav parkering ~" + f.rad.park + " kr" : park && !park.avgift ? " · 🅿️ " + esc(park.text) : "");
+      const ab = abonnemangFor(s), abKr = ab ? tolkaLaddpris(ab.pris).krPerKwh : null;
+      if (ab && abKr && abKr < f.rad.kr)
+        kostnad += " · med " + esc(ab.namn) + " " + String(abKr.toFixed(2)).replace(".", ",") + " kr/kWh (" + ab.manad + " kr/mån): ~" + Math.round(f.kwh * abKr) + " kr";
+    }
+    return `
+        <div class="ev-fast-highlight">
+          <div class="ev-fast-highlight-icon">${f.ikon}</div>
+          <div class="ev-fast-highlight-body">
+            <div class="ev-fast-highlight-label">${f.rubrik}</div>
+            <div class="ev-fast-highlight-title">${esc(nm)} · ${kw} kW</div>
+            <div class="ev-fast-highlight-sub">${delar.join(" · ")}</div>
+            ${kostnad ? `<div class="ev-fast-highlight-sub" style="margin-top:2px;opacity:.9">${kostnad}</div>` : ""}
+          </div>
+          ${url ? `<a class="ev-fast-highlight-link" href="${url}" target="_blank" rel="noopener">Se priser →</a>` : ""}
+        </div>`;
+  }
+
   /** Laddstationerna nära dig, AI-rekommendationen och favoriterna, under "Planera rutt". */
   function renderStationer() {
     const ut = evRuttpanel().querySelector('#ev-nara-ut'), data = state.lastData;
@@ -2664,26 +2740,15 @@
     let html = "";
     let stationsHtml = "";
 
-    const fastDC = stations
-      .filter(s => s.maxEffKw >= 50 && s.connectorType.includes("DC"))
-      .sort((a, b) => a.distanceKm - b.distanceKm)[0];
-
-    if (fastDC) {
-      const url  = operatorUrl(fastDC.operator);
-      const dist = fastDC.distanceKm.toFixed(1);
-      const kw   = Math.round(fastDC.maxEffKw);
-      const nm   = fastDC.name.length > 42 ? fastDC.name.slice(0,40)+"…" : fastDC.name;
-      const pris = fastDC.chargepricePerKwh || "";
-      stationsHtml += `
-        <div class="ev-fast-highlight">
-          <div class="ev-fast-highlight-icon">⚡</div>
-          <div class="ev-fast-highlight-body">
-            <div class="ev-fast-highlight-label">Närmaste snabbladdare</div>
-            <div class="ev-fast-highlight-title">${nm} · ${kw} kW</div>
-            <div class="ev-fast-highlight-sub">${dist} km bort · ${fastDC.connectorType}${pris ? " · " + pris : ""}</div>
-          </div>
-          ${url ? `<a class="ev-fast-highlight-link" href="${url}" target="_blank" rel="noopener">Se priser →</a>` : ""}
-        </div>`;
+    const car0 = state.carIndex !== null ? state.cars[state.carIndex] : null;
+    const forslag = laddForslag(data, car0);
+    if (forslag.length) {
+      stationsHtml += '<div class="ev-forslag" style="display:grid;gap:8px;margin-bottom:12px;">' + forslag.map(forslagKort).join("") + '</div>';
+    } else {
+      const fastDC = stations
+        .filter(s => s.maxEffKw >= 50 && s.connectorType.includes("DC"))
+        .sort((a, b) => a.distanceKm - b.distanceKm)[0] || data.nearestDc;
+      if (fastDC) stationsHtml += forslagKort({ ikon: "⚡", rubrik: "Närmaste snabbladdare", s: fastDC });
     }
 
     if (state.sort === "price") {

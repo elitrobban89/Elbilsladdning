@@ -240,6 +240,11 @@ public class ChargingController {
         // Step 1: OCM + NOBIL in parallel — independent data sources
         var ocmFuture   = CompletableFuture.supplyAsync(() -> ocm.findNearby(lat, lon, car), IO_POOL);
         var nobilFuture = CompletableFuture.supplyAsync(() -> nobil.getStations(lat, lon), IO_POOL);
+        // Snabbladdarna inom 15 km, för förslagen (kandidater) och närmaste DC. De 15 närmaste
+        // laddarna mitt i en stad är oftast AC, och då kom aldrig en snabbladdare med.
+        var dcFuture = car.maxDcKw() > 0
+                ? CompletableFuture.supplyAsync(() -> ocm.findNearbyDc(lat, lon, car), IO_POOL)
+                : CompletableFuture.completedFuture(List.<StationDto>of());
 
         // De två källorna bär OLIKA VIKT och måste därför fångas var för sig. OCM är
         // stationslistan; NOBIL bidrar bara med antalet kontakter per station. Med ett
@@ -317,19 +322,42 @@ public class ChargingController {
         // Närmaste DC-station ur HELA listan - de fem ovan kan alla vara AC-laddare, och då
         // hade laddtidskalkylatorn inget att räkna mot (se StationResponse.nearestDc).
         // Är alla i listan långsamma frågas källan en gång till, bara efter snabbladdare.
-        StationDto dc = narmasteDc(allStations);
-        if (dc == null && sourceError == null && car.maxDcKw() > 0) {
+        List<StationDto> dcLista = List.of();
+        if (sourceError == null) {
             try {
-                dc = narmasteDc(CompletableFuture.supplyAsync(() -> ocm.findNearbyDc(lat, lon, car), IO_POOL)
-                        .get(KALLA_TAK_S, TimeUnit.SECONDS));
+                List<StationDto> svar = dcFuture.get(KALLA_TAK_S, TimeUnit.SECONDS);
+                if (svar != null) dcLista = svar;
             } catch (Exception e) {
+                dcFuture.cancel(true);
                 log.warn("Sökningen efter snabbladdare gav inget svar ({}): {}", e.getClass().getSimpleName(), e.getMessage());
             }
         }
+        StationDto dc = narmasteDc(allStations);
+        if (dc == null) dc = narmasteDc(dcLista);
         StationDto nearestDc = medPris(dc, stations, operatorPrices::getApproxPrice);
 
         return ResponseEntity.ok(new StationResponse(car.name(), stations, groqResult.recommendation(),
-                                                    groqResult.funFact(), buildCarFact(car), sourceError, nearestDc));
+                                                    groqResult.funFact(), buildCarFact(car), sourceError, nearestDc,
+                                                    kandidater(allStations, dcLista, stations, operatorPrices::getApproxPrice)));
+    }
+
+    /**
+     * Alla laddare i sökområdet med pris, för appens tre förslag (2026-12-21): mest prisvärd med
+     * parkeringen inräknad, billigaste snabbladdaren och billigaste ultrasnabba. De fem visade
+     * räcker inte: Kungsmässan och snabbladdarna vid E6 i Kungsbacka låg utanför dem. Priset
+     * kommer ur operatörstabellen och platspriserna; de fem visade har redan sitt berikade pris.
+     * Inga extra anrop till Chargeprice, som har en demonyckel.
+     */
+    static List<StationDto> kandidater(List<StationDto> nara, List<StationDto> dc, List<StationDto> visade,
+                                       java.util.function.BiFunction<String, String, String> operatorPris) {
+        Map<String, StationDto> ut = new java.util.LinkedHashMap<>();
+        for (List<StationDto> lista : List.of(nara, dc))
+            for (StationDto s : lista) {
+                if (s == null || s.name() == null) continue;
+                String nyckel = s.name() + "|" + Math.round(s.distanceKm() * 100);
+                if (!ut.containsKey(nyckel)) ut.put(nyckel, medPris(s, visade, operatorPris));
+            }
+        return ut.values().stream().filter(s -> s.bestPrice() != null).limit(30).toList();
     }
 
     static StationDto narmasteDc(List<StationDto> alla) {
