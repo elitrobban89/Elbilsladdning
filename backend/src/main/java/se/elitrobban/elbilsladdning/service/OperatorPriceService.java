@@ -73,6 +73,7 @@ public class OperatorPriceService {
         PRICES.put("clever",      "~3,99 kr/kWh");
         PRICES.put("chargenode",            "~5,00 kr/kWh");
         PRICES.put("p-hus kungsgatan 6",    "~5,00 kr/kWh");
+        PRICES.put("sankt gertrudsgatan",   "~5,23 kr/kWh"); // ChargeNode, Kungsbacka - uppgift från Robert 2026-12-21
         PRICES.put("kungsmässan",           "~5,00 kr/kWh");
         PRICES.put("bissmarksgatan",        "~4,75 kr/kWh");
         PRICES.put("borgmästaregatan",      "~4,75 kr/kWh");
