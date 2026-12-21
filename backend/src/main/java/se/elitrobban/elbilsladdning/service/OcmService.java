@@ -67,7 +67,34 @@ public class OcmService {
             StationDto dto = parse(s, car, allowed);
             if (dto != null && !borttagen(dto)) result.add(dto);
         }
+        laggTillSaknade(result, lat, lon, radiusKm, car);
         return result;
+    }
+
+    /**
+     * Snabbladdare som finns men saknas i OpenChargeMap. Kungsbacka Supercharger (Tesla, öppen för
+     * alla elbilar) står i OCM bara som fyra 11 kW-uttag på samma adress, inlästa från NOBIL, så
+     * appen visste inte att det fanns 250 kW där (2026-12-21). Läggs till när de ligger inom
+     * sökradien och bilen har CCS. Kommer stationen med i OCM sedan läggs den inte till två gånger.
+     * Rapportera till openchargemap.org, så att den kommer med för alla.
+     */
+    record Saknad(String namn, String adress, double lat, double lon, double kw, String operator, int uttag) {}
+
+    static final List<Saknad> SAKNADE = List.of(
+            new Saknad("Kungsbacka Supercharger", "Hantverksgatan 27, Kungsbacka", 57.48016, 12.08078, 250, "Tesla", 18)
+    );
+
+    static void laggTillSaknade(List<StationDto> result, double lat, double lon, int radiusKm, CarSpec car) {
+        if (car == null || car.connectors() == null || !car.connectors().contains("ccs")) return;
+        for (Saknad m : SAKNADE) {
+            double avst = NobilService.distanceKm(lat, lon, m.lat(), m.lon());
+            if (avst > radiusKm) continue;
+            boolean finns = result.stream().anyMatch(r -> r.connectorType() != null && r.connectorType().contains("DC")
+                    && NobilService.distanceKm(r.lat(), r.lon(), m.lat(), m.lon()) < 0.3);
+            if (finns) continue;
+            result.add(new StationDto(m.namn(), m.adress(), avst, m.lat(), m.lon(),
+                    Math.min(m.kw(), car.maxKwForType("ccs")), m.kw(), "CCS Combo 2 (DC)", m.operator(), "", null, m.uttag(), null));
+        }
     }
 
     /**
