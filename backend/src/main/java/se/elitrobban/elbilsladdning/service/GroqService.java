@@ -68,6 +68,10 @@ public class GroqService {
     @Autowired(required = false)
     private KopradService koprad;
 
+    /** CarAdvice expertinsikter som liknar frågan (vektorsökning). Valfri som ovan. */
+    @Autowired(required = false)
+    private ExpertinsiktService expertinsikter;
+
     public record GroqResult(String recommendation, String funFact) {}
 
     public boolean isQuotaExceeded() {
@@ -146,6 +150,10 @@ public class GroqService {
             String kop = koprad.block(senasteAnvandarrader(history), cars,
                     begagnatpris == null ? Map.of() : begagnatpris.visbara());
             if (!kop.isEmpty()) sysPrompt += "\n\n" + kop;
+        }
+        if (expertinsikter != null) {
+            String ins = expertinsikter.block(senasteAnvandarrader(history));
+            if (!ins.isEmpty()) sysPrompt += "\n\n" + ins;
         }
         if (stationContext != null && !stationContext.isBlank())
             sysPrompt += "\n\nKontext från appen (vald bil, kalkyl, elpris och laddstationer):\n" + stationContext;
