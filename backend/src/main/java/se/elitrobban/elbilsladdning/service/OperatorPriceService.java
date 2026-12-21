@@ -61,17 +61,17 @@ public class OperatorPriceService {
     static {
         PRICES.put("ionity",         "~6,96 kr/kWh");
         PRICES.put("allego",         "~6,50 kr/kWh");
-        PRICES.put("eviny",          "~3,99 kr/kWh");
+        PRICES.put("eviny",          "~6,49 kr/kWh"); // eviny.se/se, "Snabbladdning" Sverige (2026-12-21, var 3,99)
         PRICES.put("nima",           "~5,99 kr/kWh");
         PRICES.put("northe",         "~5,20 kr/kWh");
         PRICES.put("hedin",          "~5,20 kr/kWh");
         PRICES.put("kungsbacka volvo","~6,35 kr/kWh");
         PRICES.put("tesla",          "~4,50 kr/kWh");
-        PRICES.put("vattenfall",  "~3,49 kr/kWh");
-        PRICES.put("incharge",    "~3,49 kr/kWh");
+        PRICES.put("vattenfall",  "~5,95 kr/kWh"); // InCharge dagtaxa 06-24 (2026-12-21, var 3,49; natt 00-06 lägre)
+        PRICES.put("incharge",    "~5,95 kr/kWh");
         PRICES.put("recharge",    "~6,49 kr/kWh"); // rechargeinfra.com/se/priser 2026-12-21, DC utan abonnemang (laddarna vid McDonald's)
-        PRICES.put("circle k",    "~5,99 kr/kWh");
-        PRICES.put("circlek",     "~5,99 kr/kWh");
+        PRICES.put("circle k",    "~6,69 kr/kWh"); // circlek.se, Drop-In/kort DC (2026-12-21)
+        PRICES.put("circlek",     "~6,69 kr/kWh");
         PRICES.put("bee",         "~3,29 kr/kWh");
         PRICES.put("mer",         "~6,24 kr/kWh");
         // Betalplattform utan eget publikt kWh-pris — baserat på Mer-DC 6 kr/kWh
