@@ -13,6 +13,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OperatorPriceServiceTest {
 
     private final OperatorPriceService service = new OperatorPriceService();
+    private static final String TESLA_DAG = "~6,10 kr/kWh kl 09–20 · kl 00–09 3,30 · kl 20–24 4,80 · Tesla Member 4,50 (+125 kr/mån)";
+
+    {   // 13:00 i Stockholm: dagpriset
+        service.sattKlocka(java.time.Clock.fixed(java.time.Instant.parse("2026-12-21T12:00:00Z"), java.time.ZoneId.of("Europe/Stockholm")));
+    }
 
     @Test
     void matcharOperatorSkiftlagesokansligt() {
@@ -22,7 +27,7 @@ class OperatorPriceServiceTest {
     @Test
     void fallerTillbakaPaStationsnamn() {
         assertThat(service.getApproxPrice("Okänd operatör AB", "Tesla Supercharger Halmstad"))
-                .isEqualTo("~4,50 kr/kWh");
+                .isEqualTo(TESLA_DAG);
     }
 
     @Test
@@ -141,7 +146,7 @@ class OperatorPriceServiceTest {
         assertThat(n).isEqualTo(1);
         assertThat(service.getApproxPrice("IONITY GmbH", null)).isEqualTo("~6,49 kr/kWh");
         // resten står kvar på reserven
-        assertThat(service.getApproxPrice("Tesla", null)).isEqualTo("~4,50 kr/kWh");
+        assertThat(service.getApproxPrice("Tesla", null)).isEqualTo(TESLA_DAG);
     }
 
     @Test
@@ -154,7 +159,7 @@ class OperatorPriceServiceTest {
         // 0,69 är under golvet, 29,90 över taket, "se appen" inget pris, 12,00 ett hopp på 92 %
         assertThat(service.getApproxPrice("IONITY", null)).isEqualTo("~6,96 kr/kWh");
         assertThat(service.getApproxPrice("Lidl", null)).isEqualTo("~5,80 kr/kWh");
-        assertThat(service.getApproxPrice("Tesla", null)).isEqualTo("~4,50 kr/kWh");
+        assertThat(service.getApproxPrice("Tesla", null)).isEqualTo(TESLA_DAG);
         assertThat(service.getApproxPrice("Mer", null)).isEqualTo("~6,24 kr/kWh");
     }
 
@@ -188,5 +193,15 @@ class OperatorPriceServiceTest {
         service.tillampaPlatser(priser("""
                 [{"plats":"sankt gertrudsgatan","pris":"~5,23 kr/kWh","kontrollerad":"2026-10-01","gammal":true}]"""));
         assertThat(service.getApproxPrice(null, "Sankt Gertrudsgatan")).endsWith("(gammal uppgift)");
+    }
+
+    @Test
+    void teslasPrisFoljerKlockan() {
+        assertThat(service.getApproxPrice("Tesla", "Tesla Supercharger Kungsbacka")).isEqualTo(TESLA_DAG);
+        service.sattKlocka(java.time.Clock.fixed(java.time.Instant.parse("2026-12-21T02:30:00Z"), java.time.ZoneId.of("Europe/Stockholm")));
+        assertThat(service.getApproxPrice("Tesla", null))
+                .isEqualTo("~3,30 kr/kWh kl 00–09 · kl 09–20 6,10 · kl 20–24 4,80 · Tesla Member 2,40 (+125 kr/mån)");
+        service.sattKlocka(java.time.Clock.fixed(java.time.Instant.parse("2026-12-21T21:00:00Z"), java.time.ZoneId.of("Europe/Stockholm")));
+        assertThat(service.getApproxPrice("Tesla", null)).startsWith("~4,80 kr/kWh kl 20–24");
     }
 }

@@ -66,7 +66,7 @@ public class OperatorPriceService {
         PRICES.put("northe",         "~5,20 kr/kWh");
         PRICES.put("hedin",          "~5,20 kr/kWh");
         PRICES.put("kungsbacka volvo","~6,35 kr/kWh");
-        PRICES.put("tesla",          "~4,50 kr/kWh");
+        PRICES.put("tesla",          "~6,10 kr/kWh"); // Drop-In dagtid; priset beror på klockan, se TESLA_DROPIN (2026-12-21, var 4,50)
         PRICES.put("vattenfall",  "~5,95 kr/kWh"); // InCharge dagtaxa 06-24 (2026-12-21, var 3,49; natt 00-06 lägre)
         PRICES.put("incharge",    "~5,95 kr/kWh");
         PRICES.put("recharge",    "~6,49 kr/kWh"); // rechargeinfra.com/se/priser 2026-12-21, DC utan abonnemang (laddarna vid McDonald's)
@@ -199,7 +199,48 @@ public class OperatorPriceService {
         if (plats != null) return plats;
         String price = matchIn(operator);
         if (price == null) price = matchIn(stationName);
+        if (price != null && price.equals(aktuella.get("tesla")) && arTesla(operator, stationName)) return teslaNu();
         return price;
+    }
+
+    /**
+     * Tesla tar olika pris beroende på klockan (Supercharger, CCS, 250 kW; avläst av Robert 2026-12-21).
+     * Rader: från timme, till timme, kr/kWh. Drop-In är utan medlemskap; Tesla Member kostar
+     * {@value #TESLA_MEMBER_MANAD} kr/mån. Tesla sätter priset per station, så det här är ett exempel.
+     * Nattrutinen kommer inte åt Teslas sida (botvägg).
+     */
+    static final double[][] TESLA_DROPIN = {{0, 9, 3.30}, {9, 20, 6.10}, {20, 24, 4.80}};
+    static final double[][] TESLA_MEMBER = {{0, 9, 2.40}, {9, 20, 4.50}, {20, 24, 3.60}};
+    static final int TESLA_MEMBER_MANAD = 125;
+    private java.time.Clock klocka = java.time.Clock.system(java.time.ZoneId.of("Europe/Stockholm"));
+
+    void sattKlocka(java.time.Clock klocka) {
+        this.klocka = klocka;
+    }
+
+    private static boolean arTesla(String operator, String stationName) {
+        return ((operator == null ? "" : operator) + " " + (stationName == null ? "" : stationName)).toLowerCase().contains("tesla");
+    }
+
+    private static String kr(double v) {
+        return String.format(java.util.Locale.ROOT, "%.2f", v).replace('.', ',');
+    }
+
+    private static String tid(double[] r) {
+        return String.format("%02d–%02d", (int) r[0], (int) r[1]);
+    }
+
+    /** Teslas pris just nu först (det är det appen räknar med), sedan de andra tiderna och Tesla Member. */
+    String teslaNu() {
+        int h = java.time.LocalTime.now(klocka).getHour();
+        int nu = 0;
+        for (int i = 0; i < TESLA_DROPIN.length; i++)
+            if (h >= TESLA_DROPIN[i][0] && h < TESLA_DROPIN[i][1]) nu = i;
+        StringBuilder sb = new StringBuilder("~" + kr(TESLA_DROPIN[nu][2]) + " kr/kWh kl " + tid(TESLA_DROPIN[nu]));
+        for (int i = 0; i < TESLA_DROPIN.length; i++)
+            if (i != nu) sb.append(" · kl ").append(tid(TESLA_DROPIN[i])).append(' ').append(kr(TESLA_DROPIN[i][2]));
+        sb.append(" · Tesla Member ").append(kr(TESLA_MEMBER[nu][2])).append(" (+").append(TESLA_MEMBER_MANAD).append(" kr/mån)");
+        return sb.toString();
     }
 
     private String platsPris(String stationName) {
