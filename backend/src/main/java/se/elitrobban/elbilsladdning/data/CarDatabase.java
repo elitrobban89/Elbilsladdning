@@ -87,9 +87,9 @@ public class CarDatabase {
         // MG
         new CarSpec("MG ZS EV",                        11.0,   92.0, List.of("type2","ccs"),           72.6,  440,  300_000),
         new CarSpec("MG Marvel R",                     11.0,   92.0, List.of("type2","ccs"),           75.0,  402,  350_000),
-        new CarSpec("MG4 Standard Range",              11.0,  117.0, List.of("type2","ccs"),           51.0,  350,  295_000),
-        new CarSpec("MG4 Long Range",                  11.0,  150.0, List.of("type2","ccs"),           64.0,  450,  335_000),
-        new CarSpec("MG4 Extended Range",              11.0,  150.0, List.of("type2","ccs"),           77.0,  520,  375_000),
+        new CarSpec("MG4 Standard Range",              11.0,   87.0, List.of("type2","ccs"),           51.0,  350,  295_000),
+        new CarSpec("MG4 Long Range",                  11.0,  142.0, List.of("type2","ccs"),           64.0,  450,  335_000),
+        new CarSpec("MG4 Extended Range",              11.0,  144.0, List.of("type2","ccs"),           77.0,  520,  375_000),
         new CarSpec("MG4 XPower",                      11.0,  140.0, List.of("type2","ccs"),           64.0,  385,  405_000),
         new CarSpec("MG5 Standard Range",              11.0,   63.0, List.of("type2","ccs"),           50.3,  320,  315_000),
         new CarSpec("MG5 Long Range",                  11.0,   87.0, List.of("type2","ccs"),           61.1,  400,  355_000),
