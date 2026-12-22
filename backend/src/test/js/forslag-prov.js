@@ -37,14 +37,14 @@ for (const bat of [40, 60, 82]) prov("Kungsmässan först och McDonald's som sna
 });
 prov("kortet säger att medlemskap krävs, och att Kungsmässan har 21 laddare", () => {
   const f = app.laddForslag({ kandidater }, { batteryKwh: 60, maxAcKw: 11, maxDcKw: 170 });
-  assert.match(app.forslagKort(f[0]), /22 kW.*21 laddare · din bil laddar upp till 11 kW/s);
+  assert.match(app.forslagKort(f[0]), /22 kW.*21 laddare · bilen laddar upp till 11 kW/s);
   assert.match(app.forslagKort(f[1]), /Recharge Move 4,49 kr\/kWh \(kräver medlemskap, 79 kr\/mån\)/);
   assert.match(app.forslagKort(f[1]), /11 laddare/);
 });
 prov("MG5 (87 kW) får Kungsmässan och McDonald's, utan ultrasnabbkort", () => {
   const f = app.laddForslag({ kandidater }, { batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87 });
   assert.deepStrictEqual(f.map(x => x.s.name), ["Kungsmässan", "McDonalds Onsalamotet"]);
-  assert.match(app.forslagKort(f[1]), /din bil laddar upp till 87 kW/);
+  assert.match(app.forslagKort(f[1]), /bilen laddar upp till 87 kW/);
 });
 prov("laddsidans publika laddare är Kungsmässan, med och utan stationssökning", () => {
   const bil = { batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87 };

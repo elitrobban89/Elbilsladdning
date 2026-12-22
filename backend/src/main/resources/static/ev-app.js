@@ -40,7 +40,8 @@
   // Underrubriken sätts här, för WP-sidan är en manuell kopia av markupen.
   (function underrubrik() {
     const p = document.querySelector(".ev-app .ev-hero p");
-    if (p) p.innerHTML = "Laddning, räckvidd och köpråd för din elbil<span>, med en AI-chatbot som svarar direkt</span>";
+    document.querySelectorAll(".ev-app .ev-label").forEach(function (l) { if (l.textContent.trim() === "Din elbil") l.textContent = "Välj elbil"; });
+    if (p) p.innerHTML = "Laddning, räckvidd och köpråd för dig som funderar på elbil<span>, med en AI-chatbot som svarar direkt</span>";
   })();
 
   // ── Kallstartsvakt: hellre splash än halvtom sida ─────────────────────────
@@ -1680,7 +1681,7 @@
       brands.innerHTML = '<div class="ev-picker-grid">' + traffar.map(function (m) {
         const ar = m.marke === valdMarke;
         return '<button type="button" class="ev-picker-brand' + (ar ? ' ev-picker-brand-vald' : '') + '" data-marke="' + esc(m.marke) + '"'
-          + (ar ? ' title="Din bil är en ' + esc(m.marke) + '"' : '') + '>' +
+          + (ar ? ' title="Bilen du valt är en ' + esc(m.marke) + '"' : '') + '>' +
           emblemHtml(m.marke) +
           // Texten i en egen kolumn: som syskon till emblemet i samma flexrad hamnade namn
           // och antal bredvid varandra, och "Alfa Romeo" och "Citroën" bröt då över två rader
@@ -1735,7 +1736,7 @@
             // redan säger — "XC40 Recharge" följt av chippet "Recharge". Ordningen och
             // gruppens "äldst först" bär informationen i stället.
             '<span class="ev-picker-model-main">' +
-              '<span class="ev-picker-model-name">' + esc(b.modell) + (arVald ? '<span class="ev-picker-din">Din bil</span>' : '') + '</span>' +
+              '<span class="ev-picker-model-name">' + esc(b.modell) + (arVald ? '<span class="ev-picker-din">Vald</span>' : '') + '</span>' +
               '<span class="ev-picker-model-ladd">' + (b.batteri ? esc(b.batteri) + ' · ' : '') + esc(b.ladd) + '</span>' +
               (b.notis ? '<span class="ev-picker-model-alias">' + esc(b.notis) + '</span>' : '') +
             '</span>' +
@@ -2351,17 +2352,17 @@
 
   const OPERATOR_URLS = {
     recharge:   "https://rechargeinfra.com/se/",
-    ionity:     "https://ionity.eu/sv/tariffs.html",
-    incharge:   "https://incharge.vattenfall.se/priser",
-    circlek:    "https://www.circlek.se/elbil/laddning",
+    ionity:     "https://www.ionity.eu/",
+    incharge:   "https://incharge.vattenfall.se/",
+    circlek:    "https://www.circlek.se/laddning",
     tesla:      "https://www.tesla.com/sv_SE/supercharger",
     bee:        "https://bee-charging.com",
     eon:        "https://www.eon.se/elbil",
     clever:     "https://www.clever.dk/priser",
-    mer:        "https://mer.eco/se/",
+    mer:        "https://se.mer.eco/",
     allego:     "https://www.allego.eu/sv/",
-    eviny:      "https://www.eviny.no/en/ev-charging/",
-    st1:        "https://www.st1.se/tanka/el"
+    eviny:      "https://www.eviny.se/",
+    st1:        "https://www.st1.se/"
   };
 
   function operatorUrl(name) {
@@ -2521,7 +2522,7 @@
         const ror = kind === 'wltp' ? '--v:' + proc(c.real) + ';--hel:' + proc(c.wltp) : '--v:' + proc(c.val);
         return `<div class="ev-rl-rad${hl ? ' ev-rl-vald' : ''}" role="row" data-rad="${rank}"${hl ? ' data-vald="1"' : ''}>
               <span class="ev-rl-nr" role="cell">${rank}</span>
-              <span class="ev-rl-namn" role="cell">${esc(c.name)}${hl ? ' <span class="ev-picker-din">Din bil</span>' : ''}<i class="ev-rl-ror" style="${ror}" aria-hidden="true"></i></span>
+              <span class="ev-rl-namn" role="cell">${esc(c.name)}${hl ? ' <span class="ev-picker-din">Vald</span>' : ''}<i class="ev-rl-ror" style="${ror}" aria-hidden="true"></i></span>
               <span class="ev-rl-v1" role="cell">${tal[0]}</span>
               <span class="ev-rl-v2" role="cell">${tal[1]}</span>
             </div>`;
@@ -2540,7 +2541,7 @@
               <span class="ev-pall-scen" aria-hidden="true"><span class="ev-pall-tal">${tal}</span><span class="ev-pelare"><i></i><i></i><i></i></span></span>
               <span class="ev-pall-nr">${i + 1}</span>
               <span class="ev-pall-namn">${esc(c.name)}</span>
-              ${i === min ? '<span class="ev-picker-din">Din bil</span>' : ''}
+              ${i === min ? '<span class="ev-picker-din">Vald</span>' : ''}
             </button>`;
         }).join('') + '</div>';
       };
@@ -2561,7 +2562,7 @@
         // låta läsaren leta efter en rad som inte finns.
         const lagst = kind === 'cons' ? 'Lägst stapel är bäst: den drar minst.' : kind === 'varde' ? 'Lägst stapel har tappat mest i värde.' : '';
         const saknas = selectedName && !data.some(c => c.name === selectedName)
-          ? `<div style="margin-top:6px;font-size:12px;color:#9fb6e0;">Din bil, <strong>${esc(selectedName)}</strong>, finns inte i den här listan.</div>`
+          ? `<div style="margin-top:6px;font-size:12px;color:#9fb6e0;">Bilen du valt, <strong>${esc(selectedName)}</strong>, finns inte i den här listan.</div>`
           : '';
         return `<div class="ev-fact-slide" data-slide="${mi}" style="display:${mi===0?'flex':'none'};gap:12px;align-items:flex-start;">
           <div class="ev-funfact-icon">${icon}</div>
@@ -2724,7 +2725,7 @@
     if (pris) delar.push(esc(pris));
     if (f.rad && f.rad.antal > 1) delar.push(f.rad.antal + " laddare");
     const tar = f.car ? (f.rad.dc ? f.car.maxDcKw : f.car.maxAcKw) : 0;
-    if (tar > 0 && tar < kw) delar.push("din bil laddar upp till " + String(tar).replace(".", ",") + " kW");
+    if (tar > 0 && tar < kw) delar.push("bilen laddar upp till " + String(tar).replace(".", ",") + " kW");
     let kostnad = "";
     if (f.rad) {
       const park = parkeringFor(s);
@@ -2784,7 +2785,7 @@
     if (!data) {
       ut.innerHTML = state.soker ? '<div class="ev-status"><div class="ev-spinner"></div>Söker laddstationer och frågar AI…</div>'
         : '<div class="ev-status">' + (state.sokFel ? 'Fel: ' + esc(state.sokFel)
-          : state.lat === null ? esc(state.platsText || 'Hämtar din position…') : 'Välj din elbil överst på sidan, så visas laddstationerna som passar den.') + '</div>';
+          : state.lat === null ? esc(state.platsText || 'Hämtar din position…') : 'Välj en elbil överst på sidan, så visas laddstationerna som passar den.') + '</div>';
       evVisaKarta();
       return;
     }
@@ -2983,7 +2984,7 @@
     const tomtBesked = stations.length === 0
       ? (data.sourceError
           ? `<div class="ev-status ev-kallfel">⚠️ ${data.sourceError}</div>`
-          : '<div class="ev-status">Inga laddstationer som passar din bil inom 15 km. Prova en annan position.</div>')
+          : '<div class="ev-status">Inga laddstationer som passar bilen inom 15 km. Prova en annan position.</div>')
       : '';
     const stationsSection = tomtBesked || (stationsHtml
       ? `<button class="ev-stations-toggle" id="ev-stations-toggle" aria-expanded="${stationsOpen}"
@@ -3493,7 +3494,7 @@
         const kwhManad = milPerAr / 12 * b / mil, rader = [];
         if (pris.hemma != null) rader.push(['Hemma', Math.round(kwhManad * pris.hemma)]);
         if (pris.publik > 0 || pris.snitt > 0) rader.push(['Snabbladdare', Math.round(kwhManad * (pris.publik || pris.snitt))]);
-        if (rader.length) tips.push({ scen: 'spara', ikon: '💰', ton: '#fbbf24', rubrik: 'Din el per månad',
+        if (rader.length) tips.push({ scen: 'spara', ikon: '💰', ton: '#fbbf24', rubrik: 'Elen per månad',
           text: 'Räknat på ' + milPerAr.toLocaleString('sv-SE') + ' mil om året, ungefär ' + Math.round(kwhManad) + ' kWh i månaden. Ändra körsträckan högst upp.',
           stapel: ['kr', rader] });
       }
@@ -3517,7 +3518,7 @@
         + '<input type="range" class="ev-calc-slider" id="ev-calc-' + id + '" min="' + min + '" max="' + max + '" value="' + varde + '" oninput="evCalcUpdate()"></label>';
     };
     return '<div class="ev-lad" id="ev-calc-card" data-verktyg="Min laddning" hidden>'
-      + '<div class="ev-lad-huvud"><strong>Laddning för din ' + namn + '</strong><span>Batteri ' + bil.batteryKwh.toLocaleString('sv-SE') + ' kWh'
+      + '<div class="ev-lad-huvud"><strong>Laddning för ' + namn + '</strong><span>Batteri ' + bil.batteryKwh.toLocaleString('sv-SE') + ' kWh'
       + (bil.maxDcKw > 0 ? ' · snabbladdar upp till ' + bil.maxDcKw.toLocaleString('sv-SE') + ' kW' : ' · kan inte snabbladda') + '</span></div>'
       + '<div class="ev-lad-scen"><svg class="ev-lad-bild" viewBox="0 0 420 214" role="img" aria-label="Ström från elnätet går genom en laddstolpe och en kabel in i bilens batteri">'
       + '<defs><linearGradient id="evlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".35" stop-color="#38bdf8"/><stop offset="1" stop-color="#075985"/></linearGradient>'
@@ -3548,7 +3549,7 @@
       + '<div class="ev-calc-reglage">' + reglage('from', 'Ladda från', 0, 90, fran) + reglage('to', 'Till', 10, 100, till) + '</div>'
       + '<div class="ev-lad-fraga">Var laddar du?</div><div id="ev-lad-satt" class="ev-lad-satt" role="group" aria-label="Var laddar du?"></div>'
       + '<div id="ev-calc-result" class="ev-calc-svar"></div>'
-      + '<div class="ev-lad-mellan">Tips för din ' + esc(linje) + '</div><div id="ev-lad-tips" class="ev-lad-tips"></div>'
+      + '<div class="ev-lad-mellan">Tips för ' + esc(linje) + '</div><div id="ev-lad-tips" class="ev-lad-tips"></div>'
       + evMerOm('Laddning', 'laddning')
       + '</div>';
   }
@@ -3581,7 +3582,7 @@
       return '<button type="button" data-hubb="' + kanal + '" style="--ton:' + ton + '"><span><i aria-hidden="true">' + ikon + '</i>' + rubrik + '</span><strong id="ev-min-' + id + '">–</strong><small id="ev-min-' + id + '-text"></small></button>';
     };
     return '<div class="ev-lad" data-verktyg="Min elbil" hidden>'
-      + '<div class="ev-lad-huvud"><strong>Din ' + esc(bil.name) + '</strong><span>Allt här är räknat på din bil, din körsträcka och din elzon. Välj vad du vill göra.</span></div>'
+      + '<div class="ev-lad-huvud"><strong>Så blir livet med ' + esc(bil.name) + '</strong><span>Allt här är räknat på bilen du valt, din körsträcka och din elzon. Välj vad du vill göra.</span></div>'
       + '<div class="ev-min-kort">' + kort('Min laddning', '⚡', '#22c55e', 'Laddning', 'laddning') + kort('Min räckvidd', '🔋', '#38bdf8', 'Räckvidd & batteri', 'rackvidd')
       + kort('Elpriset', '💡', '#facc15', 'Elpriset', 'elpris') + kort('Planera rutt', '🗺️', '#60a5fa', 'Planera rutt', 'rutt') + '</div>'
       + (om.length || nytt.length ? '<div class="ev-lad-mellan">Skrivet om ' + esc(linje) + '</div><div class="ev-lad-om">'
@@ -3600,7 +3601,7 @@
     for (let m = 0; m <= skala; m += steg) streck += '<path d="M' + x(m) + ' 112v9" stroke="#93c5fd" stroke-width="2"/><text x="' + x(m) + '" y="137" text-anchor="middle" font-size="12" fill="#cfe0ff">' + m + '</text>';
     const pct = state.batteriNu != null ? state.batteriNu : 80;
     return '<div class="ev-lad" id="ev-rv" data-verktyg="Min räckvidd" data-skala="' + skala + '" hidden>'
-      + '<div class="ev-lad-huvud"><strong>Räckvidd och batteri för din ' + esc(bil.name) + '</strong><span>Batteri ' + bil.batteryKwh.toLocaleString('sv-SE') + ' kWh'
+      + '<div class="ev-lad-huvud"><strong>Räckvidd och batteri för ' + esc(bil.name) + '</strong><span>Batteri ' + bil.batteryKwh.toLocaleString('sv-SE') + ' kWh'
       + (bil.rangeKm ? ' · ' + Math.round(bil.rangeKm / 10) + ' mil enligt WLTP, ungefär ' + verkligaMil(bil.rangeKm) + ' mil i verkligheten' : '') + '</span></div>'
       + '<div class="ev-lad-scen ev-rv-scen"><svg class="ev-lad-bild" viewBox="0 0 420 144" role="img" aria-label="En väg som visar hur långt bilen kommer">'
       + '<defs><linearGradient id="evrv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0369a1"/><stop offset="1" stop-color="#7dd3fc"/></linearGradient></defs>'
@@ -3653,7 +3654,7 @@
     $('ev-min-elpris').textContent = L.hemma != null ? L.hemma.toFixed(2).replace('.', ',') + ' kr' : '…';
     $('ev-min-elpris-text').textContent = L.eget != null ? 'per kWh, ditt eget elpris' : 'per kWh hemma i ' + L.zon + ' just nu';
     $('ev-min-rutt').textContent = 'Vart ska du?';
-    $('ev-min-rutt-text').textContent = 'Laddstopp för din bil, och laddare nära dig';
+    $('ev-min-rutt-text').textContent = 'Laddstopp för bilen, och laddare nära dig';
     $('ev-nod-laddning').textContent = '~' + tid;
     if (!r) return;
     $('ev-nod-rackvidd').textContent = '~' + r.full + ' mil';
@@ -3671,8 +3672,8 @@
     const kort = [
       { scen: 'vardag', ikon: '🔋', ton: '#22c55e', rubrik: 'Från 80 ner till 20 %', text: 'Många laddar till 80 % och sätter i sladden igen vid 20 %. ' + (r.dagar ? 'För dig räcker det ' + (r.dagar < 1.5 ? 'ungefär en dag.' : 'ungefär ' + Math.round(r.dagar) + ' dagar.') : ''),
         stapel: ['mil', [['80 till 20 %', r.vardag], ['Hela batteriet', Math.round(r.full * { sommar: 1, kallt: 0.8, smallkallt: 0.6 }[vader])]]] },
-      { scen: 'jamfor', ikon: '🏁', ton: '#a78bfa', rubrik: 'Jämfört med andra elbilar', text: 'Din bil går längre än ' + r.slar + ' % av de ' + r.antal + ' elbilarna i appen.',
-        stapel: ['mil', [['Din bil', r.full], ['Snittet', r.snitt], ['Den som går längst', r.langst]]] }
+      { scen: 'jamfor', ikon: '🏁', ton: '#a78bfa', rubrik: 'Jämfört med andra elbilar', text: 'Bilen går längre än ' + r.slar + ' % av de ' + r.antal + ' elbilarna i appen.',
+        stapel: ['mil', [['Vald bil', r.full], ['Snittet', r.snitt], ['Den som går längst', r.langst]]] }
     ].concat(evBilTips(bil, {}, 0).filter(function (t) { return t.omrade === 'rackvidd'; }));
     if (r.kwhPerAr) kort.push({ scen: 'ar', ikon: '🔌', ton: '#fbbf24', rubrik: 'El på ett år', text: 'Så mycket går åt på ' + milPerAr.toLocaleString('sv-SE') + ' mil.' + (L.hemma != null ? ' Laddar du allt hemma till dagens pris blir det ungefär ' + (Math.round(r.kwhPerAr * L.hemma / 100) * 100).toLocaleString('sv-SE') + ' kr.' : ''),
       stapel: ['kWh', [['På ett år', r.kwhPerAr], ['På en månad', Math.round(r.kwhPerAr / 12)]]] });
@@ -3873,7 +3874,7 @@
     if (mil) {
       const perMil = function (kr) { return Math.round(b / mil * kr * 10) / 10; }, rader = [['Hemma', perMil(L.hemma), GRON]];
       if (publik) rader.push([publikNamn, perMil(publik), BLA]);
-      kort.push({ scen: 'mil', ikon: '🛣️', ton: '#a78bfa', rubrik: 'Köra en mil', text: 'Din bil drar ungefär ' + (b / mil).toLocaleString('sv-SE', { maximumFractionDigits: 1 }) + ' kWh per mil.', stapel: ['kr', rader] });
+      kort.push({ scen: 'mil', ikon: '🛣️', ton: '#a78bfa', rubrik: 'Köra en mil', text: 'Bilen drar ungefär ' + (b / mil).toLocaleString('sv-SE', { maximumFractionDigits: 1 }) + ' kWh per mil.', stapel: ['kr', rader] });
     }
     if (L.eget == null && zoner && zoner.length >= 2) kort.push({ scen: 'zoner', ikon: '🗺️', ton: '#fbbf24', rubrik: 'Samma batteri i andra elzoner', text: 'Hemma, just nu. Du räknas i ' + L.zon + '.',
       stapel: ['kr', zoner.slice().sort(function (x, y) { return x.zone < y.zone ? -1 : 1; }).map(function (z) {
@@ -4281,7 +4282,7 @@
         : facts.splice(nytt >= 0 ? nytt : facts.indexOf(staticFacts[dagNr % staticFacts.length]), 1)[0];
       // Den senaste veckans tips före de andra, så att det nya syns utan att man rullar.
       const farskt = f => !!f.datum && (new Date(idag) - new Date(f.datum)) / 86400000 < 7;
-      const dagensEtikett = funFact ? 'AI-tips om din bil' : nytt >= 0 ? 'Nytt tips i dag' : 'Dagens tips';
+      const dagensEtikett = funFact ? 'AI-tips om bilen' : nytt >= 0 ? 'Nytt tips i dag' : 'Dagens tips';
 
       const EV_AMNEN = evAmnen(), TON = {};
       EV_AMNEN.forEach(function (a) { TON[a.namn] = a.ton; });
@@ -4332,13 +4333,13 @@
         + '" aria-pressed="' + !namn + '" style="--ton:' + ton + '"><i aria-hidden="true">' + ikon + '</i><strong>' + esc(etikett) + '</strong><span>' + n + '</span></button>';
       // Två solsystem (2026-12-20): det som räknas på den egna bilen, och det allmänna.
       const flik = (kanal, ikon, text, under) => '<button type="button" data-hubb="' + kanal + '" aria-pressed="false"><i aria-hidden="true">' + ikon + '</i><span><strong>' + text + '</strong><small>' + under + '</small></span></button>';
-      const utanBil = v => '<div class="ev-lad" data-verktyg="' + v + '" hidden><div class="ev-lad-huvud"><strong>Välj din elbil överst på sidan</strong><span>Då räknas det här på just din bil.</span></div></div>';
+      const utanBil = v => '<div class="ev-lad" data-verktyg="' + v + '" hidden><div class="ev-lad-huvud"><strong>Välj en elbil överst på sidan</strong><span>Då räknas det här på just den bilen.</span></div></div>';
       funfactHtml += '<div class="ev-vid-vagg" id="ev-tipsvagg">'
         + '<div class="ev-system" role="group" aria-label="Välj vad menyn visar">'
-        + flik('Min elbil', '🚘', 'Min elbil', bil ? esc(bil.name) : 'Välj bil överst på sidan')
+        + flik('Min elbil', '🚘', 'Vald elbil', bil ? esc(bil.name) : 'Välj bil överst på sidan')
         + flik('', '🌍', 'Allmänt om elbil', summa + ' tips, nyheter och videor') + '</div>'
         + '<div class="ev-karta" role="group" aria-label="Ämnen"><canvas aria-hidden="true"></canvas>'
-        + nod('Min elbil', '🚘', 'Min elbil', bil ? esc(bil.name) : 'ingen bil vald', '#4ade80', ' ev-nod-mitt ev-nod-min')
+        + nod('Min elbil', '🚘', 'Vald elbil', bil ? esc(bil.name) : 'ingen bil vald', '#4ade80', ' ev-nod-mitt ev-nod-min')
         + nod('Min laddning', '⚡', 'Laddning', '<em id="ev-nod-laddning">hemma och ute</em>', '#22c55e', ' ev-nod-min')
         + nod('Elpriset', '💡', 'Elpriset', '<em id="ev-nod-elpris">i din elzon</em>', '#facc15', ' ev-nod-min')
         + nod('Min räckvidd', '🔋', 'Räckvidd & batteri', '<em id="ev-nod-rackvidd">så långt kommer du</em>', '#38bdf8', ' ev-nod-min')
@@ -6356,7 +6357,7 @@
     }
 
     const bil = evBil(), kort = bil ? evElprisKort(bil, L, state.elzoner, (state.laddpriser || {}).avgNationalKr) : [];
-    const jmf = kort.length ? '<div class="ev-lad-mellan">Så mycket kostar elen till din ' + esc(bil.name) + '</div><div class="ev-lad-tips">' + evTipsrutor(kort) + '</div>' : '';
+    const jmf = kort.length ? '<div class="ev-lad-mellan">Så mycket kostar elen till ' + esc(bil.name) + '</div><div class="ev-lad-tips">' + evTipsrutor(kort) + '</div>' : '';
 
     evFyll(el, `
       <div class="ev-elpris-topp">
@@ -6505,7 +6506,7 @@
     if (kanal !== 'Planera rutt') return;
     sokStationer();
     const bil = evBil();
-    document.getElementById('ev-route-bil').textContent = bil ? 'Laddstoppen räknas för din ' + bil.name : 'Välj din elbil överst på sidan, så räknas laddstoppen för den';
+    document.getElementById('ev-route-bil').textContent = bil ? 'Laddstoppen räknas för ' + bil.name : 'Välj en elbil överst på sidan, så räknas laddstoppen för den';
     document.getElementById('ev-route-start-label').textContent = state.city || 'Din position (GPS)';
     evVisaKarta();
   }
@@ -6553,7 +6554,7 @@
       return;
     }
     if (state.carIndex === null) {
-      resultEl.innerHTML = '<p style="color:#ef4444;font-size:.82rem;margin:8px 0">Välj din elbil överst på sidan först.</p>';
+      resultEl.innerHTML = '<p style="color:#ef4444;font-size:.82rem;margin:8px 0">Välj en elbil överst på sidan först.</p>';
       return;
     }
     const btn = document.getElementById('ev-route-go');
@@ -6649,7 +6650,7 @@
     if (stopsNeeded === 0) {
       state.lastRoute = { destination: eg.display, startDisplay: sg.display, distanceKm: displayKm, durationMin: osrm?.durationMin ?? null, carName, stops: [], stopsNeeded: 0 };
       resultEl.innerHTML = `<div style="color:#86efac;font-size:.85rem;padding:10px 14px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:10px;margin-top:10px;">
-        ✅ Din ${carName} klarar ${displayKm} km utan laddning!${driveStr ? ' Körtid' + driveStr + '.' : ''}
+        ✅ ${carName} klarar ${displayKm} km utan laddning!${driveStr ? ' Körtid' + driveStr + '.' : ''}
       </div>`;
       return;
     }
