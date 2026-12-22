@@ -91,7 +91,7 @@ public class CarDatabase {
         new CarSpec("MG4 Long Range",                  11.0,  150.0, List.of("type2","ccs"),           64.0,  450,  335_000),
         new CarSpec("MG4 Extended Range",              11.0,  150.0, List.of("type2","ccs"),           77.0,  520,  375_000),
         new CarSpec("MG4 XPower",                      11.0,  140.0, List.of("type2","ccs"),           64.0,  385,  405_000),
-        new CarSpec("MG5 Standard Range",              11.0,   87.0, List.of("type2","ccs"),           50.3,  320,  315_000),
+        new CarSpec("MG5 Standard Range",              11.0,   63.0, List.of("type2","ccs"),           50.3,  320,  315_000),
         new CarSpec("MG5 Long Range",                  11.0,   87.0, List.of("type2","ccs"),           61.1,  400,  355_000),
         new CarSpec("MG Cyberster",                    11.0,  144.0, List.of("type2","ccs"),           77.0,  520,  720_000),
 

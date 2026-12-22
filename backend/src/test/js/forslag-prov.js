@@ -23,7 +23,7 @@ const kandidater = [
   st("Kungsbacka Storgatan - Qwello", "Storgatan, Kungsbacka", 0.3, 22, "4,95", "Qwello", 2),
   st("P-Hus Kungsgatan 6", "Kungsgatan 6, KUNGSBACKA", 0.3, 22, "5,00", "", 18),
   st("Kungsbacka Parkering Bissmarksgatan #1", "Bissmarksgatan , KUNGSBACKA", 0.3, 22, "4,95", "", 4),
-  st("Kungsmässan", "Varlagård 2, Kungsbacka", 0.6, 11, "5,00", "ChargeNode", 3),
+  st("Kungsmässan", "Varlagård 2, Kungsbacka", 0.6, 22, "5,00", "ChargeNode", 21),
   st("Circle K Kungsbacka Onsala", "Oskarsberg", 1.7, 300, "6,69", "Circle K", 6),
   st("McDonalds Onsalamotet", "Kollavarvsvägen 18, KUNGSBACKA", 1.8, 225, "6,49", "Recharge (Formerly Fortum Charge & Drive)", 11),
   st("Mer Max Kungsbacka", "Göteborgsvägen 225, Kungsbacka", 2.6, 200, "5,10", "", 8)
@@ -35,11 +35,16 @@ for (const bat of [40, 60, 82]) prov("Kungsmässan först och McDonald's som sna
   const f = app.laddForslag({ kandidater }, { batteryKwh: bat, maxAcKw: 11, maxDcKw: 170 });
   assert.deepStrictEqual(f.map(x => x.s.name), ["Kungsmässan", "McDonalds Onsalamotet", "Mer Max Kungsbacka"]);
 });
-prov("kortet säger att medlemskap krävs, och att Kungsmässan har många laddare", () => {
+prov("kortet säger att medlemskap krävs, och att Kungsmässan har 21 laddare", () => {
   const f = app.laddForslag({ kandidater }, { batteryKwh: 60, maxAcKw: 11, maxDcKw: 170 });
-  assert.match(app.forslagKort(f[0]), /många laddare/);
+  assert.match(app.forslagKort(f[0]), /22 kW.*21 laddare · din bil laddar upp till 11 kW/s);
   assert.match(app.forslagKort(f[1]), /Recharge Move 4,49 kr\/kWh \(kräver medlemskap, 79 kr\/mån\)/);
   assert.match(app.forslagKort(f[1]), /11 laddare/);
+});
+prov("MG5 (87 kW) får Kungsmässan och McDonald's, utan ultrasnabbkort", () => {
+  const f = app.laddForslag({ kandidater }, { batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87 });
+  assert.deepStrictEqual(f.map(x => x.s.name), ["Kungsmässan", "McDonalds Onsalamotet"]);
+  assert.match(app.forslagKort(f[1]), /din bil laddar upp till 87 kW/);
 });
 prov("flest laddare vinner bara när priset är nästan lika", () => {
   const car = { batteryKwh: 60, maxAcKw: 11, maxDcKw: 170 };

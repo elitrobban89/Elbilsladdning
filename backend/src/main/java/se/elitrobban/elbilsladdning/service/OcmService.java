@@ -64,7 +64,7 @@ public class OcmService {
         for (Object item : raw) {
             @SuppressWarnings("unchecked")
             var s = (Map<String, Object>) item;
-            StationDto dto = medNyAgare(parse(s, car, allowed));
+            StationDto dto = medNyAgare(parse(s, car, allowed), car);
             if (dto != null && !borttagen(dto)) result.add(dto);
         }
         laggTillSaknade(result, lat, lon, radiusKm, car);
@@ -109,21 +109,23 @@ public class OcmService {
     );
 
     /**
-     * Laddare där OpenChargeMap har fel ägare eller adress: OCM-id till rätt namn, adress och operatör.
+     * Laddare där OpenChargeMap har fel ägare, adress eller effekt: OCM-id till rätt uppgifter. kW och antal 0 = behåll OCM:s.
      * Kungsbacka kommun sålde sina 50 laddare till ChargeNode och Qwello den 1 september 2026.
      * Namnet är också nyckeln till platspriset i CarAdvice platspriser.json.
      */
-    record NyAgare(String namn, String adress, String operator) {}
+    record NyAgare(String namn, String adress, String operator, double acKw, int antal) {}
 
     static final Map<String, NyAgare> NY_AGARE = Map.of(
-            "283893", new NyAgare("Kungsbacka Storgatan - Qwello", "Storgatan, Kungsbacka", "Qwello"),   // 22 kW (Robert, 2026-12-22)
-            "242294", new NyAgare("Kungsmässan", "Varlagård 2, Kungsbacka", "ChargeNode")   // stod på Borgmästaregatan 5 (Robert, 2026-12-22)
+            "283893", new NyAgare("Kungsbacka Storgatan - Qwello", "Storgatan, Kungsbacka", "Qwello", 0, 0),   // 22 kW (Robert, 2026-12-22)
+            "242294", new NyAgare("Kungsmässan", "Varlagård 2, Kungsbacka", "ChargeNode", 22, 21)   // stod som 3 st 11 kW på Borgmästaregatan 5 (Robert, 2026-12-22)
     );
 
-    static StationDto medNyAgare(StationDto s) {
+    static StationDto medNyAgare(StationDto s, CarSpec car) {
         NyAgare n = s == null || s.ocmId() == null ? null : NY_AGARE.get(s.ocmId());
-        return n == null ? s : new StationDto(n.namn(), n.adress(), s.distanceKm(), s.lat(), s.lon(), s.maxEffKw(), s.stationKw(),
-                s.connectorType(), n.operator(), s.usageCost(), s.chargepricePerKwh(), s.connectorCount(), s.ocmId());
+        if (n == null) return s;
+        double effKw = n.acKw() > 0 ? Math.min(n.acKw(), car.maxAcKw()) : s.maxEffKw();
+        return new StationDto(n.namn(), n.adress(), s.distanceKm(), s.lat(), s.lon(), effKw, n.acKw() > 0 ? n.acKw() : s.stationKw(),
+                s.connectorType(), n.operator(), s.usageCost(), s.chargepricePerKwh(), n.antal() > 0 ? n.antal() : s.connectorCount(), s.ocmId());
     }
 
     static boolean borttagen(StationDto s) {
