@@ -1129,7 +1129,9 @@
     "@keyframes ev-glod-a{0%{transform:translate3d(0,0,0) scale(1);opacity:.75;}100%{transform:translate3d(8%,6%,0) scale(1.12);opacity:1;}}" +
     "@keyframes ev-glod-b{0%{transform:translate3d(0,0,0) scale(1.05);opacity:1;}100%{transform:translate3d(-9%,-5%,0) scale(.95);opacity:.7;}}" +
     // Glas: korten släpper igenom glöden i stället för att ligga som massiva plattor.
-    ".ev-sektion .ev-controls{background:rgba(13,21,38,.62)!important;"
+    // backdrop-filter gör kortet till ett eget lager, så billistans z-index gäller bara inuti det.
+    // Utan z-index här ligger ämneskartan (Min elbil, Allmänt om elbil) ovanpå den öppna listan.
+    ".ev-sektion .ev-controls{position:relative;z-index:20;background:rgba(13,21,38,.62)!important;"
       + "-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);"
       + "box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);}" +
     "@media (prefers-reduced-motion:reduce){.ev-sidbakgrund span{animation:none!important;}}";
@@ -3733,7 +3735,7 @@
     const ac = evPublikLaddare(bil), lista = evLaddSatt(bil, fran, till, dc, pris, ac);
     if (!ac && L.nyckel) hamtaPublikaLaddare(L.nyckel);
     const med = function (id) { return lista.find(function (s) { return s.id === id; }); };
-    const valt = med(state.laddSatt) || med('snabb') || med('max') || lista[0];
+    const valt = med(state.laddSatt) || med('publik');   // publik laddare är förvald (2026-12-22)
     const langst = Math.max.apply(null, lista.map(function (s) { return s.min; }));
     const krText = function (s) { return s.kr == null ? '–' : s.kr === 0 ? 'Gratis' : '~' + s.kr + ' kr'; };
 
