@@ -338,7 +338,19 @@ class GroqServiceTest {
     void retrytidParsasFranGroq429Kropp() {
         assertThat(service.parseRetryMs("try again in 2m59.56s")).isEqualTo((long) ((2 * 60 + 59.56) * 1000));
         assertThat(service.parseRetryMs("try again in 30s")).isEqualTo(30_000L);
+        assertThat(service.parseRetryMs("try again in 450ms")).isEqualTo(450L);
+        assertThat(service.parseRetryMs("try again in 1h2m3s")).isEqualTo(3_723_000L);
         assertThat(service.parseRetryMs("garbage")).isEqualTo(15 * 60 * 1000L); // default 15 min
+    }
+
+    @Test
+    void kvotbeskedetVisarDenRiktigaVantetiden() {
+        assertThat(GroqService.kvotText(39_200)).endsWith("Försök igen om 40 sekunder.");
+        assertThat(GroqService.kvotText(-5)).endsWith("om 1 sekund.");
+        assertThat(GroqService.kvotText(60_000)).endsWith("om 1 minut.");
+        assertThat(GroqService.kvotText(61_000)).endsWith("om 2 minuter.");
+        assertThat(GroqService.kvotText(3_600_000)).endsWith("om ungefär 1 timme.");
+        assertThat(GroqService.kvotText(5 * 3_600_000L)).endsWith("om ungefär 5 timmar.");
     }
 
     // --- extractSectionCI ---

@@ -91,7 +91,7 @@ public class GroqService {
 
     @SuppressWarnings("unchecked")
     public String chat(List<Map<String, String>> history, List<CarSpec> cars, String stationContext) {
-        if (isQuotaExceeded()) return "AI-assistenten är tillfälligt otillgänglig — dagsgränsen är nådd. Försök igen imorgon!";
+        if (isQuotaExceeded()) return kvotText();
 
         List<Map<String, Object>> messages = new java.util.ArrayList<>();
         messages.add(Map.of("role", "system", "content", byggSysPrompt(history, cars, stationContext)));
@@ -116,9 +116,9 @@ public class GroqService {
             quotaExceededUntil = 0;
             return (String) msg.get("content");
         } catch (HttpClientErrorException e) {
-            if (e.getStatusCode().value() == 429)
-                quotaExceededUntil = System.currentTimeMillis() + parseRetryMs(e.getResponseBodyAsString());
-            return "AI-assistenten är tillfälligt otillgänglig — dagsgränsen är nådd. Försök igen imorgon!";
+            if (e.getStatusCode().value() != 429) return "Tyvärr kunde jag inte svara just nu. Försök igen!";
+            quotaExceededUntil = System.currentTimeMillis() + parseRetryMs(e.getResponseBodyAsString());
+            return kvotText();
         } catch (Exception e) {
             return "Tyvärr kunde jag inte svara just nu. Försök igen!";
         }
@@ -446,6 +446,10 @@ Om användaren frågar om något annat svarar du:
 Användaren planerar oftast att byta till elbil och äger ingen än. Skriv "med en [bil] skulle du ..." och inte
 "din bil", om användaren inte själv säger att den har bilen.
 
+Allt om att äga och köra elbil hör hit: batteri, vinter, räckvidd, kostnad, elbilspremie och att byta från bensinbil.
+1 mil är 10 km. 1200 mil om året är alltså 12 000 km. Räckvidden i km delas med 10 för att bli mil.
+På vintern går 20 till 40 % av räckvidden bort. Räkna om räckvidden med det när någon frågar om vinter eller kyla.
+
 Svara alltid på svenska. Svara kortfattat (max 3–4 meningar) men konkret och specifik med siffror.
 Skriv vanlig text eller korta punkter som börjar med "- ". Gör aldrig en tabell.
 
@@ -598,7 +602,7 @@ TESTER:
     }
 
     public InputStream chatStream(List<Map<String, String>> history, List<CarSpec> cars, String stationContext) throws Exception {
-        if (isQuotaExceeded()) throw new RuntimeException("AI-assistenten är tillfälligt otillgänglig — dagsgränsen är nådd. Försök igen imorgon!");
+        if (isQuotaExceeded()) throw new RuntimeException(kvotText());
         List<Map<String, Object>> messages = new java.util.ArrayList<>();
         messages.add(Map.of("role", "system", "content", byggSysPrompt(history, cars, stationContext)));
         List<Map<String, String>> trimmedStream = history.size() > CHAT_MAX_HISTORY
@@ -622,7 +626,7 @@ TESTER:
         if (response.statusCode() == 429) {
             String body429 = new String(response.body().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
             quotaExceededUntil = System.currentTimeMillis() + parseRetryMs(body429);
-            throw new RuntimeException("AI-assistenten är tillfälligt otillgänglig — dagsgränsen är nådd. Försök igen imorgon!");
+            throw new RuntimeException(kvotText());
         }
         if (response.statusCode() != 200) throw new RuntimeException("AI-tjänsten svarade med fel " + response.statusCode() + ".");
         return response.body();
@@ -698,16 +702,31 @@ TESTER:
         return new GroqResult(rec, null);
     }
 
+    private String kvotText() {
+        return kvotText(quotaExceededUntil - System.currentTimeMillis());
+    }
+
+    /**
+     * Beskedet när Groqs gräns är nådd, med den riktiga väntetiden (2026-12-22). Förut stod det alltid
+     * "dagsgränsen är nådd, försök igen imorgon", fast det oftast är minutgränsen som släpper på under
+     * en minut. Tiden avrundas uppåt, så att den som väntar så länge inte möts av samma besked.
+     */
+    static String kvotText(long ms) {
+        long sek = Math.max(1, (ms + 999) / 1000), min = (sek + 59) / 60;
+        String tid = sek < 60 ? sek + (sek == 1 ? " sekund" : " sekunder")
+                : min < 60 ? min + (min == 1 ? " minut" : " minuter")
+                : "ungefär " + (min + 59) / 60 + ((min + 59) / 60 == 1 ? " timme" : " timmar");
+        return "AI-assistenten har fått många frågor just nu. Försök igen om " + tid + ".";
+    }
+
+    /** Väntetiden ur Groqs 429-svar: "450ms", "30s", "2m59.56s" eller "1h2m3s". 15 minuter när den saknas. */
     long parseRetryMs(String body) {
         try {
-            Matcher m = Pattern.compile("try again in ([\\d]+m[\\d.]+s|[\\d.]+s)").matcher(body);
-            if (!m.find()) return 15 * 60 * 1000L;
-            String t = m.group(1);
-            Matcher min = Pattern.compile("(\\d+)m").matcher(t);
-            Matcher sec = Pattern.compile("([\\d.]+)s").matcher(t);
-            int minutes = min.find() ? Integer.parseInt(min.group(1)) : 0;
-            double seconds = sec.find() ? Double.parseDouble(sec.group(1)) : 0;
-            return (long) ((minutes * 60 + seconds) * 1000);
+            Matcher m = Pattern.compile("try again in (?:(\\d+)h)?(?:(\\d+)m(?!s))?(?:([\\d.]+)(ms|s))?").matcher(body);
+            if (!m.find() || m.group(1) == null && m.group(2) == null && m.group(3) == null) return 15 * 60 * 1000L;
+            long minuter = (m.group(1) == null ? 0 : Long.parseLong(m.group(1)) * 60) + (m.group(2) == null ? 0 : Long.parseLong(m.group(2)));
+            double ms = m.group(3) == null ? 0 : Double.parseDouble(m.group(3)) * ("ms".equals(m.group(4)) ? 1 : 1000);
+            return minuter * 60_000 + (long) ms;
         } catch (Exception e) {
             return 15 * 60 * 1000L;
         }

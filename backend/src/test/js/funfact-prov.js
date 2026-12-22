@@ -24,7 +24,7 @@ function klipp(start) {
   if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
   return rader.slice(0, slut + 1).join("\n");
 }
-const block = [klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evPelare("), klipp("  function evDiagram("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function evBil("), klipp("  function buildFunfactHtml(")].join("\n");
+const block = ["  const ELBILSPREMIE = [[0, 'Ingen premie', '']];\n", klipp("  function buildByta("), klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evPelare("), klipp("  function evDiagram("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function evBil("), klipp("  function buildFunfactHtml(")].join("\n");
 
 let fel = 0;
 function prov(namn, fn) {
@@ -319,13 +319,26 @@ prov("tipsens scener ritas med riktiga tal, för en snabb och en långsam bil", 
   for (const still of [false, true]) {
     const [tips, scen] = bygge(still);
     for (const bil of [{ name: "MG5", batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87, rangeKm: 400 }, { name: "X", batteryKwh: 20, maxAcKw: 3.7, maxDcKw: 0, rangeKm: 150 }])
-      for (const p of [{ hemma: 3, publik: 5, snitt: 4.88 }, { hemma: null, publik: null, snitt: 4.88 }])
+      for (const p of [{ hemma: 3, publik: 5, snitt: 4.88, bensin: 18.09, liter: 0.6 }, { hemma: 3, publik: 5, snitt: 4.88 }, { hemma: null, publik: null, snitt: 4.88 }])
         for (const t of tips(bil, p, 1243).filter(t => t.scen)) {
           const h = scen(t);
           if (/NaN|undefined|Infinity/.test(h)) throw new Error(t.scen + ": trasigt tal");
           if (still && /<animate/.test(h)) throw new Error(t.scen + " rör sig fast mindre rörelse är valt");
         }
   }
+});
+
+prov("rutan om att byta räknar gränsen, besparingen och återbetalningen", () => {
+  const rakna = new Function("const ETS2_KR_PER_LITER = 1.11;\n" + klipp("  function evBytaRakna(") + "\n return evBytaRakna;")();
+  const r = rakna({ liter: 0.6, bensin: 18, kwhMil: 1.8, hemma: 3, publik: 5, mil: 1000, kostnad: 54000 });
+  if (Math.abs(r.gransHemma - 9) > 1e-9 || Math.abs(r.gransPublik - 15) > 1e-9) throw new Error("gräns " + r.gransHemma + " " + r.gransPublik);
+  if (r.spar !== 5400 || r.sparPublik !== 1800 || r.ar !== 10 || r.ets !== 666) throw new Error(JSON.stringify(r));
+  const med = premie => rakna({ liter: 0.6, bensin: 18, kwhMil: 1.8, hemma: 3, mil: 1000, kostnad: 54000, premie }).ar;
+  if (med(46800) !== 7200 / 5400 || med(64800) !== 0) throw new Error("premien dras inte av rätt");
+  if (rakna({ liter: null, kwhMil: 2, hemma: 2 }) !== null) throw new Error("räknade utan förbrukning");
+  const utan = rakna({ liter: 0.6, bensin: null, kwhMil: 2, hemma: 2, publik: null, mil: 1000 });
+  if (utan.spar !== null || utan.gransPublik !== null || utan.ar !== null) throw new Error("gissade utan bensinpris");
+  if (rakna({ liter: 0.3, bensin: 10, kwhMil: 2, hemma: 3, mil: 1000, kostnad: 1000 }).ar !== null) throw new Error("återbetalning fast elen är dyrare");
 });
 
 prov("menyn skiljer på den egna bilen och det allmänna", () => {

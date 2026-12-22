@@ -88,12 +88,12 @@ class GroqServiceHttpTest {
         status = 429;
         body = "{\"error\":{\"message\":\"Rate limit reached, try again in 2m59.56s\"}}";
 
-        assertThat(chat("hej")).contains("dagsgränsen är nådd");
+        assertThat(chat("hej")).contains("Försök igen om 3 minuter.").doesNotContain("imorgon");
         assertThat(service.isQuotaExceeded()).isTrue();
 
         // Nästa anrop kortsluts av kvotspärren — servern anropas inte igen
         int before = requests.get();
-        assertThat(chat("hej igen")).contains("dagsgränsen är nådd");
+        assertThat(chat("hej igen")).contains("Försök igen om 3 minuter.");
         assertThat(requests.get()).isEqualTo(before);
     }
 
