@@ -2747,7 +2747,38 @@
         </div>`;
   }
 
-  /** Laddstationerna nära dig, AI-rekommendationen och favoriterna, under "Planera rutt". */
+  /**
+   * Rekommendationen i ord (2026-12-22), byggd på samma förslag som korten: först den mest prisvärda
+   * laddaren med parkeringen inräknad, i andra hand snabbladdaren. AI:n skrev den förut ur de närmaste
+   * stationerna, och då kunde den säga emot korten och föreslå laddare med parkeringsavgift.
+   * Texten vänder sig till den som funderar på bilen och inte äger den än. Ren text; null utan förslag.
+   */
+  function evRekommendation(data, car) {
+    const f = car ? laddForslag(data, car) : [];
+    if (!f.length) return null;
+    const kr = n => n.toFixed(2).replace(".", ",") + " kr/kWh";
+    const tid = x => {
+      const min = x.rad.dc ? (dcLaddtidMin(car.batteryKwh, 20, 80, car.maxDcKw, x.rad.kw) || {}).min
+        : car.batteryKwh > 0 ? Math.round(car.batteryKwh * 0.6 / Math.min(x.rad.kw, car.maxAcKw || 11) * 60) : null;
+      return min ? evTid(min) : null;
+    };
+    const plats = x => x.s.name + " (" + x.s.distanceKm.toFixed(1).replace(".", ",") + " km bort)";
+    const a = f[0], b = f.find(x => x !== a && x.rad.dc), park = parkeringFor(a.s), t = tid(a);
+    const kand = data.kandidater && data.kandidater.length ? data.kandidater : (data.stations || []);
+    const undviker = park && !park.avgift && kand.some(s => s.distanceKm < a.s.distanceKm && (parkeringFor(s) || {}).avgift);
+    let ut = "Med en " + car.name + " skulle du helst ladda på " + plats(a) + ": " + kr(a.rad.kr)
+      + (a.rad.antal > 1 ? " och " + a.rad.antal + " laddare" : "") + ". "
+      + (park ? park.text + (undviker ? ", så du slipper parkeringsavgiften som laddare närmare dig har. " : ". ") : "")
+      + "Från 20 till 80 % kostar det ungefär " + a.rad.total + " kr" + (t ? " och tar " + t : "") + ".";
+    if (b) {
+      const ab = abonnemangFor(b.s), abKr = ab ? tolkaLaddpris(ab.pris).krPerKwh : null, tb = tid(b);
+      ut += " I andra hand, när det måste gå fort: " + (ab ? ab.namn + " vid " : "") + plats(b) + (tb ? ", " + tb : "") + " för " + kr(b.rad.kr)
+        + (abKr > 0 && abKr < b.rad.kr ? ", eller " + kr(abKr) + " med medlemskap för " + ab.manad + " kr/mån" : "") + ".";
+    }
+    return ut;
+  }
+
+  /** Laddstationerna nära dig, rekommendationen och favoriterna, under "Planera rutt". */
   function renderStationer() {
     const ut = evRuttpanel().querySelector('#ev-nara-ut'), data = state.lastData;
     if (!data) {
@@ -2797,16 +2828,17 @@
         </div>`;
     }
 
-    if (recommendation) {
+    const rek = evRekommendation(data, car0);
+    if (rek || recommendation) {
       html += `
         <div class="ev-ai-card">
-          <div class="ev-ai-icon">🤖</div>
+          <div class="ev-ai-icon">${rek ? "📍" : "🤖"}</div>
           <div style="flex:1">
             <div class="ev-ai-label" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              AI-rekommendation · ${carName}
-              <span style="font-size:10px;font-weight:700;letter-spacing:0.6px;background:#f55036;color:#fff;border-radius:4px;padding:2px 7px;white-space:nowrap;">⚡ GROQ</span>
+              ${rek ? "Rekommendation" : "AI-rekommendation"} · ${carName}
+              ${rek ? "" : '<span style="font-size:10px;font-weight:700;letter-spacing:0.6px;background:#f55036;color:#fff;border-radius:4px;padding:2px 7px;white-space:nowrap;">⚡ GROQ</span>'}
             </div>
-            <div class="ev-ai-text">${recommendation}</div>
+            <div class="ev-ai-text">${rek ? esc(rek) : recommendation}</div>
           </div>
         </div>`;
     }
@@ -5838,7 +5870,8 @@
     });
     const cheapest = stationsSorted.filter(s => s.priceKr).sort((a, b) => a.priceKr - b.priceKr)[0];
     if (cheapest) contextParts.push("Billigaste publik station: " + cheapest.name + " (" + (cheapest.chargepricePerKwh || cheapest.usageCost) + ", " + cheapest.distanceKm.toFixed(1) + " km bort)");
-    if (d.recommendation) contextParts.push("AI-rekommendation: " + d.recommendation);
+    const rek = evRekommendation(d, state.carIndex !== null ? state.cars[state.carIndex] : null) || d.recommendation;
+    if (rek) contextParts.push("Rekommendation som visas: " + rek);
     if (state.vardeFakta || d.carFact) contextParts.push("Faktaruta visad: " + (state.vardeFakta || d.carFact));
 
     return contextParts.join("\n");

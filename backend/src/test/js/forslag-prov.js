@@ -13,8 +13,8 @@ const klipp = (fran, till) => {
 };
 const pris = klipp("// ===== PRISLOGIK BÖRJAR", "// ===== PRISLOGIK SLUTAR");
 const park = klipp("  const KANDA_PARKERINGAR", "  function parkeringTag(");
-const kod = pris + "\n" + (pris.includes("KANDA_PARKERINGAR") ? "" : park) + klipp("  function laddForslag(", "  /** Laddstationerna nära dig");
-const app = new Function("state", "esc", "operatorUrl", kod + "\nreturn { evPublikLaddare, state, laddForslag, forslagKort, parkeringFor };")(
+const kod = pris + "\n" + (pris.includes("KANDA_PARKERINGAR") ? "" : park) + klipp("  function evTid(", "\n  }\n") + "\n  }\n" + klipp("  function laddForslag(", "  /** Laddstationerna nära dig");
+const app = new Function("state", "esc", "operatorUrl", kod + "\nreturn { evRekommendation, evPublikLaddare, state, laddForslag, forslagKort, parkeringFor };")(
   { natverkspriser: [{ natverk: "recharge", pris: "~6,49 kr/kWh", abonnemang: { namn: "Recharge Move", pris: "~4,49 kr/kWh", manad: 79 } }] }, x => x, () => null);
 
 const st = (name, address, distanceKm, kw, kr, operator, connectorCount) => ({ name, address, distanceKm, stationKw: kw, maxEffKw: kw,
@@ -60,6 +60,18 @@ prov("flest laddare vinner bara när priset är nästan lika", () => {
   const val = kr => app.laddForslag({ kandidater: [st("Liten", "", 1, 22, "4,00", "", 2), st("Stor", "", 1, 22, kr, "", 20)] }, car)[0].s.name;
   assert.strictEqual(val("4,30"), "Stor");
   assert.strictEqual(val("5,00"), "Liten");
+});
+prov("rekommendationen: Kungsmässan utan parkeringsavgift, i andra hand Recharge Move vid McDonald's", () => {
+  const bil = { name: "MG5 Long Range", batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87 };
+  const t = app.evRekommendation({ kandidater }, bil);
+  assert.match(t, /^Med en MG5 Long Range skulle du helst ladda på Kungsmässan \(0,6 km bort\): 5,00 kr\/kWh och 21 laddare\. Gratis parkering/);
+  assert.match(t, /slipper parkeringsavgiften/);
+  assert.match(t, /3 tim 20 min\. I andra hand.*Recharge Move vid McDonalds Onsalamotet.*4,49 kr\/kWh med medlemskap för 79 kr\/mån\.$/);
+  assert.doesNotMatch(t, /NaN|undefined|null|din bil/);
+  assert.strictEqual(app.evRekommendation({ stations: [] }, bil), null);
+  assert.strictEqual(app.evRekommendation({ kandidater }, null), null);
+  assert.doesNotMatch(app.evRekommendation({ kandidater }, { name: "X", batteryKwh: 0, maxAcKw: 0, maxDcKw: 0 }), /NaN|undefined|null/);
+  console.log("      " + t);
 });
 prov("gatuparkeringen i Kungsbacka kostar, samma gatunamn i en annan stad är okänt", () => {
   assert.strictEqual(app.parkeringFor(kandidater[0]).avgift, true);

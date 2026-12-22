@@ -480,7 +480,7 @@ KONTEXTUELLA FÖLJDFRÅGOR (använd alltid den skickade kontexten för att svara
 - Kalkylatorns tid gäller EXAKT det intervall som står där (t.ex. 10→100 %) och räknar redan med att laddeffekten sjunker över 80 %. Säg aldrig att tiden egentligen gäller 10–80 % när intervallet är ett annat. Frågar användaren om tiden till 80 % står den i kontexten ("till 80 % ~X min").
 - Om kontexten visar "Snabbaste DC (topp 3)" eller "Längst räckvidd (topp 3)" — du kan svara på frågor om rankingarna, varför en viss bil är bäst, vad den kostar jämfört med alternativ.
 - Om kontexten visar "Faktaruta visad" — du känner till vilket faktum som visades och kan fördjupa det.
-- Om kontexten visar "AI-rekommendation" — det är rekommendationen användaren redan sett; du kan förklara/fördjupa den.
+- Om kontexten visar "Rekommendation som visas" — det är rekommendationen användaren redan sett; du kan förklara/fördjupa den.
 
 SIFFROR OM EN VISS BIL — batteri i kWh, räckvidd, DC-effekt, laddtid:
 - Ta dem ENDAST ur "NÄMNDA BILAR" (bilarna du blivit tillfrågad om, uppslagna i databasen),
