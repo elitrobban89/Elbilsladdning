@@ -5941,6 +5941,45 @@
     outer.appendChild(fb);
   }
 
+  /**
+   * Färdiga svar till chatboten (2026-12-22). AI:n räknade fel på hur ofta man laddar, blandade officiell och
+   * verklig räckvidd på vintern och svarade med en bil på frågan om snabbaste laddaren. Här räknar appen med samma
+   * funktioner som vyerna, och prompten säger åt AI:n att återge raderna.
+   *
+   * @param laddare laddarna i närheten, som laddForslag får dem
+   */
+  function evChattFakta(bil, laddare, milPerAr) {
+    const r = bil ? evRackvidd(bil, [bil], 100, 'sommar', milPerAr) : null, ut = [], tal = function (n) { return n.toLocaleString('sv-SE', { maximumFractionDigits: 1 }); };
+    if (r) {
+      const ofta = function (mil) {
+        const d = evRackvidd(bil, [bil], 100, 'sommar', mil).dagar;
+        return tal(mil) + ' mil om året: ' + (d < 1.5 ? 'varje dag' : d < 2.5 ? 'varannan dag' : 'ungefär var ' + Math.round(d) + ':e dag') + ', cirka ' + Math.round(365 / d) + ' laddningar om året';
+      };
+      ut.push('Verklig räckvidd med fullt batteri: ' + r.full + ' mil');
+      ut.push('Vinterräckvidd med fullt batteri: ' + Math.round(bil.rangeKm / 10 * 0.85 * 0.6) + ' till ' + Math.round(bil.rangeKm / 10 * 0.85 * 0.8) + ' mil');
+      ut.push('Så ofta behöver bilen laddas, från 20 till 80 %: ' + (milPerAr > 0 ? 'vald körsträcka ' + ofta(milPerAr) + '. Andra körsträckor: ' : '')
+        + [1000, 1200, 1500, 2000, 3000].filter(function (m) { return m !== milPerAr; }).map(ofta).join('; '));
+    }
+    if (bil && bil.batteryKwh > 0) ut.push('Från 20 till 80 % laddas 60 % av batteriet: ' + tal(bil.batteryKwh * 0.6) + ' kWh');
+    const tar = bil && bil.maxDcKw > 0 ? bil.maxDcKw : Infinity;
+    const dc = (laddare || []).filter(function (s) { return String(s.connectorType || '').includes('DC'); }).map(function (s) {
+      const kw = Math.max(s.stationKw || 0, s.maxEffKw || 0), pris = tolkaLaddpris(s.chargepricePerKwh || s.usageCost).krPerKwh || null;
+      const ab = abonnemangFor(s), abKr = ab ? tolkaLaddpris(ab.pris).krPerKwh : null;
+      return { s: s, kw: kw, far: Math.min(kw, tar), pris: pris, ab: abKr > 0 && (!pris || abKr < pris) ? abKr : null, lagst: Math.min(pris || Infinity, abKr > 0 ? abKr : Infinity) };
+    }).filter(function (x) { return x.kw > 0; });
+    // Bilens gräns gör ofta flera laddare lika snabba. Då vinner den billigaste, sedan den närmaste.
+    dc.sort(function (a, b) { return b.far - a.far || (a.lagst === b.lagst ? 0 : a.lagst - b.lagst) || a.s.distanceKm - b.s.distanceKm; });
+    if (dc.length) {
+      const b = dc[0], tid = bil ? dcLaddtidMin(bil.batteryKwh, 20, 80, bil.maxDcKw, b.kw) : null, kr = function (n) { return n.toFixed(2).replace('.', ',') + ' kr/kWh'; };
+      const lika = dc.filter(function (x) { return x.far === b.far && x.s.name !== b.s.name; }).length;
+      ut.push('Snabbaste laddaren i närheten' + (bil ? ' för bilen' : '') + ': ' + b.s.name + (b.s.distanceKm != null ? ', ' + b.s.distanceKm.toFixed(1).replace('.', ',') + ' km bort' : '') + ', ' + Math.round(b.kw) + ' kW'
+        + (bil && tar < b.kw ? ' (bilen tar emot högst ' + tal(tar) + ' kW)' : '') + (tid ? ', 20 till 80 % på ' + evTid(tid.min) : '')
+        + (b.pris ? ', ' + kr(b.pris) : '') + (b.ab ? ', med medlemskap ' + kr(b.ab) : '')
+        + (lika ? '. ' + (lika === 1 ? 'En annan laddare är' : lika + ' andra laddare är') + ' lika snabb' + (lika === 1 ? '' : 'a') + (bil ? ' för bilen' : '') + ', men den här är billigast eller närmast' : ''));
+    }
+    return ut;
+  }
+
   function buildStationContext() {
     const d = state.lastData;
     const car = state.carIndex !== null ? state.cars[state.carIndex] : null;
@@ -5957,6 +5996,10 @@
       if (car.priceKr) specParts.push("pris ~" + Math.round(car.priceKr / 1000) + " 000 kr");
       contextParts.push(specParts.join(" · "));
     }
+
+    const milFalt = document.getElementById("ev-daily-mil"), nara = state.publikaLaddare;
+    const fakta = evChattFakta(car, d && d.kandidater && d.kandidater.length ? d.kandidater : d && d.stations && d.stations.length ? d.stations : nara && nara.laddare, milFalt ? parseFloat(milFalt.value) || 0 : 0);
+    if (fakta.length) contextParts.push("FÄRDIGA SVAR (uträknade av appen):\n- " + fakta.join("\n- "));
 
     // Charging time calculator
     const calc = state.lastCalc;
@@ -5979,7 +6022,7 @@
       const allValid = state.cars.filter(c => c.priceKr > 0 && c.rangeKm > 0);
       const topDc = state.cars.filter(c => c.maxDcKw > 0 && c.priceKr > 0).sort((a, b) => b.maxDcKw - a.maxDcKw).slice(0, 3);
       const topRange = allValid.sort((a, b) => b.rangeKm - a.rangeKm).slice(0, 3);
-      if (topDc.length) contextParts.push("Snabbaste DC (topp 3): " + topDc.map(c => c.name + " " + c.maxDcKw + " kW").join(", "));
+      if (topDc.length) contextParts.push("Bilar som tar emot högst effekt (topp 3, bilar och inte laddare): " + topDc.map(c => c.name + " " + c.maxDcKw + " kW").join(", "));
       if (topRange.length) contextParts.push("Längst räckvidd (topp 3): " + topRange.map(c => c.name + " " + c.rangeKm + " km").join(", "));
     }
 

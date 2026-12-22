@@ -406,16 +406,27 @@ public class ChargingController {
     }
 
     /**
-     * De vanliga publika laddarna (AC) nära positionen, med pris. Appens laddsida har alltid en rad
+     * De publika laddarna nära positionen, med pris: först de vanliga (AC), sedan snabbladdarna (DC), som
+     * chatboten behöver för att svara på vilken laddare som är snabbast. Appens laddsida har alltid en rad
      * för publik laddare, även innan man sökt stationer (2026-12-22). Ingen AI och inga pris-API:er.
      */
     @GetMapping("/public-chargers")
     public ResponseEntity<?> publikaLaddare(@RequestParam double lat, @RequestParam double lon, HttpServletRequest httpReq) {
         if (overPrisGransen(httpReq)) return forManga();
         try {
+            // Källan ger bara de närmaste, oftast vanliga stolpar: snabbladdarna frågas efter för sig, samtidigt.
+            var dcFuture = CompletableFuture.supplyAsync(() -> ocm.findNearbyDc(lat, lon, PRICE_PROBE_CAR), IO_POOL);
             List<StationDto> ac = ocm.findNearby(lat, lon, PRICE_PROBE_CAR).stream()
                     .filter(s -> s.connectorType() != null && !s.connectorType().contains("DC")).toList();
-            return ResponseEntity.ok(kandidater(ac, List.of(), List.of(), operatorPrices::getApproxPrice));
+            List<StationDto> dc = List.of();
+            try {
+                List<StationDto> svar = dcFuture.get(KALLA_TAK_S, TimeUnit.SECONDS);
+                if (svar != null) dc = svar;
+            } catch (Exception e) {
+                dcFuture.cancel(true);
+                log.warn("Snabbladdarna nära kunde inte hämtas ({}): {}", e.getClass().getSimpleName(), e.getMessage());
+            }
+            return ResponseEntity.ok(kandidater(ac, dc, List.of(), operatorPrices::getApproxPrice));
         } catch (Exception e) {
             log.warn("Publika laddare kunde inte hämtas ({}): {}", e.getClass().getSimpleName(), e.getMessage());
             return ResponseEntity.status(503).body(Map.of("error", "Laddstationsdatan svarar inte just nu."));

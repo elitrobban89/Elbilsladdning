@@ -308,7 +308,7 @@ class ChargingControllerTest {
     }
 
     @Test
-    void publikaLaddareGerBaraVanligaStolparMedPris() throws Exception {
+    void publikaLaddareGerVanligaStolparOchSedanSnabbladdareMedPris() throws Exception {
         StationDto massan = new StationDto("Kungsmässan", "Varlagård 2, Kungsbacka", 0.6, 57.49, 12.07, 22, 22,
                 "Type 2 (AC)", "ChargeNode", null, null, 21, "242294");
         StationDto utanPris = new StationDto("Okänd stolpe", "Gata 1", 0.2, 57.49, 12.07, 22, 22,
@@ -316,14 +316,30 @@ class ChargingControllerTest {
         StationDto snabb = new StationDto("Ionity", "Gata 3", 2.7, 57.4, 12.0, 250, 350,
                 "CCS Combo 2 (DC)", "Ionity", null, null, 4, "3");
         when(ocm.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(utanPris, massan, snabb));
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any())).thenReturn(List.of(snabb));
         when(operatorPrices.getApproxPrice("ChargeNode", "Kungsmässan")).thenReturn("~5,00 kr/kWh");
+        when(operatorPrices.getApproxPrice("Ionity", "Ionity")).thenReturn("~6,96 kr/kWh");
 
         mvc.perform(get("/api/public-chargers").header("CF-Connecting-IP", "10.5.5.6")
                 .param("lat", "57.49").param("lon", "12.07"))
            .andExpect(status().isOk())
-           .andExpect(jsonPath("$.length()").value(1))
+           .andExpect(jsonPath("$.length()").value(2))
            .andExpect(jsonPath("$[0].name").value("Kungsmässan"))
-           .andExpect(jsonPath("$[0].chargepricePerKwh").value("~5,00 kr/kWh"));
+           .andExpect(jsonPath("$[0].chargepricePerKwh").value("~5,00 kr/kWh"))
+           .andExpect(jsonPath("$[1].name").value("Ionity"));
+    }
+
+    @Test
+    void publikaLaddareSvararAvenNarSnabbladdarnaInteGarAttHamta() throws Exception {
+        StationDto massan = new StationDto("Kungsmässan", "Varlagård 2, Kungsbacka", 0.6, 57.49, 12.07, 22, 22,
+                "Type 2 (AC)", "ChargeNode", "5,00 kr/kWh", null, 21, "242294");
+        when(ocm.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(massan));
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any())).thenThrow(new RuntimeException("nere"));
+
+        mvc.perform(get("/api/public-chargers").header("CF-Connecting-IP", "10.5.5.7")
+                .param("lat", "57.49").param("lon", "12.07"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$.length()").value(1));
     }
 
     @Test

@@ -448,7 +448,12 @@ Användaren planerar oftast att byta till elbil och äger ingen än. Skriv "med 
 
 Allt om att äga och köra elbil hör hit: batteri, vinter, räckvidd, kostnad, elbilspremie och att byta från bensinbil.
 1 mil är 10 km. 1200 mil om året är alltså 12 000 km. Räckvidden i km delas med 10 för att bli mil.
-På vintern går 20 till 40 % av räckvidden bort. Räkna om räckvidden med det när någon frågar om vinter eller kyla.
+På vintern går 20 till 40 % av den verkliga räckvidden bort.
+
+FÄRDIGA SVAR: står den rubriken i kontexten har appen redan räknat. Återge de talen och räkna aldrig om dem.
+- Hur ofta man laddar, vinterräckvidd, verklig räckvidd och snabbaste laddaren tas därifrån, inte ur WLTP.
+- En laddare är en plats där man laddar, aldrig en bil. Frågar någon efter den snabbaste laddaren och raden saknas:
+  be användaren söka på sin ort i appen. Svara aldrig med ett bilnamn.
 
 Svara alltid på svenska. Svara kortfattat (max 3–4 meningar) men konkret och specifik med siffror.
 Skriv vanlig text eller korta punkter som börjar med "- ". Gör aldrig en tabell.
@@ -488,7 +493,7 @@ KONTEXTUELLA FÖLJDFRÅGOR (använd alltid den skickade kontexten för att svara
   "Min bil" är alltid den valda bilen. En bil under NÄMNDA BILAR gäller bara när den senaste frågan handlar om den.
 - Om kontexten visar "Laddtidskalkylator" — du vet vad användaren räknat på (från/till%, tid, kostnad, räckvidd). Svara på följdfrågor som "är det snabbt?", "är det dyrt?", "kan jag nå Y med det?".
 - Kalkylatorns tid gäller EXAKT det intervall som står där (t.ex. 10→100 %) och räknar redan med att laddeffekten sjunker över 80 %. Säg aldrig att tiden egentligen gäller 10–80 % när intervallet är ett annat. Frågar användaren om tiden till 80 % står den i kontexten ("till 80 % ~X min").
-- Om kontexten visar "Snabbaste DC (topp 3)" eller "Längst räckvidd (topp 3)" — du kan svara på frågor om rankingarna, varför en viss bil är bäst, vad den kostar jämfört med alternativ.
+- Om kontexten visar "Bilar som tar emot högst effekt (topp 3)" eller "Längst räckvidd (topp 3)" — du kan svara på frågor om rankingarna, varför en viss bil är bäst, vad den kostar jämfört med alternativ.
 - Om kontexten visar "Faktaruta visad" — du känner till vilket faktum som visades och kan fördjupa det.
 - Om kontexten visar "Rekommendation som visas" — det är rekommendationen användaren redan sett; du kan förklara/fördjupa den.
   Den första laddaren är oftast vanlig laddning (AC, bilens AC-effekt) och tar timmar. Snabbladdaren i andra hand är DC
@@ -543,7 +548,7 @@ BUDGET-REGLER (följ dessa exakt):
                 + " på Blocket. \"inga begagnade på Blocket\" betyder för få annonser — hitta då inte på ett pris."
                 + " Databasens gamla listpriser (europeiska, omräknade) får du inte använda som pris.\n\n");
 
-        sb.append("Snabbaste DC-laddning:\n");
+        sb.append("Snabbaste DC-laddning (bilar, inte laddare):\n");
         if (beg.isEmpty()) {
             cars.stream().filter(c -> c.maxDcKw() > 0 && c.priceKr() > 0)
                 .sorted((a, b) -> Double.compare(b.maxDcKw(), a.maxDcKw())).limit(5)
