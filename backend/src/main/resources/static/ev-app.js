@@ -133,9 +133,39 @@
            document.querySelector(".ev-app");
   }
 
+  // Direktlänk till rutan "När lönar det sig att byta till elbil?" (2026-12-22). Bilresas chatt länkar hit.
+  const EV_LANK_BYTA = location.hash === "#byta-till-elbil";
+
+  /**
+   * Rullar till bytesrutan. Sidan ritas om när källorna svarar, så läget rättas i tio sekunder
+   * eller tills besökaren själv rullar, trycker eller skriver.
+   */
+  function rullaTillByta() {
+    let kvar = 20, vila = 0;
+    const klocka = setInterval(steg, 500);
+    function sluta() { clearInterval(klocka); }
+    ["pointerdown", "keydown"].forEach(function (t) { window.addEventListener(t, sluta, { once: true, passive: true }); });
+    function steg() {
+      if (evAnvandarenRullade || kvar-- <= 0) { sluta(); return; }
+      if (vila-- > 0) return;                            // den mjuka rullningen pågår
+      const ruta = Array.from(document.querySelectorAll(".ev-byta")).find(function (e) { return e.offsetHeight > 0; });
+      if (!ruta) return;
+      // Rutan ligger i en egen rullbar yta: ställ den överst där först, och rulla sedan sidan.
+      const scen = ruta.closest(".ev-vid-scen");
+      if (scen) scen.scrollTop += ruta.getBoundingClientRect().top - scen.getBoundingClientRect().top - 12;
+      const fel = ruta.getBoundingClientRect().top - evFastHuvudHojd() - 12;
+      if (Math.abs(fel) < 8) return;
+      const mjukt = kvar === 19 && !evMindreRorelse();
+      if (mjukt) vila = 2;
+      window.scrollTo({ top: window.pageYOffset + fel, behavior: mjukt ? "smooth" : "auto" });
+    }
+    steg();
+  }
+
   function rullaTillAppen() {
     if (evRullningGjord) return;
     evRullningGjord = true;
+    if (EV_LANK_BYTA && !evAnvandarenRullade) { rullaTillByta(); return; }
     // En djuplänk och ett eget scrollval är båda uttryckta önskemål om var sidan ska stå.
     // De slår vårt förval — annars rycker sidan ifrån besökaren.
     if (location.hash || evAnvandarenRullade) return;
@@ -169,6 +199,8 @@
   })();
 
   let state = { lat: null, lon: null, city: "", sort: "speed", carIndex: null, cars: [], filter: "all", operatorFilter: null, lastData: null, lastRoute: null, lastCalc: null, favorites: [], evSalesRank: [], stationsOpen: false, valueRetention: [], valueRetentionKalla: "", laddpriser: null, elzoner: [], elprisZon: {}, elprisHamtar: {}, elSnitt: {}, elSnittHamtar: {}, elkostnad: null, vroomTopp: null, vroomNyheter: null, bilvideor: null, begPris: null, vardeFakta: null };
+  // Med vald bil visas bilens egna sidor först, och där syns inte bytesrutan.
+  if (EV_LANK_BYTA) state.hubbAmne = "";
   // ===== PRISLOGIK BÖRJAR — ren, testas av backend/src/test/js/pris-prov.js =====
   //
   // Låg förut inline på TRE ställen (stationskorten, chattens stationskontext och
