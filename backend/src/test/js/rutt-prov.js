@@ -56,6 +56,7 @@ prov("snabbaste laddaren är en laddare, och billigast av dem som är lika snabb
 prov("utan vald bil vinner den starkaste laddaren", a.fakta(null, lad, 1200).join().includes("närheten: Circle K"));
 prov("inga laddare och ingen bil ger inga rader", a.fakta(null, null, 0).length === 0);
 prov("bil utan räckvidd ger inga påhittade tal", !/NaN|undefined|Infinity|null/.test(a.fakta({ name: "X", batteryKwh: 50 }, lad, 0).join()));
+prov("en viss laddplats har sin egen kostnad och tid", f.includes("Kungsmässan, vanlig laddare 22 kW, 5,00 kr/kWh, 20 till 80 % kostar 183 kr och tar 3 tim 20 min"));
 prov("raderna följer med i kontexten", a.kontext().includes("FÄRDIGA SVAR"));
 
 console.log(fel === 0 ? "\nAlla prov gröna" : "\n" + fel + " fel");

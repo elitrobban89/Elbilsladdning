@@ -452,6 +452,8 @@ På vintern går 20 till 40 % av den verkliga räckvidden bort.
 
 FÄRDIGA SVAR: står den rubriken i kontexten har appen redan räknat. Återge de talen och räkna aldrig om dem.
 - Hur ofta man laddar, vinterräckvidd, verklig räckvidd och snabbaste laddaren tas därifrån, inte ur WLTP.
+- Frågar någon om en viss laddplats: ta raden för just den platsen under "Laddare i närheten". Finns den inte där,
+  säg att du saknar priset. Svara aldrig med en annan plats siffror.
 - En laddare är en plats där man laddar, aldrig en bil. Frågar någon efter den snabbaste laddaren och raden saknas:
   be användaren söka på sin ort i appen. Svara aldrig med ett bilnamn.
 
