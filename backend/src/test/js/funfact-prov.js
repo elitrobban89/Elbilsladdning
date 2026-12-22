@@ -288,7 +288,7 @@ prov("ämnet väljs efter det texten handlar om", () => {
 prov("bildguiden: tiderna är batteriet delat med effekten", () => {
   const h = bygg(tomtState, null);
   const rader = [...h.matchAll(/<b>([\d,]+) kW<\/b>.*?<strong>([\d,]+) (tim|min)<\/strong>/g)];
-  if (rader.length !== 3) throw new Error("förväntade 3 rader, fick " + rader.length);
+  if (rader.length !== 2) throw new Error("förväntade 2 rader, fick " + rader.length);
   for (const [, kw, tid, enhet] of rader) {
     const t = n => parseFloat(n.replace(",", "."));
     const minuter = t(tid) * (enhet === "tim" ? 60 : 1);
@@ -301,12 +301,14 @@ prov("laddsidan: bilens egna mått, och en bil utan snabbladdning får inga snab
   const [satt, tips] = new Function(pris + klipp("  function evLaddSatt(") + klipp("  function evBilTips(") + "\n return [evLaddSatt, evBilTips];")();
   const ex60 = { name: "Volvo EX60", batteryKwh: 112, maxAcKw: 22, maxDcKw: 370, rangeKm: 810 }, p = { hemma: 2, publik: 5, snitt: 4.88 };
   const a = satt(ex60, 20, 80, { maxEffKw: 150 }, p);
-  if (a.map(s => s.id).join() !== "uttag,box,snabb,max") throw new Error(a.map(s => s.id).join());
-  if (a[1].kw !== 11 || a[1].min !== 367 || a[1].kr !== 134 || a[2].kr !== 336) throw new Error(JSON.stringify(a));
+  if (a.map(s => s.id).join() !== "box,publik,snabb,max") throw new Error(a.map(s => s.id).join());
+  if (a[0].kw !== 11 || a[0].min !== 367 || a[0].kr !== 134 || a[2].kr !== 336) throw new Error(JSON.stringify(a));
   if (satt(ex60, 20, 80, { maxEffKw: 400 }, p).some(s => s.id === "max")) throw new Error("bilens max visas fast laddaren räcker");
-  if (satt(ex60, 20, 80, null, p).map(s => s.id).join() !== "uttag,box,max") throw new Error("utan laddare i närheten");
+  if (satt(ex60, 20, 80, null, p).map(s => s.id).join() !== "box,publik,max") throw new Error("utan laddare i närheten");
+  const km = satt(ex60, 20, 80, null, p, { namn: "Kungsmässan", km: 0.6, kw: 22, kr: 5 })[1];
+  if (km.namn !== "Publik laddare 22 kW" || km.info !== "Kungsmässan, 0,6 km · 5,00 kr/kWh" || km.kr !== 336) throw new Error(JSON.stringify(km));
   const langsam = { name: "X", batteryKwh: 20, maxAcKw: 3.7, maxDcKw: 0, rangeKm: 150 };
-  if (satt(langsam, 20, 80, { maxEffKw: 150 }, p).map(s => s.id + s.kw).join() !== "uttag2.3,box3.7") throw new Error("bil utan snabbladdning");
+  if (satt(langsam, 20, 80, { maxEffKw: 150 }, p).map(s => s.id + s.kw).join() !== "box3.7,publik3.7") throw new Error("bil utan snabbladdning");
   if (tips(langsam, p, 1243).some(t => /%$|kW$/.test(t.rubrik))) throw new Error("snabbladdningstips för en bil som inte kan");
   for (const bil of [ex60, langsam]) for (const t of tips(bil, p, 1243)) for (const r of t.stapel[1]) if (!(r[1] >= 0)) throw new Error(t.rubrik + ": " + r);
 });

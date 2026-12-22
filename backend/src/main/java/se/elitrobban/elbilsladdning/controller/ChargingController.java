@@ -388,6 +388,40 @@ public class ChargingController {
                 pris, dc.connectorCount(), dc.ocmId());
     }
 
+    private static ResponseEntity<?> forManga() {
+        return ResponseEntity.status(429).body(Map.of("error", "För många förfrågningar. Försök igen om en stund."));
+    }
+
+    /** Räknar ett uppslag mot stationskällan, och säger om adressen har gjort för många. */
+    private boolean overPrisGransen(HttpServletRequest httpReq) {
+        long now = System.currentTimeMillis();
+        Deque<Long> times = priceTimestamps.computeIfAbsent(
+                se.elitrobban.elbilsladdning.config.ClientIp.of(httpReq), k -> new ArrayDeque<>());
+        synchronized (times) {
+            while (!times.isEmpty() && now - times.peekFirst() > STATIONS_WINDOW_MS) times.pollFirst();
+            if (times.size() >= PRICE_RATE_LIMIT) return true;
+            times.addLast(now);
+            return false;
+        }
+    }
+
+    /**
+     * De vanliga publika laddarna (AC) nära positionen, med pris. Appens laddsida har alltid en rad
+     * för publik laddare, även innan man sökt stationer (2026-12-22). Ingen AI och inga pris-API:er.
+     */
+    @GetMapping("/public-chargers")
+    public ResponseEntity<?> publikaLaddare(@RequestParam double lat, @RequestParam double lon, HttpServletRequest httpReq) {
+        if (overPrisGransen(httpReq)) return forManga();
+        try {
+            List<StationDto> ac = ocm.findNearby(lat, lon, PRICE_PROBE_CAR).stream()
+                    .filter(s -> s.connectorType() != null && !s.connectorType().contains("DC")).toList();
+            return ResponseEntity.ok(kandidater(ac, List.of(), List.of(), operatorPrices::getApproxPrice));
+        } catch (Exception e) {
+            log.warn("Publika laddare kunde inte hämtas ({}): {}", e.getClass().getSimpleName(), e.getMessage());
+            return ResponseEntity.status(503).body(Map.of("error", "Laddstationsdatan svarar inte just nu."));
+        }
+    }
+
     /**
      * Fast-charge price for external consumers (Bilresa's fuel cost calculator).
      * With lat/lon: price of the nearest DC station whose operator is in the price
@@ -402,17 +436,7 @@ public class ChargingController {
 
         // Riksnittet läses ur minnet och räknas inte. Spärren skyddar stationskällan, och många kan
         // dela IP på ett skolnät eller mobilnät.
-        if (lat != null && lon != null) {
-            String clientIp = se.elitrobban.elbilsladdning.config.ClientIp.of(httpReq);
-            long now = System.currentTimeMillis();
-            Deque<Long> times = priceTimestamps.computeIfAbsent(clientIp, k -> new ArrayDeque<>());
-            synchronized (times) {
-                while (!times.isEmpty() && now - times.peekFirst() > STATIONS_WINDOW_MS) times.pollFirst();
-                if (times.size() >= PRICE_RATE_LIMIT)
-                    return ResponseEntity.status(429).body(Map.of("error", "För många förfrågningar. Försök igen om en stund."));
-                times.addLast(now);
-            }
-        }
+        if (lat != null && lon != null && overPrisGransen(httpReq)) return forManga();
 
         double avgNational = operatorPrices.nationalAverageKr();
 

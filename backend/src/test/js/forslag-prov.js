@@ -14,7 +14,7 @@ const klipp = (fran, till) => {
 const pris = klipp("// ===== PRISLOGIK BÖRJAR", "// ===== PRISLOGIK SLUTAR");
 const park = klipp("  const KANDA_PARKERINGAR", "  function parkeringTag(");
 const kod = pris + "\n" + (pris.includes("KANDA_PARKERINGAR") ? "" : park) + klipp("  function laddForslag(", "  /** Laddstationerna nära dig");
-const app = new Function("state", "esc", "operatorUrl", kod + "\nreturn { laddForslag, forslagKort, parkeringFor };")(
+const app = new Function("state", "esc", "operatorUrl", kod + "\nreturn { evPublikLaddare, state, laddForslag, forslagKort, parkeringFor };")(
   { natverkspriser: [{ natverk: "recharge", pris: "~6,49 kr/kWh", abonnemang: { namn: "Recharge Move", pris: "~4,49 kr/kWh", manad: 79 } }] }, x => x, () => null);
 
 const st = (name, address, distanceKm, kw, kr, operator, connectorCount) => ({ name, address, distanceKm, stationKw: kw, maxEffKw: kw,
@@ -45,6 +45,15 @@ prov("MG5 (87 kW) får Kungsmässan och McDonald's, utan ultrasnabbkort", () => 
   const f = app.laddForslag({ kandidater }, { batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87 });
   assert.deepStrictEqual(f.map(x => x.s.name), ["Kungsmässan", "McDonalds Onsalamotet"]);
   assert.match(app.forslagKort(f[1]), /din bil laddar upp till 87 kW/);
+});
+prov("laddsidans publika laddare är Kungsmässan, med och utan stationssökning", () => {
+  const bil = { batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87 };
+  assert.strictEqual(app.evPublikLaddare(bil), null);
+  app.state.publikaLaddare = { nyckel: "x", laddare: kandidater };
+  const p = app.evPublikLaddare(bil);
+  assert.deepStrictEqual([p.namn, p.kw, p.kr, p.antal], ["Kungsmässan", 22, 5, 21]);
+  app.state.lastData = { kandidater };
+  assert.strictEqual(app.evPublikLaddare(bil).namn, "Kungsmässan");
 });
 prov("flest laddare vinner bara när priset är nästan lika", () => {
   const car = { batteryKwh: 60, maxAcKw: 11, maxDcKw: 170 };

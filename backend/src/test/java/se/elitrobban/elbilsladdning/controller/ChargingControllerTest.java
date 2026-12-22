@@ -308,6 +308,25 @@ class ChargingControllerTest {
     }
 
     @Test
+    void publikaLaddareGerBaraVanligaStolparMedPris() throws Exception {
+        StationDto massan = new StationDto("Kungsmässan", "Varlagård 2, Kungsbacka", 0.6, 57.49, 12.07, 22, 22,
+                "Type 2 (AC)", "ChargeNode", null, null, 21, "242294");
+        StationDto utanPris = new StationDto("Okänd stolpe", "Gata 1", 0.2, 57.49, 12.07, 22, 22,
+                "Type 2 (AC)", "Okänd", null, null, 2, "5");
+        StationDto snabb = new StationDto("Ionity", "Gata 3", 2.7, 57.4, 12.0, 250, 350,
+                "CCS Combo 2 (DC)", "Ionity", null, null, 4, "3");
+        when(ocm.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(utanPris, massan, snabb));
+        when(operatorPrices.getApproxPrice("ChargeNode", "Kungsmässan")).thenReturn("~5,00 kr/kWh");
+
+        mvc.perform(get("/api/public-chargers").header("CF-Connecting-IP", "10.5.5.6")
+                .param("lat", "57.49").param("lon", "12.07"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$.length()").value(1))
+           .andExpect(jsonPath("$[0].name").value("Kungsmässan"))
+           .andExpect(jsonPath("$[0].chargepricePerKwh").value("~5,00 kr/kWh"));
+    }
+
+    @Test
     void laddprisUtanKoordinaterGerRiksgenomsnitt() throws Exception {
         when(operatorPrices.nationalAverageKr()).thenReturn(4.72);
 

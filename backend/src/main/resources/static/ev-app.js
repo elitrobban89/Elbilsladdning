@@ -1844,7 +1844,7 @@
             // Tre bilar (Zoe 22, Zoe ZE40, R5 40 kWh 95 hk) har maxDcKw 0. "DC 0 kW" läste
             // som en mätning som gått fel; de kan helt enkelt inte snabbladdas, och det är
             // en sak man vill veta INNAN man väljer bilen.
-            ladd: "AC " + c.maxAcKw + " kW · " + (c.maxDcKw ? "DC " + c.maxDcKw + " kW" : "ingen snabbladdning"),
+            ladd: "AC " + String(c.maxAcKw).replace(".", ",") + " kW · " + (c.maxDcKw ? "DC " + c.maxDcKw + " kW" : "ingen snabbladdning"),
             notis: byte ? byte.notis : "",
             // Söktexten bär BÅDA namnen: den som letar "XC40" ska hitta EX40 och tvärtom.
             sok: (c.name + " " + (byte ? byte.ocksa : "")).toLowerCase()
@@ -1897,7 +1897,7 @@
         const bat = c.batteryKwh ? (Number.isInteger(c.batteryKwh) ? c.batteryKwh : c.batteryKwh.toFixed(1)) + ' kWh · ' : '';
         const mil = verkligaMil(c.rangeKm);
         const dc  = c.maxDcKw ? `DC ${c.maxDcKw} kW` : 'ingen snabbladdning';
-        o.value = i; o.textContent = `${c.name}  (${mil ? `~${mil} mil verklig · ` : ''}${bat}AC ${c.maxAcKw} kW · ${dc})`;
+        o.value = i; o.textContent = `${c.name}  (${mil ? `~${mil} mil verklig · ` : ''}${bat}AC ${String(c.maxAcKw).replace(".", ",")} kW · ${dc})`;
         sel.appendChild(o);
       });
       if (markesvaljare) markesvaljare.fyll(cars);
@@ -2060,7 +2060,7 @@
     box.style.display = "grid";
     box.classList.add("ev-specs-rader");
     const laddrad = [
-      `<span class="ev-spec-badge badge-ac" title="Toppeffekt från laddbox. Taket sitter i bilens ombordladdare – en kraftigare laddbox ger ändå inte mer än så här mycket.">🏠 AC max ${c.maxAcKw} kW</span>`,
+      `<span class="ev-spec-badge badge-ac" title="Toppeffekt från laddbox. Taket sitter i bilens ombordladdare – en kraftigare laddbox ger ändå inte mer än så här mycket.">🏠 AC max ${String(c.maxAcKw).replace(".", ",")} kW</span>`,
       `<span class="ev-spec-badge badge-dc" title="Toppeffekt vid publik snabbladdare. Verklig effekt beror på batteriets temperatur och laddnivå, och på vad stolpen klarar.">⚡ DC max ${c.maxDcKw} kW</span>`,
       ...c.connectors.map(t => `<span class="ev-spec-badge badge-con">🔌 ${conLabel(t)}</span>`),
       freqBadge ? `<span class="ev-spec-badge badge-freq">${freqBadge}</span>` : ""
@@ -2694,6 +2694,17 @@
     return ut;
   }
 
+  /**
+   * Den vanliga publika laddaren (AC) som laddsidan visar: samma urval som förslaget "Mest prisvärd"
+   * (pris med parkering, flest laddare när det är nästan lika), men utan snabbladdarna. Null när inget hittats.
+   */
+  function evPublikLaddare(bil) {
+    const d = state.lastData || {}, p = state.publikaLaddare;
+    const alla = d.kandidater && d.kandidater.length ? d.kandidater : (p && p.laddare) || [];
+    const f = laddForslag({ kandidater: alla.filter(s => !String(s.connectorType || "").includes("DC") && s.stationKw >= 11) }, bil)[0];
+    return f ? { namn: f.s.name, km: f.s.distanceKm, kw: Math.round(f.rad.kw), kr: f.rad.kr, antal: f.rad.antal, park: parkeringFor(f.s) } : null;
+  }
+
   /** Nätverkets abonnemang ur nattrutinens lista, om stationen hör till ett nätverk som har ett. */
   function abonnemangFor(s) {
     const text = ((s.operator || "") + " " + (s.name || "")).toLowerCase();
@@ -2710,7 +2721,7 @@
     if (pris) delar.push(esc(pris));
     if (f.rad && f.rad.antal > 1) delar.push(f.rad.antal + " laddare");
     const tar = f.car ? (f.rad.dc ? f.car.maxDcKw : f.car.maxAcKw) : 0;
-    if (tar > 0 && tar < kw) delar.push("din bil laddar upp till " + Math.round(tar) + " kW");
+    if (tar > 0 && tar < kw) delar.push("din bil laddar upp till " + String(tar).replace(".", ",") + " kW");
     let kostnad = "";
     if (f.rad) {
       const park = parkeringFor(s);
@@ -3393,13 +3404,19 @@
    * Sätten bilen går att ladda på, med tid och kostnad för den valda laddningen. En bil som inte
    * kan snabbladda får inga snabbladdare, och "bilens max" finns bara när den närmaste är svagare.
    *
+   * Raden för en vanlig publik laddare finns alltid (2026-12-22), även innan någon hittats.
+   *
    * @param pris { hemma, publik, snitt } i kr/kWh; null betyder okänt
+   * @param ac evPublikLaddare(), eller null
    */
-  function evLaddSatt(bil, fran, till, dc, pris) {
-    const kwh = bil.batteryKwh * (till - fran) / 100, ac = Math.min(11, bil.maxAcKw || 11);
+  function evLaddSatt(bil, fran, till, dc, pris, ac) {
+    const kwh = bil.batteryKwh * (till - fran) / 100, box = Math.min(11, bil.maxAcKw || 11);
+    const stolpe = ac ? ac.kw : 22, publikKw = Math.min(stolpe, bil.maxAcKw || 11);
     const kr = function (p) { return p != null ? Math.round(kwh * p) : null; };
     const lista = [
-      { id: 'box', ikon: '🏠', namn: 'Laddbox hemma', kw: ac, min: Math.round(kwh / ac * 60), kr: kr(pris.hemma), hemma: true }
+      { id: 'box', ikon: '🏠', namn: 'Laddbox hemma', kw: box, min: Math.round(kwh / box * 60), kr: kr(pris.hemma), hemma: true },
+      { id: 'publik', ikon: '🔌', namn: 'Publik laddare ' + stolpe + ' kW', kw: publikKw, min: Math.round(kwh / publikKw * 60), kr: kr(ac ? ac.kr : null),
+        info: ac ? ac.namn + ', ' + ac.km.toFixed(1).replace('.', ',') + ' km · ' + ac.kr.toFixed(2).replace('.', ',') + ' kr/kWh' : null }
     ];
     if (bil.maxDcKw > 0) {
       const tid = function (kw) { return dcLaddtidMin(bil.batteryKwh, fran, till, bil.maxDcKw, kw).min; };
@@ -3713,15 +3730,17 @@
     const tal = function (n) { return n.toLocaleString('sv-SE', { maximumFractionDigits: 1 }); };
     const L = elprisLaget(), calc = state.lastCalc || {}, dc = evSnabbladdare(), snitt = (state.laddpriser && state.laddpriser.avgNationalKr) || null;
     const pris = { hemma: L.hemma, publik: calc.krPerKwh != null ? calc.krPerKwh : null, snitt: snitt };
-    const lista = evLaddSatt(bil, fran, till, dc, pris);
-    const valt = lista.find(function (s) { return s.id === state.laddSatt; }) || lista[1] || lista[0];
+    const ac = evPublikLaddare(bil), lista = evLaddSatt(bil, fran, till, dc, pris, ac);
+    if (!ac && L.nyckel) hamtaPublikaLaddare(L.nyckel);
+    const med = function (id) { return lista.find(function (s) { return s.id === id; }); };
+    const valt = med(state.laddSatt) || med('snabb') || med('max') || lista[0];
     const langst = Math.max.apply(null, lista.map(function (s) { return s.min; }));
     const krText = function (s) { return s.kr == null ? '–' : s.kr === 0 ? 'Gratis' : '~' + s.kr + ' kr'; };
 
     const fokus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.satt : null;
     hylla.innerHTML = lista.map(function (s) {
       return '<button type="button" data-satt="' + s.id + '" aria-pressed="' + (s === valt) + '" onclick="evValjLaddsatt(\'' + s.id + '\')"><i aria-hidden="true">' + s.ikon + '</i>'
-        + '<span class="ev-lad-namn">' + s.namn + '<small>' + tal(s.kw) + ' kW</small></span>'
+        + '<span class="ev-lad-namn">' + s.namn + '<small>' + (s.info ? esc(s.info) : tal(s.kw) + ' kW') + '</small></span>'
         + '<span class="ev-lad-stapel"><em style="width:' + Math.max(2, s.min / langst * 100).toFixed(1) + '%"></em></span>'
         + '<b>' + evTid(s.min) + '</b><b class="ev-lad-kr">' + krText(s) + '</b></button>';
     }).join('');
@@ -3740,6 +3759,7 @@
     $('ev-lad-kw').textContent = tal(valt.kw) + ' kW';
     $('ev-lad-skarm').textContent = tal(valt.kw);
     $('ev-lad-kw-text').textContent = valt.hemma ? 'Hemma går det långsammare, men bilen står ju ändå.'
+      : valt.id === 'publik' ? (ac && ac.kw > valt.kw ? 'Bilen bestämmer. Laddaren klarar ' + tal(ac.kw) + ' kW.' : 'Vanlig publik laddare.')
       : valt.id === 'max' ? 'Det mesta bilen kan ta emot.'
       : valt.kw < bil.maxDcKw ? 'Laddaren bestämmer. Bilen klarar ' + tal(bil.maxDcKw) + ' kW.'
       : 'Bilen bestämmer. Laddaren klarar ' + tal(dc.maxEffKw) + ' kW.';
@@ -3758,6 +3778,11 @@
         : '💡 ' + (L.eget != null ? 'Ditt elpris: ' + kr(L.eget) : 'Elpriset i ' + L.zon + ' nu: ~' + kr(L.hemma)) + ' kr/kWh allt inräknat.'
           + (L.eget == null && b && b.kr != null && b.kr < L.hemma ? ' Billigast ' + b.nar + ' kl ' + b.kl + ': ~' + Math.round(kwh * b.kr) + ' kr.' : '');
       not += ' <button type="button" data-hubb="Elpriset">Elpris och elzon</button>';
+    } else if (valt.id === 'publik') {
+      not = ac ? '📍 ' + esc(ac.namn) + ', ' + ac.km.toFixed(1).replace('.', ',') + ' km bort. ' + kr(ac.kr) + ' kr/kWh.' + (ac.antal > 1 ? ' ' + ac.antal + ' laddare.' : '')
+          + (ac.park ? '<br>🅿️ ' + esc(ac.park.text) + '.' : '')
+        : !L.nyckel ? '📍 Tillåt plats eller skriv din ort, så visas en publik laddare nära dig.'
+        : state.publikaLaddare && state.publikaLaddare.nyckel === L.nyckel ? '📍 Ingen publik laddare med känt pris hittades i närheten.' : '📍 Söker publik laddare …';
     } else if (valt.id === 'max') {
       not = '🚀 Kräver en laddare på minst ' + tal(bil.maxDcKw) + ' kW.' + (snitt ? ' Kostnaden är räknad på riksnittet ' + kr(snitt) + ' kr/kWh.' : '')
         + (dc || !L.nyckel || L.reservFel ? '' : L.reservKlar ? ' Ingen snabbladdare med känt pris hittades inom 15 km.' : ' Söker närmaste snabbladdare …');
@@ -3765,7 +3790,7 @@
       not = '📍 ' + esc(dc.name) + ', ' + dc.distanceKm.toFixed(1).replace('.', ',') + ' km bort. ' + (calc.krPerKwh === 0 ? 'Gratis.'
         : calc.krPerKwh != null ? kr(calc.krPerKwh) + ' kr/kWh' + (calc.prisSnitt ? ' (riksnitt, stationens pris saknas).' : '.') : 'Priset saknas.');
     }
-    const kurva = valt.hemma ? null : dcLaddtidMin(bil.batteryKwh, fran, till, bil.maxDcKw, valt.id === 'max' ? null : dc.maxEffKw);
+    const kurva = valt.hemma || valt.id === 'publik' ? null : dcLaddtidMin(bil.batteryKwh, fran, till, bil.maxDcKw, valt.id === 'max' ? null : dc.maxEffKw);
     if (kurva && kurva.over80Min > 0) not += '<br>🐢 Över 80 % går laddningen långsamt: den biten tar ~' + evTid(kurva.over80Min) + '.';
     $('ev-calc-result').innerHTML = '<div class="ev-lad-rutor">' + ruta(evTid(valt.min), 'klar ' + klarText + ' om du börjar nu', '#93c5fd')
       + ruta(krText(valt), plus && valt.kr ? 'ungefär ' + tal(valt.kr / plus) + ' kr per mil' : 'kostnad', '#86efac')
@@ -6195,6 +6220,18 @@
         setTimeout(() => evElprisRemsa(), 61000);
       })
       .finally(() => { state.narmastHamtar = null; if (document.getElementById('ev-calc-card')) window.evCalcUpdate(); else evElprisRemsa(); });
+  }
+
+  /** Vanliga publika laddare för laddsidan, när ingen stationssökning gjorts. En gång per position; ett fel provas igen efter en minut. */
+  function hamtaPublikaLaddare(nyckel) {
+    const p = state.publikaLaddare;
+    if (state.publikaHamtar === nyckel || (p && p.nyckel === nyckel) || Date.now() - (state.publikaFel || 0) < 60000) return;
+    state.publikaHamtar = nyckel;
+    fetch(`${API}/api/public-chargers?lat=${state.lat}&lon=${state.lon}`)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => { state.publikaLaddare = { nyckel, laddare: Array.isArray(d) ? d : [] }; })
+      .catch(() => { state.publikaFel = Date.now(); setTimeout(() => window.evLaddRita(), 61000); })
+      .finally(() => { state.publikaHamtar = null; window.evLaddRita(); });
   }
 
   const KAND_LADDARE = 'ev-kand-laddare';
