@@ -313,6 +313,21 @@ prov("laddsidan: bilens egna mått, och en bil utan snabbladdning får inga snab
   for (const bil of [ex60, langsam]) for (const t of tips(bil, p, 1243)) for (const r of t.stapel[1]) if (!(r[1] >= 0)) throw new Error(t.rubrik + ": " + r);
 });
 
+prov("tipsens scener ritas med riktiga tal, för en snabb och en långsam bil", () => {
+  const pris = kalla.slice(kalla.indexOf("// ===== PRISLOGIK BÖRJAR"), kalla.indexOf("// ===== PRISLOGIK SLUTAR"));
+  const bygge = still => new Function("matchMedia", "esc", pris + klipp("  function evBilTips(") + klipp("  function evTipsScen(") + "\n return [evBilTips, evTipsScen];")(() => ({ matches: still }), x => x);
+  for (const still of [false, true]) {
+    const [tips, scen] = bygge(still);
+    for (const bil of [{ name: "MG5", batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87, rangeKm: 400 }, { name: "X", batteryKwh: 20, maxAcKw: 3.7, maxDcKw: 0, rangeKm: 150 }])
+      for (const p of [{ hemma: 3, publik: 5, snitt: 4.88 }, { hemma: null, publik: null, snitt: 4.88 }])
+        for (const t of tips(bil, p, 1243).filter(t => t.scen)) {
+          const h = scen(t);
+          if (/NaN|undefined|Infinity/.test(h)) throw new Error(t.scen + ": trasigt tal");
+          if (still && /<animate/.test(h)) throw new Error(t.scen + " rör sig fast mindre rörelse är valt");
+        }
+  }
+});
+
 prov("menyn skiljer på den egna bilen och det allmänna", () => {
   const h = bygg(tomtState, null), min = new Function(klipp("  function evArMin(") + "\n return evArMin;")();
   const noder = [...h.matchAll(/class="ev-nod([^"]*)" data-vid-kanal="([^"]*)"/g)].map(m => [m[2], m[1].includes("ev-nod-min")]);

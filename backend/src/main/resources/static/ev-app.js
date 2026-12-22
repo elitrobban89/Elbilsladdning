@@ -525,6 +525,7 @@
     ".ev-p3-scen b{margin-bottom:13px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;}" +
     ".ev-k3:hover .ev-pelare{transform:rotateX(-13deg) rotateY(24deg);}" +
     ".ev-lad-tips strong{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#fff;}.ev-lad-tips i{font-style:normal;font-size:18px;}.ev-lad-tips .ev-st-bar i{font-size:0;}" +
+    ".ev-tscen{display:block;width:100%;max-width:400px;height:auto;margin:auto auto 0;padding-top:6px;}.ev-tscen{fill:#fff;}.ev-tscen text{font-weight:800;font-variant-numeric:tabular-nums;}.ev-tscen .l{font-size:10.5px;font-weight:600;fill:#d7e4ff;}" +
     ".ev-lad-tips>div>span:not(.ev-st){font-size:12.5px;line-height:1.5;color:rgba(225,235,255,.88);}.ev-lad-tips .ev-st{margin-top:auto;}" +
     ".ev-lad-om{display:grid;gap:8px;}.ev-lad-om>*{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.5;color:rgba(225,235,255,.9);text-decoration:none;}" +
     ".ev-lad-om i{font-style:normal;font-size:17px;}.ev-lad-om strong{color:#fff;}.ev-lad-om small{color:rgba(190,210,245,.75);}" +
@@ -3437,30 +3438,30 @@
     const t = function (n) { return n.toLocaleString('sv-SE', { maximumFractionDigits: 1 }); };
     if (bil.maxDcKw > 0) {
       const forst = dcLaddtidMin(b, 10, 80, bil.maxDcKw, null).min, sist = dcLaddtidMin(b, 80, 100, bil.maxDcKw, null).min;
-      tips.push({ ikon: '🛑', ton: '#22c55e', rubrik: 'Kör vidare vid 80 %',
+      tips.push({ scen: 'kurva', kurva: LADDKURVA.map(function (d) { return [d[0], d[1], bil.maxDcKw * d[2]]; }), ikon: '🛑', ton: '#22c55e', rubrik: 'Kör vidare vid 80 %',
         text: 'De sista 20 procenten tar ' + (sist >= forst ? 'längre tid än' : 'nästan lika lång tid som') + ' hela vägen från 10 till 80 %.',
         stapel: ['min', [['10 till 80 %', forst], ['80 till 100 %', sist]]] });
       // Nästa steg är bara med om bilen klarar mer än det förra: då blir stoppet kortare.
       const steg = [50, 150, 350].filter(function (kw, i, alla) { return !i || alla[i - 1] < bil.maxDcKw; });
       const nog = steg[steg.length - 1];
-      tips.push({ ikon: '⚡', ton: '#38bdf8', rubrik: 'Välj en laddare på ' + nog + ' kW',
+      tips.push({ scen: 'lopp', ikon: '⚡', ton: '#38bdf8', rubrik: 'Välj en laddare på ' + nog + ' kW',
         text: 'Bilen tar emot högst ' + t(bil.maxDcKw) + ' kW. ' + (nog < 350 ? 'En starkare laddare gör inte stoppet kortare.' : 'På en svagare laddare blir stoppet längre.')
           + ' Så lång tid tar 10 till 80 %:',
         stapel: ['min', steg.map(function (kw) { return [kw + ' kW', dcLaddtidMin(b, 10, 80, bil.maxDcKw, kw).min]; })] });
     }
     if (mil) {
       const natt = function (kw) { return Math.round(Math.min(1, kw * 8 / b) * mil); };
-      tips.push({ ikon: '🌙', ton: '#a78bfa', rubrik: 'En natt hemma räcker långt',
+      tips.push({ scen: 'natt', ikon: '🌙', ton: '#a78bfa', rubrik: 'En natt hemma räcker långt',
         text: 'Så många mil får du på åtta timmar. ' + (bil.maxAcKw > 11 ? 'Bilen klarar ' + t(bil.maxAcKw) + ' kW, men över en natt räcker 11 kW.'
           : 'Bilen tar högst ' + t(bil.maxAcKw || 11) + ' kW hemma, så en starkare box hjälper inte.'),
         stapel: ['mil', [['Laddbox ' + t(ac) + ' kW', natt(ac)], ['Fullt batteri', mil]]] });
-      tips.push({ omrade: 'rackvidd', ikon: '❄️', ton: '#7dd3fc', rubrik: 'Räkna med mindre på vintern', text: 'Kyla tar 20 till 40 % av räckvidden. Värm bilen medan den sitter i laddaren.',
+      tips.push({ scen: 'vinter', omrade: 'rackvidd', ikon: '❄️', ton: '#7dd3fc', rubrik: 'Räkna med mindre på vintern', text: 'Kyla tar 20 till 40 % av räckvidden. Värm bilen medan den sitter i laddaren.',
         stapel: ['mil', [['Sommar', mil], ['Kall dag, bäst', Math.round(mil * 0.8)], ['Kall dag, sämst', Math.round(mil * 0.6)]]] });
       if (milPerAr > 0) {
         const kwhManad = milPerAr / 12 * b / mil, rader = [];
         if (pris.hemma != null) rader.push(['Hemma', Math.round(kwhManad * pris.hemma)]);
         if (pris.publik > 0 || pris.snitt > 0) rader.push(['Snabbladdare', Math.round(kwhManad * (pris.publik || pris.snitt))]);
-        if (rader.length) tips.push({ ikon: '💰', ton: '#fbbf24', rubrik: 'Din el per månad',
+        if (rader.length) tips.push({ scen: 'spara', ikon: '💰', ton: '#fbbf24', rubrik: 'Din el per månad',
           text: 'Räknat på ' + milPerAr.toLocaleString('sv-SE') + ' mil om året, ungefär ' + Math.round(kwhManad) + ' kWh i månaden. Ändra körsträckan högst upp.',
           stapel: ['kr', rader] });
       }
@@ -3636,12 +3637,12 @@
     $('ev-rv-svar').innerHTML = '<div class="ev-lad-rutor">' + ruta('~' + r.mil + ' mil', 'kommer du på ' + pct + ' % batteri', '#7dd3fc')
       + ruta(tal(r.kwhPerMil) + ' kWh', 'går åt per mil', '#86efac') + (ofta ? ruta(ofta, 'behöver du ladda', '#f9a8d4') : '') + '</div>';
     const kort = [
-      { ikon: '🔋', ton: '#22c55e', rubrik: 'Från 80 ner till 20 %', text: 'Många laddar till 80 % och sätter i sladden igen vid 20 %. ' + (r.dagar ? 'För dig räcker det ' + (r.dagar < 1.5 ? 'ungefär en dag.' : 'ungefär ' + Math.round(r.dagar) + ' dagar.') : ''),
+      { scen: 'vardag', ikon: '🔋', ton: '#22c55e', rubrik: 'Från 80 ner till 20 %', text: 'Många laddar till 80 % och sätter i sladden igen vid 20 %. ' + (r.dagar ? 'För dig räcker det ' + (r.dagar < 1.5 ? 'ungefär en dag.' : 'ungefär ' + Math.round(r.dagar) + ' dagar.') : ''),
         stapel: ['mil', [['80 till 20 %', r.vardag], ['Hela batteriet', Math.round(r.full * { sommar: 1, kallt: 0.8, smallkallt: 0.6 }[vader])]]] },
-      { ikon: '🏁', ton: '#a78bfa', rubrik: 'Jämfört med andra elbilar', text: 'Din bil går längre än ' + r.slar + ' % av de ' + r.antal + ' elbilarna i appen.',
+      { scen: 'jamfor', ikon: '🏁', ton: '#a78bfa', rubrik: 'Jämfört med andra elbilar', text: 'Din bil går längre än ' + r.slar + ' % av de ' + r.antal + ' elbilarna i appen.',
         stapel: ['mil', [['Din bil', r.full], ['Snittet', r.snitt], ['Den som går längst', r.langst]]] }
     ].concat(evBilTips(bil, {}, 0).filter(function (t) { return t.omrade === 'rackvidd'; }));
-    if (r.kwhPerAr) kort.push({ ikon: '🔌', ton: '#fbbf24', rubrik: 'El på ett år', text: 'Så mycket går åt på ' + milPerAr.toLocaleString('sv-SE') + ' mil.' + (L.hemma != null ? ' Laddar du allt hemma till dagens pris blir det ungefär ' + (Math.round(r.kwhPerAr * L.hemma / 100) * 100).toLocaleString('sv-SE') + ' kr.' : ''),
+    if (r.kwhPerAr) kort.push({ scen: 'ar', ikon: '🔌', ton: '#fbbf24', rubrik: 'El på ett år', text: 'Så mycket går åt på ' + milPerAr.toLocaleString('sv-SE') + ' mil.' + (L.hemma != null ? ' Laddar du allt hemma till dagens pris blir det ungefär ' + (Math.round(r.kwhPerAr * L.hemma / 100) * 100).toLocaleString('sv-SE') + ' kr.' : ''),
       stapel: ['kWh', [['På ett år', r.kwhPerAr], ['På en månad', Math.round(r.kwhPerAr / 12)]]] });
     evFyll($('ev-rv-tips'), evTipsrutor(kort));
   };
@@ -3649,8 +3650,165 @@
   /** Korten om den egna bilen: tjocka plattor med pelare i 3D. Samma data som evStaplar. */
   function evTipsrutor(tips) {
     return tips.map(function (t) {
-      return '<div class="ev-k3" style="--ton:' + t.ton + '"><strong><i aria-hidden="true">' + t.ikon + '</i>' + t.rubrik + '</strong><span>' + t.text + '</span>' + evPelare(t.stapel[1], t.stapel[0]) + '</div>';
+      return '<div class="ev-k3" style="--ton:' + t.ton + '"><strong><i aria-hidden="true">' + t.ikon + '</i>' + t.rubrik + '</strong><span>' + t.text + '</span>' + (t.scen ? evTipsScen(t) : evPelare(t.stapel[1], t.stapel[0])) + '</div>';
     }).join('');
+  }
+
+  /**
+   * De animerade scenerna i de egna vyernas kort (2026-12-22, i stället för staplar): laddkurvan, loppet
+   * mellan laddarna, natten hemma och spargrisen. Räckvidden och elpriset har sina egna. Alla mått kommer ur tipsets egna siffror. Den som
+   * valt mindre rörelse i systemet får samma bilder stillastående.
+   */
+  function evTipsScen(t) {
+    const rader = t.stapel[1], enhet = t.stapel[0], stilla = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const ror = function (s) { return stilla ? '' : s; };
+    const tal = function (n) { return n.toLocaleString('sv-SE', { maximumFractionDigits: 0 }); };
+    const text = function (x, y, s, stil) { return '<text x="' + x + '" y="' + y + '" ' + (stil || '') + '>' + s + '</text>'; };
+    const bil = function (farg) {
+      return '<path d="M1 12.500V9q0-2 3-2.500l4-.5 4-4q1.500-1.500 4-1.500h6q2.500 0 4 1.500l3.500 4 4 .8q2.500.5 2.500 3v2.700z" fill="' + farg + '"/><path d="M11 6l3-3q.8-.8 2-.8h1.500V6zM19.500 2.200H22q1.200 0 2 .8L26.500 6h-7z" fill="#0b1730"/>'
+        + '<circle cx="9" cy="12.500" r="3.300" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.200"/><circle cx="28" cy="12.500" r="3.300" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.200"/>';
+    };
+    const rad2 = function (n) {   // långa namn på två rader, delade vid det mellanslag som ligger närmast mitten
+      const o = n.split(' '); let b = 0, d = 99;
+      if (n.length <= 11 || o.length < 2) return [n];
+      o.forEach(function (_, i) { const a = o.slice(0, i).join(' ').length; if (i && Math.abs(a - n.length / 2) < d) { d = Math.abs(a - n.length / 2); b = i; } });
+      return [o.slice(0, b).join(' '), o.slice(b).join(' ')];
+    };
+    const mitt = 'text-anchor="middle"';
+    const scener = {
+      vardag: function () {
+        const x80 = 20 + 192 * 0.8, x20 = 20 + 192 * 0.2;
+        return '<rect x="14" y="26" width="204" height="60" rx="13" fill="#0b1220" stroke="#e2e8f0" stroke-width="3"/><rect x="219" y="44" width="8" height="24" rx="3" fill="#e2e8f0"/>'
+          + '<rect x="20" y="32" width="192" height="48" rx="8" fill="#22c55e" opacity=".13"/>'
+          + '<rect x="20" y="32" width="' + (x80 - 20) + '" height="48" rx="8" fill="#22c55e">' + ror('<animate attributeName="width" dur="9s" repeatCount="indefinite" keyTimes="0;.1;.7;.78;1" values="153.6;153.6;38.4;38.4;153.6"/><animate attributeName="fill" dur="9s" repeatCount="indefinite" keyTimes="0;.1;.55;.7;.78;1" values="#22c55e;#22c55e;#a3e635;#f59e0b;#f59e0b;#22c55e"/>') + '</rect>'
+          + '<path d="M' + x80 + ' 20V92M' + x20 + ' 20V92" stroke="#fff" stroke-width="1.500" stroke-dasharray="3 4"/>' + text(x80, 15, '80 %', mitt + ' font-size="12"') + text(x20, 15, '20 %', mitt + ' font-size="12"')
+          + text((x80 + x20) / 2, 64, tal(rader[0][1]) + ' mil', mitt + ' font-size="24" stroke="#052e16" stroke-width="4" paint-order="stroke"')
+          + '<path d="M' + x20 + ' 100v5H' + x80 + 'v-5" fill="none" stroke="#86efac" stroke-width="1.500"/>' + text((x80 + x20) / 2, 119, 'din vardag', 'class="l" ' + mitt) + text(120, 131, 'Hela batteriet: ' + tal(rader[1][1]) + ' mil', 'class="l" ' + mitt);
+      },
+      jamfor: function () {
+        const max = Math.max.apply(null, rader.map(function (r) { return r[1]; })), farg = ['#a78bfa', '#38bdf8', '#fbbf24'];
+        return rader.map(function (r, i) {
+          const y = 8 + i * 42, x = 4 + r[1] / max * 154;
+          return '<rect x="4" y="' + (y + 28) + '" width="196" height="7" rx="3.500" fill="#1e293b"/><path d="M8 ' + (y + 31.5) + 'H196" stroke="#94a3b8" stroke-dasharray="6 6" opacity=".6"/>'
+            + '<path d="M6 ' + (y + 31.5) + 'H' + (x + 6).toFixed(1) + '" stroke="' + farg[i] + '" stroke-width="3" stroke-linecap="round" opacity=".75"/>'
+            + '<g transform="translate(' + x.toFixed(1) + ' ' + (y + 13) + ')">' + bil(farg[i]) + ror('<animateTransform attributeName="transform" type="translate" dur="1.8s" begin="' + i * 0.2 + 's" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1" values="4 ' + (y + 13) + ';' + x.toFixed(1) + ' ' + (y + 13) + '"/>') + '</g>'
+            + text(6, y + 9, r[0], 'class="l"') + text(238, y + 35, tal(r[1]), 'text-anchor="end" font-size="16" fill="' + farg[i] + '"') + text(238, y + 20, 'mil', 'class="l" text-anchor="end"');
+        }).join('');
+      },
+      vinter: function () {
+        const max = rader[0][1], R = function (v) { return v / max * 176; }, farg = ['#fbbf24', '#7dd3fc', '#818cf8'], ikon = ['☀️', '❄️', '🥶'];
+        return '<defs><clipPath id="evs-v"><rect x="4" y="4" width="232" height="128" rx="10"/></clipPath></defs><g clip-path="url(#evs-v)"><rect x="4" y="4" width="232" height="128" fill="#0b1a33"/>'
+          + rader.map(function (r, i) { return '<circle cx="24" cy="112" r="' + R(r[1]).toFixed(1) + '" fill="' + farg[i] + '" fill-opacity=".13" stroke="' + farg[i] + '" stroke-width="2.200"/>'; }).join('')
+          + '<circle cx="24" cy="112" r="20" fill="none" stroke="#fff" stroke-width="1.500" opacity="0">' + ror('<animate attributeName="r" values="10;176" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="4s" repeatCount="indefinite"/>') + '</circle>'
+          + [[34, 5], [62, 7], [91, 5.6], [118, 8], [147, 6.2], [176, 7.4], [205, 5.2], [226, 6.8]].map(function (f, i) { return '<circle cx="' + f[0] + '" cy="' + (18 + i * 13 % 70) + '" r="' + (1.4 + i % 3 * 0.5) + '" fill="#fff" opacity=".75">' + ror('<animate attributeName="cy" values="-4;138" dur="' + f[1] + 's" begin="-' + i * 0.9 + 's" repeatCount="indefinite"/>') + '</circle>'; }).join('')
+          + '<rect x="4" y="120" width="232" height="12" fill="#e0f2fe"/><g transform="translate(8 107)">' + bil('#f8fafc') + '</g></g>'
+          + rader.map(function (r, i) { const y = 22 + i * 21; return '<rect x="150" y="' + (y - 14) + '" width="82" height="19" rx="6" fill="#0b1220" opacity=".88"/><circle cx="158" cy="' + (y - 4.5) + '" r="3.500" fill="' + farg[i] + '"/>' + text(166, y, ikon[i] + ' ' + tal(r[1]) + ' mil', 'font-size="12.500"'); }).join('');
+      },
+      ar: function () {
+        const man = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+        return man.map(function (m, i) {
+          const v = (i * 30 - 90) * Math.PI / 180, x = (67 + 52 * Math.cos(v)).toFixed(1), y = (67 + 52 * Math.sin(v)).toFixed(1);
+          return '<circle cx="' + x + '" cy="' + y + '" r="11" fill="#fbbf24" fill-opacity="' + (stilla ? 0.9 : 0.25) + '" stroke="#fbbf24">' + ror('<animate attributeName="fill-opacity" dur="6s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;' + ((i + 1) / 14).toFixed(3) + '" values=".15;.9"/>') + '</circle>' + text(x, +y + 4, m, mitt + ' font-size="11"');
+        }).join('')
+          + '<path d="M72 43L52 72h13l-5 21 23-31H69z" fill="#fde047">' + ror('<animate attributeName="opacity" values="1;.55;1" dur="1.4s" repeatCount="indefinite"/>') + '</path>'
+          + text(184, 45, tal(rader[0][1]), mitt + ' font-size="27" fill="#fde047"') + text(184, 60, 'kWh på ett år', 'class="l" ' + mitt)
+          + '<rect x="140" y="74" width="88" height="40" rx="9" fill="#1e293b" stroke="#fbbf24"/>' + text(184, 93, tal(rader[1][1]) + ' kWh', mitt + ' font-size="16"') + text(184, 107, 'i månaden', 'class="l" ' + mitt);
+      },
+      kvitton: function () {
+        const min = Math.min.apply(null, rader.map(function (r) { return r[1]; })), b = 72, start = 120 - rader.length * 39 + 3;
+        return rader.map(function (r, i) {
+          const x = start + i * 78, namn = rad2(r[0]), v = r[1] === min && rader.length > 1;
+          let tagg = 'M' + x + ' 14V122'; for (let k = 0; k < 8; k++) tagg += 'l4.500 ' + (k % 2 ? 5 : -5) + 'l4.500 ' + (k % 2 ? -5 : 5);
+          return '<g>' + ror('<animateTransform attributeName="transform" type="translate" dur=".9s" begin="0s" calcMode="spline" keyTimes="0;1" keySplines=".2 .8 .2 1" values="0 -' + (130 + i * 45) + ';0 0"/>')
+            + '<path d="' + tagg + 'V14z" fill="' + (v ? '#ecfdf5' : '#f8fafc') + '"/>' + namn.map(function (n, k) { return text(x + b / 2, 32 + k * 11 + (namn.length < 2 ? 5 : 0), esc(n), mitt + ' font-size="' + Math.min(9.5, 112 / Math.max.apply(null, namn.map(function (q) { return q.length; }))).toFixed(1) + '" fill="#334155"'); }).join('')
+            + '<path d="M' + (x + 8) + ' 52h56M' + (x + 8) + ' 88h56" stroke="#94a3b8" stroke-dasharray="3 3"/>' + text(x + b / 2, 76, tal(r[1]) + ' kr', mitt + ' font-size="17" fill="' + (v ? '#15803d' : '#0f172a') + '"')
+            + (v ? '<rect x="' + (x + 6) + '" y="95" width="60" height="16" rx="4" fill="none" stroke="#16a34a" stroke-width="1.800" transform="rotate(-5 ' + (x + 36) + ' 103)"/><text x="' + (x + 36) + '" y="107" ' + mitt + ' font-size="10" fill="#15803d" transform="rotate(-5 ' + (x + 36) + ' 103)">BILLIGAST</text>'
+              : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (k) { return '<rect x="' + (x + 12 + k * 4.4) + '" y="94" width="' + (1 + k * 7 % 3) + '" height="16" fill="#334155"/>'; }).join('')) + '</g>';
+        }).join('') + '<rect x="' + (start - 6) + '" y="6" width="' + (rader.length * 78 + 6) + '" height="9" rx="4.500" fill="#334155" stroke="#64748b"/>';
+      },
+      mil: function () {
+        const en = function (n) { return n.toFixed(1).replace('.', ',') + ' kr'; }, min = Math.min.apply(null, rader.map(function (r) { return r[1]; }));
+        return '<defs><linearGradient id="evs-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312e81"/><stop offset="1" stop-color="#f97316" stop-opacity=".75"/></linearGradient><clipPath id="evs-mc"><rect x="4" y="4" width="232" height="76" rx="10"/></clipPath></defs><g clip-path="url(#evs-mc)"><rect x="4" y="4" width="232" height="76" fill="url(#evs-m2)"/><circle cx="178" cy="46" r="17" fill="#fde047" opacity=".9"/>'
+          + '<path d="M0 58l34-26 30 22 38-30 44 32 36-20 58 26v20H0z" fill="#1e1b4b"/><rect x="0" y="60" width="240" height="20" fill="#1e293b"/><path d="M-20 70H260" stroke="#fde047" stroke-width="2" stroke-dasharray="14 10">' + ror('<animate attributeName="stroke-dashoffset" from="0" to="24" dur=".5s" repeatCount="indefinite"/>') + '</path>'
+          + '<g transform="translate(82 45) scale(1.500)">' + bil('#a78bfa') + '</g><path d="M205 62V40" stroke="#e2e8f0" stroke-width="2.500"/><rect x="186" y="24" width="38" height="18" rx="4" fill="#1d4ed8" stroke="#fff" stroke-width="1.500"/>' + text(205, 37, '1 mil', mitt + ' font-size="11"') + '</g>'
+          + rader.map(function (r, i) {
+            const b = rader.length > 1 ? 112 : 232, x = 4 + i * 120, v = r[1] === min;
+            return '<rect x="' + x + '" y="88" width="' + b + '" height="42" rx="9" fill="' + (v ? '#14532d' : '#1e293b') + '" stroke="' + (v ? '#4ade80' : '#64748b') + '"/>' + text(x + b / 2, 103, esc(r[0]), 'class="l" ' + mitt) + text(x + b / 2, 122, en(r[1]), mitt + ' font-size="17"');
+          }).join('');
+      },
+      zoner: function () {
+        const min = Math.min.apply(null, rader.map(function (r) { return r[1]; })), max = Math.max.apply(null, rader.map(function (r) { return r[1]; }));
+        const grans = { SE1: [2, 34], SE2: [34, 68], SE3: [68, 108], SE4: [108, 134] };
+        const farg = function (v) { return max > min ? 'hsl(' + Math.round(140 - 140 * (v - min) / (max - min)) + ' 72% 48%)' : '#22c55e'; };
+        return '<defs><clipPath id="evs-z"><path d="M75 3l13 8 5 14-6 7-2 11-13 13-5 12 5 10 5 6-6 8-3 13-7 6-4 11-8 7-6-3-3-14-6-13-1-14 5-15 4-20 8-15 9-17 6-12z"/></clipPath></defs><g clip-path="url(#evs-z)">'
+          + rader.map(function (r) { const g = grans[r[0]] || [0, 0]; return '<rect x="20" y="' + g[0] + '" width="90" height="' + (g[1] - g[0]) + '" fill="' + farg(r[1]) + '" stroke="#0b1220" stroke-width="1.500"/>'; }).join('') + '</g>'
+          + rader.map(function (r, i) {
+            const y = 6 + i * 31, egen = r[2] === '#fbbf24', g = grans[r[0]] || [0, 0], m = (g[0] + g[1]) / 2;
+            return '<path d="M' + [80, 66, 60, 50][i] + ' ' + m + 'L122 ' + (y + 13) + '" stroke="' + farg(r[1]) + '" stroke-width="1.500" opacity=".8"/>'
+              + '<rect x="122" y="' + y + '" width="112" height="26" rx="8" fill="#0b1220" stroke="' + (egen ? '#fbbf24' : farg(r[1])) + '" stroke-width="' + (egen ? 2.5 : 1.2) + '"/>' + text(131, y + 17.5, r[0], 'font-size="12.500"') + text(226, y + 18, tal(r[1]) + ' kr', 'text-anchor="end" font-size="14" fill="' + farg(r[1]) + '"')
+              + (egen ? '<circle cx="' + [80, 66, 60, 50][i] + '" cy="' + m + '" r="4" fill="#fff"/><circle cx="' + [80, 66, 60, 50][i] + '" cy="' + m + '" r="5" fill="none" stroke="#fff" stroke-width="1.500">' + ror('<animate attributeName="r" values="4;13" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/>') + '</circle>' + text(164, y + 17, 'du', 'class="l" fill="#fde047"') : '');
+          }).join('');
+      },
+      kurva: function () {
+        const max = Math.max.apply(null, t.kurva.map(function (d) { return d[2]; })), X = function (p) { return 12 + p * 2.16; }, Y = function (kw) { return 98 - kw / max * 66; };
+        const p = t.kurva.map(function (d) { return [X((d[0] + d[1]) / 2), Y(d[2])]; });
+        p.unshift([X(0), p[0][1]]); p.push([X(100), p[p.length - 1][1]]);
+        const linje = 'M' + p.map(function (q, i) {
+          if (!i) return q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+          const m = ((p[i - 1][0] + q[0]) / 2).toFixed(1);
+          return 'C' + m + ' ' + p[i - 1][1].toFixed(1) + ' ' + m + ' ' + q[1].toFixed(1) + ' ' + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+        }).join('');
+        return '<defs><linearGradient id="evs-k" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".72" stop-color="#a3e635"/><stop offset=".84" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>'
+          + '<path d="' + linje + 'V98H12z" fill="url(#evs-k)" opacity=".24"/><path d="' + linje + '" fill="none" stroke="url(#evs-k)" stroke-width="3.500" stroke-linecap="round"/>'
+          + '<path d="M' + X(80) + ' 24V98" stroke="#fff" stroke-dasharray="3 4" opacity=".7"/>' + text(X(80), 18, '80 %', 'text-anchor="middle" font-size="12"')
+          + text(14, 18, 'Full fart', 'font-size="12"')
+          + '<g><circle r="9" fill="#fde047" opacity=".3"/><circle r="4.500" fill="#fff" stroke="#fde047" stroke-width="2"/>'
+          + (stilla ? '' : '<animateMotion dur="7s" repeatCount="indefinite" calcMode="linear" keyPoints="0;.72;1" keyTimes="0;' + (rader[0][1] / (rader[0][1] + rader[1][1])).toFixed(3) + ';1" path="' + linje + '"/>') + '</g>'
+          + '<path d="M12 98H228" stroke="#94a3b8" opacity=".5"/>'
+          + text(X(42), 116, tal(rader[0][1]) + ' min', 'text-anchor="middle" font-size="16" fill="#86efac"') + text(X(42), 130, '10 till 80 %', 'class="l" text-anchor="middle"')
+          + text(X(88), 116, tal(rader[1][1]) + ' min', 'text-anchor="middle" font-size="16" fill="#fca5a5"') + text(X(88), 130, '80 till 100 %', 'class="l" text-anchor="middle"');
+      },
+      lopp: function () {
+        const langst = Math.max.apply(null, rader.map(function (r) { return r[1]; })), kort = Math.min.apply(null, rader.map(function (r) { return r[1]; })), h = 114 / rader.length;
+        const ut = '<defs><pattern id="evs-m" width="8" height="8" y="12" x="184" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#0b1220"/><path d="M0 0h4v4H0zM4 4h4v4H4z" fill="#f1f5f9"/></pattern></defs><rect x="184" y="12" width="8" height="114" fill="url(#evs-m)"/>';
+        return '<rect x="6" y="12" width="186" height="114" rx="8" fill="#0b1220" opacity=".75"/>' + ut + rader.map(function (r, i) {
+          const y = 12 + h * i, m = y + h / 2, klar = (r[1] / langst * 0.8).toFixed(3), vann = r[1] === kort && kort < langst;
+          return (i ? '<path d="M10 ' + y + 'H182" stroke="#fde047" stroke-width="1.500" stroke-dasharray="9 8" opacity=".6"/>' : '')
+            + text(14, m - 9, r[0], 'font-size="11.500" fill="#cfe0ff"')
+            + '<g transform="translate(' + (stilla ? 12 + 134 * kort / r[1] : 146) + ' ' + (m - 4) + ')">' + bil(['#f87171', '#38bdf8', '#a78bfa'][i])
+            + ror('<animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite" calcMode="linear" keyTimes="0;' + klar + ';1" values="12 ' + (m - 4) + ';146 ' + (m - 4) + ';146 ' + (m - 4) + '"/>') + '</g>'
+            + text(198, m + 2, tal(r[1]), 'font-size="17" fill="' + (vann ? '#86efac' : '#fff') + '"') + text(198, m + 15, vann ? 'min 🏆' : 'min', 'class="l"');
+        }).join('');
+      },
+      natt: function () {
+        const andel = Math.min(1, rader[0][1] / rader[1][1]), stjarnor = [[22, 22], [48, 42], [74, 16], [103, 34], [131, 14], [160, 38], [186, 18], [214, 44], [88, 54], [226, 14]];
+        const bana = 'M18 58Q120 -26 222 58';
+        return '<defs><linearGradient id="evs-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><rect x="4" y="4" width="232" height="126" rx="10" fill="url(#evs-n)"/>'
+          + stjarnor.map(function (s, i) { return '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="' + (1 + i % 3 * 0.4) + '" fill="#fff" opacity=".8">' + ror('<animate attributeName="opacity" values=".9;.2;.9" dur="' + (2 + i % 4 * 0.7) + 's" repeatCount="indefinite"/>') + '</circle>'; }).join('')
+          + '<g' + (stilla ? ' transform="translate(120 16)"' : '') + '><circle r="15" fill="#fef9c3" opacity=".16"/><path d="M3-9a9 9 0 1 0 6 12A8 8 0 0 1 3-9z" fill="#fef3c7"/>' + ror('<animateMotion dur="8s" repeatCount="indefinite" path="' + bana + '"/>') + '</g>'
+          + '<rect x="4" y="104" width="232" height="26" fill="#0b1026"/>'
+          + '<path d="M16 104V72l24-19 24 19v32z" fill="#1e293b"/><path d="M11 75l29-24 29 24" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="78" width="13" height="12" rx="2" fill="#fde68a"/><rect x="45" y="82" width="11" height="22" rx="2" fill="#475569"/>'
+          + '<rect x="67" y="80" width="9" height="15" rx="2.500" fill="#38bdf8"/><path d="M76 90q14 17 26 5" fill="none" stroke="#0b1220" stroke-width="4"/><path d="M76 90q14 17 26 5" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="5 5">' + ror('<animate attributeName="stroke-dashoffset" from="10" to="0" dur=".5s" repeatCount="indefinite"/>') + '</path>'
+          + '<g transform="translate(100 75) scale(1.900)">' + bil('#a78bfa') + '</g>'
+          + '<rect x="184" y="78" width="38" height="18" rx="4" fill="#0b1220" stroke="#e2e8f0" stroke-width="1.800"/><rect x="222.500" y="83" width="4" height="8" rx="1.500" fill="#e2e8f0"/><rect x="187" y="81" width="' + (32 * andel).toFixed(1) + '" height="12" rx="2" fill="#22c55e">' + ror('<animate attributeName="width" values="1;' + (32 * andel).toFixed(1) + '" dur="8s" repeatCount="indefinite"/>') + '</rect>'
+          + text(120, 63, '+' + tal(rader[0][1]) + ' mil', 'text-anchor="middle" font-size="21"') + text(12, 121, '22:00', 'class="l"') + text(120, 121, andel >= 1 ? 'fullt batteri på morgonen' : 'av ' + tal(rader[1][1]) + ' mil på fullt batteri', 'class="l" text-anchor="middle"') + text(228, 121, '06:00', 'class="l" text-anchor="end"');
+      },
+      spara: function () {
+        const a = rader[0], b = rader[1], skillnad = b ? Math.abs(b[1] - a[1]) : 0, billig = b && b[1] < a[1] ? b : a;
+        const mynt = '<circle r="8" fill="#fbbf24" stroke="#b45309" stroke-width="1.500"/><text y="3.600" text-anchor="middle" font-size="9.500" fill="#78350f">kr</text>';
+        return [0, 1, 2].map(function (i) {
+          return '<g transform="translate(62 ' + (stilla ? 18 + i * 9 : -12) + ')">' + mynt + ror('<animateTransform attributeName="transform" type="translate" dur="2.700s" begin="' + (i * 0.9 - 2.7) + 's" repeatCount="indefinite" calcMode="spline" keySplines=".5 0 1 .6" keyTimes="0;1" values="62 -12;62 58"/>') + '</g>';
+        }).join('')
+          + '<path d="M92 63l9-13 6 17z" fill="#f472b6"/><ellipse cx="66" cy="80" rx="41" ry="30" fill="#f9a8d4"/><ellipse cx="60" cy="71" rx="29" ry="17" fill="#fff" opacity=".18"/><path d="M41 103v15h10v-10M79 108v10h10v-15" fill="#ec4899"/><path d="M26 76q-10-2-9-10t8-4" fill="none" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>'
+          + '<rect x="50" y="50.500" width="24" height="4.500" rx="2.200" fill="#831843"/><rect x="99" y="73" width="13" height="18" rx="6" fill="#ec4899"/><circle cx="105.500" cy="79" r="1.500" fill="#831843"/><circle cx="105.500" cy="85" r="1.500" fill="#831843"/><circle cx="88" cy="73" r="2.600" fill="#1f2937"/>'
+          + (skillnad ? text(178, 34, tal(skillnad) + ' kr', 'text-anchor="middle" font-size="25" fill="#fde047"') + text(178, 49, 'sparar du i månaden', 'class="l" text-anchor="middle"') : text(178, 42, 'Per månad', 'text-anchor="middle" font-size="14"'))
+          + rader.map(function (r, i) {
+            const y = 60 + i * 35, v = r === billig;
+            return '<rect x="126" y="' + y + '" width="106" height="30" rx="8" fill="' + (v ? '#14532d' : '#1e293b') + '" stroke="' + (v ? '#4ade80' : '#64748b') + '"/>' + text(179, y + 12, esc(r[0]), 'class="l" text-anchor="middle"') + text(179, y + 26, tal(r[1]) + ' kr', 'text-anchor="middle" font-size="13.500"');
+          }).join('');
+      }
+    };
+    return '<svg class="ev-tscen" viewBox="0 0 240 134" role="img" aria-label="' + esc(rader.map(function (r) { return r[0] + ': ' + tal(r[1]) + ' ' + enhet; }).join(', ')) + '">' + scener[t.scen]() + '</svg>';
   }
 
   /** [[namn, värde, färg?], ...] som pelare med höjden räknad från noll. */
@@ -3678,14 +3836,14 @@
     if (natt) batteri.push(rad('Hemma ' + natt.nar + ' kl ' + natt.kl, natt.kr, '#86efac'));
     if (publik) batteri.push(rad(publikNamn, publik, BLA));
     const spar = publik ? Math.round(b * (publik - L.hemma)) : 0;
-    const kort = [{ ikon: '🔋', ton: GRON, rubrik: 'Fylla hela batteriet', text: b.toLocaleString('sv-SE') + ' kWh från tomt till fullt. '
+    const kort = [{ scen: 'kvitton', ikon: '🔋', ton: GRON, rubrik: 'Fylla hela batteriet', text: b.toLocaleString('sv-SE') + ' kWh från tomt till fullt. '
       + (spar > 0 ? 'Hemma sparar du ungefär ' + spar + ' kr.' : spar < 0 ? 'Laddaren är ungefär ' + -spar + ' kr billigare just nu.' : ''), stapel: ['kr', batteri] }];
     if (mil) {
       const perMil = function (kr) { return Math.round(b / mil * kr * 10) / 10; }, rader = [['Hemma', perMil(L.hemma), GRON]];
       if (publik) rader.push([publikNamn, perMil(publik), BLA]);
-      kort.push({ ikon: '🛣️', ton: '#a78bfa', rubrik: 'Köra en mil', text: 'Din bil drar ungefär ' + (b / mil).toLocaleString('sv-SE', { maximumFractionDigits: 1 }) + ' kWh per mil.', stapel: ['kr', rader] });
+      kort.push({ scen: 'mil', ikon: '🛣️', ton: '#a78bfa', rubrik: 'Köra en mil', text: 'Din bil drar ungefär ' + (b / mil).toLocaleString('sv-SE', { maximumFractionDigits: 1 }) + ' kWh per mil.', stapel: ['kr', rader] });
     }
-    if (L.eget == null && zoner && zoner.length >= 2) kort.push({ ikon: '🗺️', ton: '#fbbf24', rubrik: 'Samma batteri i andra elzoner', text: 'Hemma, just nu. Du räknas i ' + L.zon + '.',
+    if (L.eget == null && zoner && zoner.length >= 2) kort.push({ scen: 'zoner', ikon: '🗺️', ton: '#fbbf24', rubrik: 'Samma batteri i andra elzoner', text: 'Hemma, just nu. Du räknas i ' + L.zon + '.',
       stapel: ['kr', zoner.slice().sort(function (x, y) { return x.zone < y.zone ? -1 : 1; }).map(function (z) {
         return rad(z.zone, z.zone === L.zon ? L.hemma : hemmaprisKr(z.spot, L.skattKr, L.elnatKr), z.zone === L.zon ? '#fbbf24' : '#64748b');
       })] });

@@ -36,6 +36,7 @@ function bygg(state, laddprisSvar, lager = {}) {
   const el = { innerHTML: "" };
   const anrop = [];
   global.window = {};
+  global.matchMedia = () => ({ matches: false });
   global.document = { getElementById: id => id === "ev-elpris-remsa" ? el : null, activeElement: null };
   global.localStorage = { getItem: k => (k in lager ? lager[k] : null), setItem: (k, v) => { lager[k] = String(v); }, removeItem: k => { delete lager[k]; } };
   global.fetch = u => {
@@ -47,7 +48,7 @@ function bygg(state, laddprisSvar, lager = {}) {
     return new Promise(() => {});
   };
   const [remsa, kontext] = new Function("state", "BILRESA_API", "API",
-    pris + escBlock + ["evFyll", "evElprisKort", "evTipsrutor", "evPelare"].map(klipp).join("") + "\n function evBil() { return state.bil || null; }" + kalla.slice(i, j) + "\n return [evElprisRemsa, elprisKontext];")(state, "https://bilresa", "https://api");
+    pris + escBlock + ["evFyll", "evElprisKort", "evTipsrutor", "evTipsScen", "evPelare"].map(klipp).join("") + "\n function evBil() { return state.bil || null; }" + kalla.slice(i, j) + "\n return [evElprisRemsa, elprisKontext];")(state, "https://bilresa", "https://api");
   const text = () => el.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   return { remsa, kontext, text, anrop };
 }
@@ -94,7 +95,7 @@ const EON = { source: "nearest-station", priceKr: 4.75, station: "Kungsbacka Sto
     prov("utan station söker remsan i stället för att säga 'ingen'", r.text().includes("Söker närmaste laddare"));
     await new Promise(res => setTimeout(res, 20));
     prov("reserven visar E.ON Storgatan med pris", /4,75 kr\/kWh Kungsbacka Storgatan - E\.ON · 0,3 km · 50 kW/.test(r.text()), r.text());
-    prov("bilens kort räknar med reservpriset, 66 kWh x 4,75", r.text().includes("314 kr Närmaste laddare"), r.text());
+    prov("bilens kort räknar med reservpriset, 66 kWh x 4,75", r.text().includes("Närmaste laddare 314 kr"), r.text());
     r.remsa(); r.remsa();
     prov("en position ger ett enda anrop", r.anrop.filter(u => u.includes("charging-price")).length === 1);
     prov("anropet bär positionen", r.anrop.some(u => u.includes("/api/charging-price?lat=57.4875&lon=12.0761")));
