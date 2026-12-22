@@ -484,7 +484,8 @@
     ".ev-lad-scen{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:center;margin-bottom:16px;padding:14px;border-radius:13px;"
       + "background:radial-gradient(70% 90% at 35% 40%,rgba(34,197,94,.2),transparent 70%),rgba(4,9,22,.6);}" +
     ".ev-lad-bild{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));}" +
-    ".ev-lad-strale{stroke-width:var(--strale,9);stroke-dasharray:15 5;animation:ev-lad-strale var(--fart,.6s) linear infinite;}" +
+    ".ev-lad-strale{stroke-width:calc(var(--strale,9)*.4);stroke-dasharray:13 7;stroke-linecap:round;animation:ev-lad-strale var(--fart,.6s) linear infinite;filter:drop-shadow(0 0 4px #facc15);}" +
+    ".ev-lad-strom{stroke-width:2.6;stroke-dasharray:5 15;stroke-linecap:round;animation:ev-lad-strale var(--fart,.6s) linear infinite;}" +
     "@keyframes ev-lad-strale{to{stroke-dashoffset:-20}}" +
     "#ev-lad-fyll{transform-box:fill-box;transform-origin:left;animation:ev-lad-fyll var(--fyll,5s) linear infinite;}" +
     "@keyframes ev-lad-fyll{from{transform:scaleX(.03)}80%,to{transform:scaleX(1)}}" +
@@ -526,7 +527,7 @@
     "@media (max-width:640px){.ev-lad,.ev-vid-vagg .ev-elpris-remsa,.ev-route-panel{padding:13px 11px;}.ev-lad-scen{grid-template-columns:1fr;padding:10px;}.ev-lad-fakta{grid-template-columns:1fr 1fr;gap:8px;}"
       + ".ev-lad-fakta>div{padding:9px 10px;}.ev-lad-fakta strong{font-size:20px;}.ev-lad-satt button{grid-template-columns:24px 1fr auto auto;gap:4px 9px;padding:9px 10px;}"
       + ".ev-lad-stapel{grid-column:1/-1;grid-row:2;height:7px;}.ev-lad-rutor{grid-template-columns:repeat(3,1fr);}.ev-lad-rutor strong{font-size:18px;}}" +
-    "@media (prefers-reduced-motion:reduce){.ev-lad-strale,#ev-lad-fyll{animation:none;}}" +
+    "@media (prefers-reduced-motion:reduce){.ev-lad-strale,.ev-lad-strom,#ev-lad-fyll{animation:none;}}" +
     ".ev-calc-reglage{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;margin-bottom:14px;}" +
     "@media (max-width:520px){.ev-calc-reglage{grid-template-columns:1fr;}}" +
     // 11,5 px i 65 % opacitet var laseligt pa den morka bottnen men inte pa den ljusa,
@@ -3342,7 +3343,7 @@
       + '<span><strong class="ev-kw-enhet" style="color:#86efac">kWh</strong><b>Hur mycket batteriet rymmer</b>'
       + '<small>Som en hink. Fler kWh betyder att bilen kommer längre på en laddning.</small></span></span></span>'
       + '<span class="ev-kw-formel"><b style="color:#86efac">kWh</b> ÷ <b style="color:#7dd3fc">kW</b> = timmar. Så lång tid tar det att fylla ' + BATTERI + ' kWh:</span>'
-      + '<span class="ev-kw-rader">' + rad('Vanligt uttag', 2.3, 14) + rad('Laddbox hemma', 11, 6) + rad('Snabbladdare', 150, 1.6) + '</span>'
+      + '<span class="ev-kw-rader">' + rad('Laddbox hemma', 11, 6) + rad('Snabbladdare', 150, 1.6) + '</span>'
       + '<span class="ev-vid-meta">Räknat på full effekt hela vägen. I verkligheten tar det längre tid, för laddningen saktar in när batteriet börjar bli fullt.</span>'
       + '</span></span></div>';
   }
@@ -3380,7 +3381,6 @@
     const kwh = bil.batteryKwh * (till - fran) / 100, ac = Math.min(11, bil.maxAcKw || 11);
     const kr = function (p) { return p != null ? Math.round(kwh * p) : null; };
     const lista = [
-      { id: 'uttag', ikon: '🔌', namn: 'Vanligt uttag', kw: 2.3, min: Math.round(kwh / 2.3 * 60), kr: kr(pris.hemma), hemma: true },
       { id: 'box', ikon: '🏠', namn: 'Laddbox hemma', kw: ac, min: Math.round(kwh / ac * 60), kr: kr(pris.hemma), hemma: true }
     ];
     if (bil.maxDcKw > 0) {
@@ -3416,7 +3416,7 @@
       tips.push({ ikon: '🌙', ton: '#a78bfa', rubrik: 'En natt hemma räcker långt',
         text: 'Så många mil får du på åtta timmar. ' + (bil.maxAcKw > 11 ? 'Bilen klarar ' + t(bil.maxAcKw) + ' kW, men över en natt räcker 11 kW.'
           : 'Bilen tar högst ' + t(bil.maxAcKw || 11) + ' kW hemma, så en starkare box hjälper inte.'),
-        stapel: ['mil', [['Laddbox ' + t(ac) + ' kW', natt(ac)], ['Vanligt uttag', natt(2.3)]]] });
+        stapel: ['mil', [['Laddbox ' + t(ac) + ' kW', natt(ac)], ['Fullt batteri', mil]]] });
       tips.push({ omrade: 'rackvidd', ikon: '❄️', ton: '#7dd3fc', rubrik: 'Räkna med mindre på vintern', text: 'Kyla tar 20 till 40 % av räckvidden. Värm bilen medan den sitter i laddaren.',
         stapel: ['mil', [['Sommar', mil], ['Kall dag, bäst', Math.round(mil * 0.8)], ['Kall dag, sämst', Math.round(mil * 0.6)]]] });
       if (milPerAr > 0) {
@@ -3432,11 +3432,11 @@
   }
 
   /**
-   * Laddsidan för den valda bilen (2026-12-20, på användarens begäran): kranen och batteriet ur
-   * bildguiden med bilens egna värden, laddtidskalkylatorn, kostnaden i användarens elzon och tips
-   * för bilen. Förut låg kalkylatorn och elpriset i en egen avdelning och kranen räknade på 60 kWh.
+   * Laddsidan för den valda bilen (2026-12-20, på användarens begäran): elnätet, laddstolpen och
+   * batteriet med bilens egna värden, laddtidskalkylatorn, kostnaden i användarens elzon och tips
+   * för bilen. Förut låg kalkylatorn och elpriset i en egen avdelning.
    *
-   * Här byggs stommen. Siffrorna fylls i av evLaddRita, så att reglagen och kranens animation
+   * Här byggs stommen. Siffrorna fylls i av evLaddRita, så att reglagen och strömmens animation
    * inte byggs om varje gång ett värde ändras.
    */
   function buildLaddning(bil) {
@@ -3449,16 +3449,26 @@
     return '<div class="ev-lad" id="ev-calc-card" data-verktyg="Min laddning" hidden>'
       + '<div class="ev-lad-huvud"><strong>Laddning för din ' + namn + '</strong><span>Batteri ' + bil.batteryKwh.toLocaleString('sv-SE') + ' kWh'
       + (bil.maxDcKw > 0 ? ' · snabbladdar upp till ' + bil.maxDcKw.toLocaleString('sv-SE') + ' kW' : ' · kan inte snabbladda') + '</span></div>'
-      + '<div class="ev-lad-scen"><svg class="ev-lad-bild" viewBox="0 0 420 214" role="img" aria-label="En kran som fyller bilens batteri med ström">'
+      + '<div class="ev-lad-scen"><svg class="ev-lad-bild" viewBox="0 0 420 214" role="img" aria-label="Ström från elnätet går genom en laddstolpe och en kabel in i bilens batteri">'
       + '<defs><linearGradient id="evlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset=".35" stop-color="#38bdf8"/><stop offset="1" stop-color="#075985"/></linearGradient>'
       + '<linearGradient id="evlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset=".3" stop-color="#22c55e"/><stop offset="1" stop-color="#14532d"/></linearGradient>'
       + '<linearGradient id="evlb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23355c"/><stop offset="1" stop-color="#0a1226"/></linearGradient></defs>'
       + '<ellipse cx="212" cy="206" rx="186" ry="7" fill="#000" opacity=".45"/>'
-      + '<path d="M0 26h150a30 30 0 0 1 30 30v14h-30v-8a7 7 0 0 0-7-7H0z" fill="url(#evlk)"/><rect x="62" y="12" width="10" height="16" fill="#0ea5e9"/>'
-      + '<rect x="40" y="3" width="54" height="11" rx="5.5" fill="url(#evlk)"/><rect x="144" y="66" width="42" height="9" rx="4.5" fill="#bae6fd"/>'
-      + '<path class="ev-lad-strale" d="M165 80v38" fill="none" stroke="#fde047"/>'
+      // Elnätet (2026-12-22): strömmen går från kraftledningen till laddstolpen och genom kabeln in i
+      // batteriet. Ersätter kranen, som finns kvar i den allmänna guiden om kW och kWh.
+      + '<g fill="none" stroke="#7da2d6" stroke-width="1.6" opacity=".6"><path d="M136 106l11-64h6l11 64M128 50h44M133 62h34M143 72l15 16M157 72l-17 16"/></g>'
+      + '<g fill="none" stroke="#bfdbfe" stroke-width="2.6" stroke-linejoin="round"><path d="M24 106L45 8h10l21 98M12 24h76M6 44h88M12 24l33-10M88 24L55 14M6 44l36-12M94 44L58 32M38 44l26 24M62 44L33 68M33 68l38 22M67 68L28 90"/></g>'
+      + '<g fill="none" stroke="#60a5fa" stroke-width="1.5" opacity=".75"><path d="M12 26q60 34 119 26M88 26q24 24 81 26M172 52q28 14 62 -10"/></g>'
+      + '<path class="ev-lad-strom" d="M88 26q24 24 81 26M172 52q28 14 62 -10" fill="none" stroke="#fde047"/>'
+      + '<path d="M286 22l12-9v84l-12 9z" fill="#0b1730"/><path d="M234 22l12-9h52l-12 9z" fill="#93c5fd"/><rect x="234" y="22" width="52" height="84" rx="5" fill="url(#evlk)"/>'
+      + '<rect x="240" y="29" width="40" height="32" rx="4" fill="#04121f" stroke="#7dd3fc" stroke-width="1.2"/>'
+      + '<text id="ev-lad-skarm" x="260" y="46" text-anchor="middle" font-size="15" font-weight="800" fill="#fde047"></text><text x="260" y="56" text-anchor="middle" font-size="8.5" font-weight="700" fill="#e0f2fe">kW</text>'
+      + '<path d="M263 67l-11 17h8l-3 14 12-18h-8z" fill="#fde047"/>'
       + '<path d="M34 104h348l-16 16H18z" fill="#4ade80" opacity=".32"/><path d="M382 104v76l-16 16v-76z" fill="#166534" opacity=".7"/>'
       + '<path d="M366 142h20l10-9v38l-10 9h-20z" fill="#86efac"/>'
+      + '<path id="ev-lad-kabel" d="M298 58c34-34 112-30 112 34 0 34 8 60-12 60" fill="none" stroke="#0b1220" stroke-width="13" stroke-linecap="round"/>'
+      + '<path class="ev-lad-strale" d="M298 58c34-34 112-30 112 34 0 34 8 60-12 60" fill="none" stroke="#fde047"/>'
+      + '<rect x="292" y="50" width="11" height="16" rx="3" fill="#e2e8f0"/>'
       + '<rect x="18" y="120" width="348" height="76" rx="10" fill="url(#evlb)" stroke="#86efac" stroke-width="4"/>'
       + '<rect id="ev-lad-fore" x="26" y="128" height="60" rx="5" fill="#15803d"/><rect id="ev-lad-fyll" y="128" height="60" rx="5" fill="url(#evlg)"/>'
       + '<path d="M291.6 124v68" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4" opacity=".5"/>'
@@ -3686,7 +3696,7 @@
     const L = elprisLaget(), calc = state.lastCalc || {}, dc = evSnabbladdare(), snitt = (state.laddpriser && state.laddpriser.avgNationalKr) || null;
     const pris = { hemma: L.hemma, publik: calc.krPerKwh != null ? calc.krPerKwh : null, snitt: snitt };
     const lista = evLaddSatt(bil, fran, till, dc, pris);
-    const valt = lista.find(function (s) { return s.id === state.laddSatt; }) || lista[2] || lista[1];
+    const valt = lista.find(function (s) { return s.id === state.laddSatt; }) || lista[1] || lista[0];
     const langst = Math.max.apply(null, lista.map(function (s) { return s.min; }));
     const krText = function (s) { return s.kr == null ? '–' : s.kr === 0 ? 'Gratis' : '~' + s.kr + ' kr'; };
 
@@ -3699,7 +3709,7 @@
     }).join('');
     if (fokus) { const f = hylla.querySelector('[data-satt="' + fokus + '"]'); if (f) f.focus({ preventScroll: true }); }
 
-    // Kranen: fler kW ger en tjockare och snabbare stråle, och batteriet fylls fortare.
+    // Fler kW ger en tjockare och snabbare ström i kabeln, och batteriet fylls fortare.
     const styrka = Math.min(1, Math.log10(valt.kw / 2) / Math.log10(175)), kort = $('ev-calc-card');
     kort.style.setProperty('--strale', (4 + styrka * 17).toFixed(1));
     kort.style.setProperty('--fart', (1.1 - styrka * 0.75).toFixed(2) + 's');
@@ -3710,7 +3720,8 @@
     $('ev-lad-fyll').setAttribute('width', x(till) - x(fran));
     $('ev-lad-pct').textContent = fran + ' → ' + till + ' %';
     $('ev-lad-kw').textContent = tal(valt.kw) + ' kW';
-    $('ev-lad-kw-text').textContent = valt.hemma ? 'Som en kran. Hemma rinner strömmen långsamt, men bilen står ju ändå.'
+    $('ev-lad-skarm').textContent = tal(valt.kw);
+    $('ev-lad-kw-text').textContent = valt.hemma ? 'Hemma går det långsammare, men bilen står ju ändå.'
       : valt.id === 'max' ? 'Det mesta bilen kan ta emot.'
       : valt.kw < bil.maxDcKw ? 'Laddaren bestämmer. Bilen klarar ' + tal(bil.maxDcKw) + ' kW.'
       : 'Bilen bestämmer. Laddaren klarar ' + tal(dc.maxEffKw) + ' kW.';
