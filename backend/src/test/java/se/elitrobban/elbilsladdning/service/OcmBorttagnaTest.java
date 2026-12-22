@@ -23,6 +23,23 @@ class OcmBorttagnaTest {
         assertThat(OcmService.borttagen(st("Kungsmässan", "Kungsbacka"))).isFalse();
     }
 
+    @Test
+    void storgatanIKungsbackaArQwelloOchInteEon() {
+        assertThat(OcmService.borttagen(st("Kungsbacka Storgatan - E.ON", "Storgatan 20, Kungsbacka"))).isTrue();
+        var qwello = OcmService.medNyAgare(new StationDto("Kungsbacka Storgatan 20", "Storgatan 20, KUNGSBACKA", 0.4, 57.49033, 12.07966,
+                11, 22, "Type 2 (AC)", "", "", null, 2, "283893"));
+        assertThat(qwello.name()).isEqualTo("Kungsbacka Storgatan - Qwello");
+        assertThat(qwello.operator()).isEqualTo("Qwello");
+        assertThat(qwello.stationKw()).isEqualTo(22);
+        assertThat(OcmService.borttagen(qwello)).isFalse();
+        var massan = OcmService.medNyAgare(new StationDto("Kungsmässan", "Borgmästaregatan 5, KUNGSBACKA", 0.6, 57.49272, 12.07315,
+                11, 11, "Type 2 (AC)", "", "", null, 3, "242294"));
+        assertThat(massan.address()).isEqualTo("Varlagård 2, Kungsbacka");
+        assertThat(massan.operator()).isEqualTo("ChargeNode");
+        assertThat(OcmService.borttagen(massan)).isFalse();
+        assertThat(OcmService.medNyAgare(st("Storgatan 20", "Storgatan 20, Borås")).name()).isEqualTo("Storgatan 20");
+    }
+
     private static final se.elitrobban.elbilsladdning.model.CarSpec BIL =
             new se.elitrobban.elbilsladdning.model.CarSpec("Tesla Model 3", 11, 170, java.util.List.of("type2", "ccs"), 60, 510, 550_000);
 

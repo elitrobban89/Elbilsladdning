@@ -64,7 +64,7 @@ public class OcmService {
         for (Object item : raw) {
             @SuppressWarnings("unchecked")
             var s = (Map<String, Object>) item;
-            StationDto dto = parse(s, car, allowed);
+            StationDto dto = medNyAgare(parse(s, car, allowed));
             if (dto != null && !borttagen(dto)) result.add(dto);
         }
         laggTillSaknade(result, lat, lon, radiusKm, car);
@@ -104,8 +104,27 @@ public class OcmService {
      * gemener. Rapportera också till openchargemap.org, så att den försvinner för alla.
      */
     static final List<String[]> BORTTAGNA = List.<String[]>of(
-            new String[]{"borgmästaregatan", "kungsbacka"}   // ombyggt, laddarna borta (Robert, 2026-12-21)
+            new String[]{"borgmästaregatan", "kungsbacka"},  // ombyggt, laddarna borta (Robert, 2026-12-21)
+            new String[]{"storgatan - e.on", "kungsbacka"}   // ingen 50 kW där, Qwellos 22 kW står i NY_AGARE (Robert, 2026-12-22)
     );
+
+    /**
+     * Laddare där OpenChargeMap har fel ägare eller adress: OCM-id till rätt namn, adress och operatör.
+     * Kungsbacka kommun sålde sina 50 laddare till ChargeNode och Qwello den 1 september 2026.
+     * Namnet är också nyckeln till platspriset i CarAdvice platspriser.json.
+     */
+    record NyAgare(String namn, String adress, String operator) {}
+
+    static final Map<String, NyAgare> NY_AGARE = Map.of(
+            "283893", new NyAgare("Kungsbacka Storgatan - Qwello", "Storgatan, Kungsbacka", "Qwello"),   // 22 kW (Robert, 2026-12-22)
+            "242294", new NyAgare("Kungsmässan", "Varlagård 2, Kungsbacka", "ChargeNode")   // stod på Borgmästaregatan 5 (Robert, 2026-12-22)
+    );
+
+    static StationDto medNyAgare(StationDto s) {
+        NyAgare n = s == null || s.ocmId() == null ? null : NY_AGARE.get(s.ocmId());
+        return n == null ? s : new StationDto(n.namn(), n.adress(), s.distanceKm(), s.lat(), s.lon(), s.maxEffKw(), s.stationKw(),
+                s.connectorType(), n.operator(), s.usageCost(), s.chargepricePerKwh(), s.connectorCount(), s.ocmId());
+    }
 
     static boolean borttagen(StationDto s) {
         String namn = s.name() == null ? "" : s.name().toLowerCase();

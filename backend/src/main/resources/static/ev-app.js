@@ -203,17 +203,24 @@
    * Källorna har inga parkeringsuppgifter, så det här läses ur stationens namn och adress.
    * KANDA_PARKERINGAR har platser där vi vet villkoren; de går före de allmänna reglerna.
    *
-   * @return {{text: string, avgift: boolean}|null}
+   * manga: platsen har många laddare fast källan anger få (Kungsmässan: 3 i OpenChargeMap).
+   *
+   * @return {{text: string, avgift: boolean, manga?: boolean}|null}
    */
   const KANDA_PARKERINGAR = [
-    { ord: "kungsmässan", text: "Gratis parkering ca 3 tim (köpcentrum)", avgift: false }
+    { ord: "kungsmässan", text: "Gratis parkering ca 3 tim (köpcentrum)", avgift: false, manga: true },
+    // Kungsbacka kommuns gatuplatser: "Elkostnaden tillkommer utöver parkeringsavgiften" (kungsbacka.se, 2026-12-22)
+    { ord: "storgatan - qwello", ort: "kungsbacka", text: "Parkeringsavgift tillkommer", avgift: true },
+    { ord: "sankt gertrudsgatan", ort: "kungsbacka", text: "Parkeringsavgift tillkommer", avgift: true },
+    { ord: "bissmarksgatan", ort: "kungsbacka", text: "Parkeringsavgift tillkommer", avgift: true },
+    { ord: "hamntorget", ort: "kungsbacka", text: "Parkeringsavgift tillkommer", avgift: true }
   ];
   const PHUS_KR_PER_TIM = 5;   // vanlig timtaxa i p-hus i mindre städer; visas alltid som exempel
   function parkeringFor(s) {
     const text = ((s && s.name) || "") + " " + ((s && s.address) || "");
     const lower = text.toLowerCase();
-    const kand = KANDA_PARKERINGAR.find(k => lower.includes(k.ord));
-    if (kand) return { text: kand.text, avgift: kand.avgift };
+    const kand = KANDA_PARKERINGAR.find(k => lower.includes(k.ord) && (!k.ort || lower.includes(k.ort)));
+    if (kand) return { text: kand.text, avgift: kand.avgift, manga: !!kand.manga };
     if (/\b(p-hus|phus|p-däck|parkeringshus|parkeringsdäck|garage)\b/.test(lower))
       return { text: "Parkeringsavgift tillkommer", avgift: true };
     if (/(köpcentrum|köpcenter|galleria|handelsplats|shopping|outlet|\bikea\b|\blidl\b|\bwillys\b|ica maxi|coop forum|\bmax\b)/.test(lower))
@@ -237,7 +244,7 @@
     const u = parkeringUnderLaddning(s, car);
     const tid = u ? (u.tim < 1 ? Math.round(u.tim * 60) + " min" : String(u.tim).replace(".", ",") + " tim") : "";
     const titel = p.avgift
-      ? "Parkeringshus tar betalt för platsen medan bilen laddar." + (u ? ` Med ${PHUS_KR_PER_TIM} kr/tim blir ${tid} laddning (20→80 %) ca ${u.kr} kr extra.` : "")
+      ? "Du betalar för platsen medan bilen laddar." + (u ? ` Med ${PHUS_KR_PER_TIM} kr/tim blir ${tid} laddning (20→80 %) ca ${u.kr} kr extra.` : "")
       : "Kontrollera skyltningen på plats.";
     const farg = p.avgift ? "245,158,11" : "34,197,94";
     return `<span class="ev-park-tag" title="${titel}" style="font-size:.72rem;padding:2px 7px;border-radius:5px;` +
@@ -2650,8 +2657,11 @@
    * Hemmaladdningstipset står kvar under dem. Förslagen:
    *  - 💰 Mest prisvärd: lägst kostnad för 20→80 % MED parkeringen. En AC-laddare i ett p-hus kan
    *    bli dyrare än en vid köpcentrum där parkeringen är gratis, fast kWh-priset är lägre.
-   *  - ⚡ Snabbladdning: billigaste DC-laddaren (50 kW och uppåt), när det måste gå fortare.
+   *  - ⚡ Snabbladdning: billigaste DC-laddaren (50 kW och uppåt), när det måste gå fortare. Nätverkets
+   *    medlemspris räknas (Recharge Move), och då säger kortet att det kräver medlemskap.
    *  - 🚀 Ultrasnabb: billigaste laddaren på 200 kW och uppåt (Circle K, IONITY ...).
+   * Är priserna nästan lika (högst 10 % över det lägsta) vinner platsen med flest laddare, för där är
+   * chansen störst att någon är ledig (2026-12-22).
    * Samma station visas bara en gång. Underlaget är backendens kandidater: alla laddare i
    * sökområdet som har ett pris, inte bara de fem i listan. Laddare utan pris och "gratis för
    * kunder" räknas inte, eftersom vi inte vet vad de kostar.
@@ -2664,17 +2674,22 @@
       if (pris.gratis || !(pris.krPerKwh > 0)) return null;
       const u = parkeringUnderLaddning(s, car);
       const dc = String(s.connectorType || "").includes("DC");
-      return { s, kr: pris.krPerKwh, park: u ? u.kr : 0, total: Math.round(kwh * pris.krPerKwh + (u ? u.kr : 0)), dc, kw: Math.max(s.stationKw || 0, s.maxEffKw || 0) };
+      const ab = abonnemangFor(s), abKr = ab ? tolkaLaddpris(ab.pris).krPerKwh : null;
+      return { s, kr: pris.krPerKwh, lagst: abKr > 0 ? Math.min(pris.krPerKwh, abKr) : pris.krPerKwh,
+        antal: (parkeringFor(s) || {}).manga ? Infinity : s.connectorCount || 0, park: u ? u.kr : 0, total: Math.round(kwh * pris.krPerKwh + (u ? u.kr : 0)), dc, kw: Math.max(s.stationKw || 0, s.maxEffKw || 0) };
     }).filter(Boolean);
     const tagna = new Set(), ut = [];
     const valj = (lista, nyckel, mall) => {
-      const r = lista.filter(x => !tagna.has(x.s.name)).sort((a, b) => a[nyckel] - b[nyckel] || a.s.distanceKm - b.s.distanceKm)[0];
-      if (!r) return;
+      const kvar = lista.filter(x => !tagna.has(x.s.name));
+      if (!kvar.length) return;
+      const tak = Math.min.apply(null, kvar.map(x => x[nyckel])) * 1.1;
+      const r = kvar.filter(x => x[nyckel] <= tak)
+        .sort((a, b) => (a.antal === b.antal ? 0 : b.antal - a.antal) || a[nyckel] - b[nyckel] || a.s.distanceKm - b.s.distanceKm)[0];
       tagna.add(r.s.name);
       ut.push(Object.assign({ s: r.s, rad: r, kwh }, mall));
     };
     valj(rader, "total", { ikon: "💰", rubrik: "Mest prisvärd · laddning + parkering" });
-    valj(rader.filter(r => r.dc && r.kw >= 50), "kr", { ikon: "⚡", rubrik: "Snabbladdning · billigast" });
+    valj(rader.filter(r => r.dc && r.kw >= 50), "lagst", { ikon: "⚡", rubrik: "Snabbladdning · när det måste gå fort" });
     valj(rader.filter(r => r.dc && r.kw >= 200), "kr", { ikon: "🚀", rubrik: "Ultrasnabb · 200 kW och uppåt" });
     return ut;
   }
@@ -2693,6 +2708,7 @@
     const pris = s.chargepricePerKwh || s.usageCost || "";
     const delar = [s.distanceKm.toFixed(1) + " km bort", s.connectorType];
     if (pris) delar.push(esc(pris));
+    if (f.rad && f.rad.antal > 1) delar.push(isFinite(f.rad.antal) ? f.rad.antal + " laddare" : "många laddare");
     let kostnad = "";
     if (f.rad) {
       const park = parkeringFor(s);
@@ -2700,7 +2716,7 @@
         + (f.rad.park ? " varav parkering ~" + f.rad.park + " kr" : park && !park.avgift ? " · 🅿️ " + esc(park.text) : "");
       const ab = abonnemangFor(s), abKr = ab ? tolkaLaddpris(ab.pris).krPerKwh : null;
       if (ab && abKr && abKr < f.rad.kr)
-        kostnad += " · med " + esc(ab.namn) + " " + String(abKr.toFixed(2)).replace(".", ",") + " kr/kWh (" + ab.manad + " kr/mån): ~" + Math.round(f.kwh * abKr) + " kr";
+        kostnad += " · med " + esc(ab.namn) + " " + String(abKr.toFixed(2)).replace(".", ",") + " kr/kWh (kräver medlemskap, " + ab.manad + " kr/mån): ~" + Math.round(f.kwh * abKr) + " kr";
     }
     return `
         <div class="ev-fast-highlight">
@@ -2834,7 +2850,7 @@
       const addr       = s.address ? `<div class="ev-station-addr">${s.address}</div>` : "";
       const opTag      = s.operator && !s.operator.includes("Unknown")
         ? `<span class="ev-operator-tag">${s.operator}</span>` : "";
-      const connTag    = s.connectorCount > 0
+      const connTag    = (parkeringFor(s) || {}).manga ? '<span class="ev-conncount-tag">🔌 Många laddare</span>' : s.connectorCount > 0
         ? `<span class="ev-conncount-tag">🔌 ${s.connectorCount} laddpunkter</span>` : "";
       const isFav      = state.favorites.some(f => Math.abs(f.lat - s.lat) < 0.0005);
       const favClass   = isFav ? " saved" : "";
