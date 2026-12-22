@@ -2350,7 +2350,7 @@
   }
 
   const OPERATOR_URLS = {
-    recharge:   "https://recharge.com/se/priser",
+    recharge:   "https://rechargeinfra.com/se/",
     ionity:     "https://ionity.eu/sv/tariffs.html",
     incharge:   "https://incharge.vattenfall.se/priser",
     circlek:    "https://www.circlek.se/elbil/laddning",
