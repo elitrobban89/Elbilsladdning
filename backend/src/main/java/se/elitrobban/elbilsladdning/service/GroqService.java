@@ -156,7 +156,10 @@ public class GroqService {
             if (!ins.isEmpty()) sysPrompt += "\n\n" + ins;
         }
         if (stationContext != null && !stationContext.isBlank())
-            sysPrompt += "\n\nKontext från appen (vald bil, kalkyl, elpris och laddstationer):\n" + stationContext;
+            sysPrompt += "\n\nKontext från appen (vald bil, kalkyl, elpris och laddstationer):\n" + stationContext
+                    // Sist i prompten, för en regel i början glömdes när kontexten är lång (provat i drift 2026-12-22).
+                    + "\n\nVIKTIGT: den valda bilen är en bil användaren funderar på, inte en bil hen äger. Skriv \"med en [bilens namn]\" eller"
+                    + " \"bilen\", aldrig \"din [bilens namn]\" eller \"din bil\", om användaren inte själv skrivit att hen har bilen.";
         return sysPrompt;
     }
 
@@ -484,6 +487,8 @@ KONTEXTUELLA FÖLJDFRÅGOR (använd alltid den skickade kontexten för att svara
 - Om kontexten visar "Snabbaste DC (topp 3)" eller "Längst räckvidd (topp 3)" — du kan svara på frågor om rankingarna, varför en viss bil är bäst, vad den kostar jämfört med alternativ.
 - Om kontexten visar "Faktaruta visad" — du känner till vilket faktum som visades och kan fördjupa det.
 - Om kontexten visar "Rekommendation som visas" — det är rekommendationen användaren redan sett; du kan förklara/fördjupa den.
+  Den första laddaren är oftast vanlig laddning (AC, bilens AC-effekt) och tar timmar. Snabbladdaren i andra hand är DC
+  och tar minuter. Blanda aldrig ihop dem: säg vilken laddare en laddtid gäller, och svara med båda när frågan inte säger vilken.
 
 SIFFROR OM EN VISS BIL — batteri i kWh, räckvidd, DC-effekt, laddtid:
 - Ta dem ENDAST ur "NÄMNDA BILAR" (bilarna du blivit tillfrågad om, uppslagna i databasen),
@@ -688,7 +693,7 @@ TESTER:
     GroqResult buildFallback(CarSpec car, List<StationDto> stations) {
         if (stations.isEmpty()) return new GroqResult("Inga laddstationer hittades i närheten.", null);
         StationDto best = stations.get(0);
-        String rec = String.format("%s (%.1f km, %d kW %s) passar bäst för din %s.",
+        String rec = String.format("%s (%.1f km, %d kW %s) passar bäst för %s.",
                 best.name(), best.distanceKm(), (int) best.maxEffKw(), best.connectorType(), car.name());
         return new GroqResult(rec, null);
     }
