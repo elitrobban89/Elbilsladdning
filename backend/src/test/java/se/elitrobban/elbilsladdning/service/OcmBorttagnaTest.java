@@ -59,6 +59,23 @@ class OcmBorttagnaTest {
     }
 
     @Test
+    void enVanligLaddareSomSaknasIOcmLaggsTillNaraOchBaraEnGang() {
+        var lista = new java.util.ArrayList<StationDto>();
+        OcmService.laggTillSaknadeAc(lista, 57.4877, 12.0767, BIL);
+        assertThat(lista).hasSize(1);
+        assertThat(lista.get(0).name()).isEqualTo("Kungsbacka Badhuset");
+        assertThat(lista.get(0).operator()).isEqualTo("ChargeNode");
+        assertThat(lista.get(0).stationKw()).isEqualTo(22);
+        assertThat(lista.get(0).maxEffKw()).isEqualTo(11);   // bilen tar 11 kW AC
+        assertThat(lista.get(0).connectorType()).doesNotContain("DC");
+        OcmService.laggTillSaknadeAc(lista, 57.4877, 12.0767, BIL);
+        assertThat(lista).hasSize(1);
+        var iGoteborg = new java.util.ArrayList<StationDto>();
+        OcmService.laggTillSaknadeAc(iGoteborg, 57.7, 11.97, BIL);
+        assertThat(iGoteborg).isEmpty();
+    }
+
+    @Test
     void denLaggsInteTillLangtBortaUtanCcsEllerTvaGanger() {
         var lista = new java.util.ArrayList<StationDto>();
         OcmService.laggTillSaknade(lista, 59.33, 18.06, 15, BIL);                 // Stockholm

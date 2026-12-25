@@ -341,6 +341,23 @@ prov("rutan om att byta räknar gränsen, besparingen och återbetalningen", () 
   if (rakna({ liter: 0.3, bensin: 10, kwhMil: 2, hemma: 3, mil: 1000, kostnad: 1000 }).ar !== null) throw new Error("återbetalning fast elen är dyrare");
 });
 
+prov("laddning på gymmet och jobbet räknar milen, täckningen och kostnaden", () => {
+  const pris = kalla.slice(kalla.indexOf("// ===== PRISLOGIK BÖRJAR"), kalla.indexOf("// ===== PRISLOGIK SLUTAR"));
+  const [rakna, mil] = new Function(pris + klipp("  function evPlatsRakna(") + "\n return [evPlatsRakna, verkligaMil];")();
+  const bil = { batteryKwh: 60, maxAcKw: 11, rangeKm: 400 }, gym = { id: "gym", kr: 5.23, kw: 22, tim: 2, ggr: 8 };
+  const r = rakna({ bil, mil: 1200, restKr: 5, platser: [gym] }), g = r.rader[0], kwhMil = 60 / mil(400), behov = 100 * kwhMil;
+  if (g.kw !== 11 || !g.begransad || g.gangKwh !== 22) throw new Error("bilen ska begränsa effekten: " + JSON.stringify(g));
+  if (Math.abs(g.gangKr - 115.06) > 1e-6 || Math.abs(g.gangMil - 22 / kwhMil) > 1e-9) throw new Error(JSON.stringify(g));
+  if (Math.abs(r.andel - Math.min(100, 176 / behov * 100)) > 1e-9) throw new Error("täckning " + r.andel);
+  if (Math.abs(r.kr - (Math.min(176, behov) * 5.23 + Math.max(0, behov - 176) * 5)) > 1e-6) throw new Error("kostnad " + r.kr);
+  const jobb = { id: "jobb", kr: 2, kw: 11, tim: 8, ggr: 20 }, b = rakna({ bil, mil: 1200, restKr: 5, platser: [jobb, gym] });
+  if (b.rader[0].gangKwh !== 48) throw new Error("ett besök fyller högst 80 % av batteriet");
+  if (Math.abs(b.andel - 100) > 1e-9 || b.rader[1].andel !== 0 || Math.abs(b.kr - behov * 2) > 1e-6) throw new Error("el som inte behövs ska inte kosta");
+  const inga = rakna({ bil, mil: 1200, restKr: 2, platser: [] });
+  if (inga.andel !== 0 || Math.abs(inga.kr - behov * 2) > 1e-6) throw new Error("bara hemma");
+  if (rakna({ bil, mil: 0, restKr: 2, platser: [gym] }) !== null || rakna({ bil: { batteryKwh: 60 }, mil: 1200, restKr: 2, platser: [] }) !== null) throw new Error("räknade utan underlag");
+});
+
 prov("menyn skiljer på den egna bilen och det allmänna", () => {
   const h = bygg(tomtState, null), min = new Function(klipp("  function evArMin(") + "\n return evArMin;")();
   const noder = [...h.matchAll(/class="ev-nod([^"]*)" data-vid-kanal="([^"]*)"/g)].map(m => [m[2], m[1].includes("ev-nod-min")]);

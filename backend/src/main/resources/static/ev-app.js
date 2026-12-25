@@ -148,7 +148,7 @@
     function steg() {
       if (evAnvandarenRullade || kvar-- <= 0) { sluta(); return; }
       if (vila-- > 0) return;                            // den mjuka rullningen pågår
-      const ruta = Array.from(document.querySelectorAll(".ev-byta")).find(function (e) { return e.offsetHeight > 0; });
+      const ruta = Array.from(document.querySelectorAll(".ev-byta:not(.ev-plats)")).find(function (e) { return e.offsetHeight > 0; });
       if (!ruta) return;
       // Rutan ligger i en egen rullbar yta: ställ den överst där först, och rulla sedan sidan.
       const scen = ruta.closest(".ev-vid-scen");
@@ -578,6 +578,10 @@
     ".ev-byta-premie button b{display:block;font-size:14px;}.ev-byta-premie button small{display:block;font-size:11px;line-height:1.3;color:rgba(215,228,255,.82);}.ev-byta-premie button[aria-pressed='true']{border-color:#f0abfc;background:#4a1d5c;}.ev-byta-premie button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-byta .ev-lad-rutor{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:14px 12px;}.ev-byta .ev-lad-rutor span{display:block;margin-top:3px;font-size:12px;}.ev-byta-skala{max-width:470px!important;margin:14px auto 4px!important;}.ev-byta-svar{margin:6px 0 14px;font-size:14.5px;line-height:1.55;color:#eaf1ff;}.ev-byta-svar b{color:#fde047;}" +
     ".ev-byta-not{margin:13px 0 0;font-size:13px;line-height:1.55;color:rgba(220,232,255,.92);}.ev-byta-not a{color:#93c5fd;}.ev-byta-liten{margin-top:8px;font-size:12px;color:rgba(205,222,255,.78);}" +
+    ".ev-plats-val{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}.ev-plats-val button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:13px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(180deg,#1a2b50,#0f1b36);border:1px solid rgba(147,197,253,.3);box-shadow:0 4px 0 #070e1e;}" +
+    ".ev-plats-val i{font-style:normal;font-size:28px;line-height:1.1;}.ev-plats-val button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(34,197,94,.35);border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0d3a20);}.ev-plats-val button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
+    ".ev-plats-falt{margin:14px 0 0;padding:12px;border-radius:12px;background:rgba(255,255,255,.045);}.ev-plats-falt[hidden]{display:none;}.ev-plats-falt>strong{display:block;margin-bottom:9px;font-size:14px;color:#fff;}.ev-plats .ev-byta-in{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));}.ev-plats-svar{margin:10px 0 0;font-size:13.5px;line-height:1.55;color:#eaf1ff;}.ev-plats-svar b{color:#86efac;}" +
+    ".ev-plats-matare{display:flex;height:16px;margin:16px 0 6px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1);}.ev-plats-matare i{display:block;height:100%;}.ev-plats .ev-lad-rutor{margin-top:14px;}@media (max-width:640px){.ev-plats .ev-byta-in{grid-template-columns:1fr 1fr;gap:10px;}.ev-plats .ev-lad-rutor{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}.ev-plats .ev-byta-falt{gap:5px;padding:0 9px;}.ev-plats .ev-byta-falt em{font-size:11px;}}" +
     ".ev-tscen{display:block;width:100%;max-width:400px;height:auto;margin:auto auto 0;padding-top:6px;}.ev-tscen{fill:#fff;}.ev-tscen text{font-weight:800;font-variant-numeric:tabular-nums;}.ev-tscen .l{font-size:10.5px;font-weight:600;fill:#d7e4ff;}" +
     ".ev-lad-tips>div>span:not(.ev-st){font-size:12.5px;line-height:1.5;color:rgba(225,235,255,.88);}.ev-lad-tips .ev-st{margin-top:auto;}" +
     ".ev-lad-om{display:grid;gap:8px;}.ev-lad-om>*{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;line-height:1.5;color:rgba(225,235,255,.9);text-decoration:none;}" +
@@ -3613,7 +3617,7 @@
 
   /** Räknar om rutan "När lönar det sig att byta". Utan vald bil gäller en vanlig elbil på 2 kWh per mil. */
   function evBytaRita() {
-    const rutor = document.querySelectorAll('.ev-byta');
+    const rutor = document.querySelectorAll('.ev-byta:not(.ev-plats)');
     if (!rutor.length) return;
     const v = evBytaVal(), bil = evBil(), L = elprisLaget(), ac = evPublikLaddare(bil), mil = bil ? verkligaMil(bil.rangeKm) : null, falt = document.getElementById('ev-daily-mil');
     if (!ac && L.nyckel) hamtaPublikaLaddare(L.nyckel);
@@ -3677,6 +3681,126 @@
     .then(function (d) { if (d && d.bensin95 > 5 && d.bensin95 < 60) { state.bensinpris = d.bensin95; window.evLaddRita(); } }).catch(function () {});
 
   /**
+   * Laddning där bilen ändå står parkerad (2026-12-25, på användarens begäran): hemma, på gymmet och
+   * på jobbet. Den som saknar laddare hemma kan ofta täcka en stor del av körningen på det sättet.
+   * Värdena är exempel som man byter mot sina egna. kr null = vanligt publikt pris.
+   */
+  const LADDPLATSER = [{ id: 'gym', ikon: '💪', namn: 'Gymmet', pa: 'på gymmet', ton: '#4ade80', kw: 22, tim: 2, ggr: 8 },
+    { id: 'jobb', ikon: '💼', namn: 'Jobbet', pa: 'på jobbet', ton: '#38bdf8', kw: 11, tim: 8, ggr: 20 }];
+  const VANLIGT_PUBLIKT_KR = 5;   // samma nivå som operatörspriserna för vanliga stolpar
+  function evPlatsVal() {
+    if (!state.platser) {
+      let s = null;
+      try { s = JSON.parse(localStorage.getItem('ev-platser') || 'null'); } catch (e) {}
+      s = s && typeof s === 'object' ? s : {};
+      state.platser = { hemma: s.hemma === true };
+      LADDPLATSER.forEach(function (p) { state.platser[p.id] = Object.assign({ pa: false, kr: null, kw: p.kw, tim: p.tim, ggr: p.ggr }, s[p.id]); });
+    }
+    return state.platser;
+  }
+
+  /**
+   * Vad laddningen på platserna räcker till under en månad. Bilen styr effekten (de flesta tar 11 kW
+   * även på en stolpe på 22), och ett besök kan aldrig fylla mer än 80 % av batteriet. Platserna
+   * täcker behovet i tur och ordning, resten laddas till restKr. Det som inte behövs kostar inget.
+   *
+   * @param v bil, mil (per år), restKr och platser: { id, kr, kw, tim, ggr }
+   */
+  function evPlatsRakna(v) {
+    const milBatteri = verkligaMil(v.bil.rangeKm);
+    if (!milBatteri || !(v.bil.batteryKwh > 0) || !(v.mil > 0)) return null;
+    const kwhMil = v.bil.batteryKwh / milBatteri, behov = v.mil / 12 * kwhMil;
+    let kvar = behov, kr = 0;
+    const rader = v.platser.map(function (p) {
+      const kw = Math.min(p.kw || 0, v.bil.maxAcKw || 11), gang = Math.min(kw * (p.tim || 0), v.bil.batteryKwh * 0.8);
+      const anvant = Math.min(kvar, gang * (p.ggr || 0));
+      kvar -= anvant;
+      kr += anvant * p.kr;
+      return { id: p.id, kw: kw, gangKwh: gang, gangMil: gang / kwhMil, gangKr: gang * p.kr, andel: anvant / behov * 100, begransad: p.kw > kw };
+    });
+    return { rader: rader, andel: (behov - kvar) / behov * 100, restKwh: kvar, behovKwh: behov, kr: kr + kvar * v.restKr, milManad: v.mil / 12 };
+  }
+
+  function buildPlatser() {
+    const knapp = function (id, ikon, namn) { return '<button type="button" data-plats="' + id + '" aria-pressed="false"><i aria-hidden="true">' + ikon + '</i>' + namn + '</button>'; };
+    const falt = function (p, id, etikett, enhet) {
+      return '<label><span>' + etikett + '</span><span class="ev-byta-falt"><input type="text" inputmode="decimal" autocomplete="off" data-plats-falt="' + p.id + '.' + id + '"><em>' + enhet + '</em></span></label>';
+    };
+    return '<div class="ev-byta ev-plats" id="ev-plats" style="border-color:rgba(74,222,128,.4)"><strong class="ev-byta-rubrik"><i aria-hidden="true">🅿️</i>Kan du ladda där du ändå är?</strong>'
+      + '<p class="ev-byta-not" style="margin:0">Bilen kan ladda medan du tränar, jobbar eller sover. Välj var du har en laddare.</p>'
+      + '<div class="ev-plats-val" role="group" aria-label="Var har du en laddare?">' + knapp('hemma', '🏠', 'Hemma') + LADDPLATSER.map(function (p) { return knapp(p.id, p.ikon, p.namn); }).join('') + '</div>'
+      + LADDPLATSER.map(function (p) {
+          return '<div class="ev-plats-falt" data-plats-ruta="' + p.id + '" hidden><strong>' + p.ikon + ' Laddaren ' + p.pa + '</strong><div class="ev-byta-in">'
+            + falt(p, 'kr', 'Pris', 'kr/kWh') + falt(p, 'kw', 'Laddaren klarar', 'kW') + falt(p, 'tim', 'Så länge står du', 'timmar') + falt(p, 'ggr', 'Så ofta', 'ggr/månad') + '</div><p class="ev-plats-svar"></p></div>';
+        }).join('')
+      + '<div class="ev-plats-ut" aria-live="polite"></div></div>';
+  }
+
+  function evPlatsRita() {
+    const ruta = document.getElementById('ev-plats'), bil = evBil();
+    if (!ruta || !bil) return;
+    const v = evPlatsVal(), L = elprisLaget(), ac = evPublikLaddare(bil), publik = ac ? ac.kr : VANLIGT_PUBLIKT_KR;
+    const hemma = L.hemma != null ? L.hemma : HEMMA_KR_PER_KWH, falt = document.getElementById('ev-daily-mil'), mil = falt ? parseFloat(falt.value) || 0 : 0;
+    const tal = function (n) { return n.toLocaleString('sv-SE', { maximumFractionDigits: n < 10 ? 1 : 0 }); }, kr = function (n) { return n.toFixed(2).replace('.', ','); };
+    ruta.querySelectorAll('[data-plats]').forEach(function (k) { const x = v[k.dataset.plats]; k.setAttribute('aria-pressed', String(k.dataset.plats === 'hemma' ? x : x.pa)); });
+    ruta.querySelectorAll('[data-plats-falt]').forEach(function (f) {
+      const d = f.dataset.platsFalt.split('.'), n = v[d[0]][d[1]];
+      f.placeholder = d[1] === 'kr' ? kr(publik) : '0';
+      if (f !== document.activeElement) f.value = n == null ? '' : String(n).replace('.', ',');
+    });
+    const platsKr = function (p) { return v[p.id].kr != null ? v[p.id].kr : publik; };
+    // Billigast först: gratis laddning på jobbet ska användas före den man betalar för.
+    const valda = LADDPLATSER.filter(function (p) { return v[p.id].pa; }).sort(function (a, b) { return platsKr(a) - platsKr(b); });
+    const r = evPlatsRakna({ bil: bil, mil: mil, restKr: v.hemma ? hemma : publik,
+      platser: valda.map(function (p) { const x = v[p.id]; return { id: p.id, kr: platsKr(p), kw: x.kw, tim: x.tim, ggr: x.ggr }; }) });
+    LADDPLATSER.forEach(function (p) {
+      const el = ruta.querySelector('[data-plats-ruta="' + p.id + '"]'), rad = r && r.rader.find(function (x) { return x.id === p.id; });
+      el.hidden = !v[p.id].pa;
+      if (rad) evFyll(el.querySelector('.ev-plats-svar'), rad.gangKwh > 0 ? 'Varje gång får du ungefär <b>' + tal(rad.gangMil) + ' mil</b> (' + tal(rad.gangKwh) + ' kWh) för <b>' + Math.round(rad.gangKr) + ' kr</b>.'
+        + (rad.begransad ? ' Laddaren klarar ' + tal(v[p.id].kw) + ' kW, men bilen tar emot högst ' + tal(rad.kw) + ' kW.' : '') : 'Fyll i hur länge du står där, så räknas milen ut.');
+    });
+    let ut = '';
+    if (!valda.length && !v.hemma) ut = '<p class="ev-byta-not">💡 Du kan välja flera. Prova Gymmet: även utan laddare hemma kan träningen räcka till en stor del av körningen.</p>';
+    else if (!r) ut = '<p class="ev-byta-not">Skriv din körsträcka högst upp på sidan, så räknas månaden ut.</p>';
+    else {
+      const namn = valda.map(function (p) { return p.pa; }).join(' och '), pct = Math.round(r.andel), bensin = evBensinpris(), liter = evBytaVal().liter;
+      const bensinKr = bensin > 0 && liter > 0 ? r.milManad * liter * bensin : null, spar = bensinKr != null ? Math.round(bensinKr - r.kr) : null;
+      const del = function (varde, text, farg) { return '<div><strong style="color:' + farg + '">' + varde + '</strong><span>' + text + '</span></div>'; };
+      const rest = v.hemma ? '#fbbf24' : 'transparent';
+      ut = '<div class="ev-plats-matare" role="img" aria-label="' + (valda.length ? 'Laddningen ' + namn + ' täcker ' + pct + ' procent av din körning' : 'Allt laddas hemma') + '">'
+        + r.rader.map(function (x) { return '<i style="width:' + x.andel.toFixed(1) + '%;background:' + LADDPLATSER.find(function (p) { return p.id === x.id; }).ton + '"></i>'; }).join('')
+        + '<i style="flex:1;background:' + rest + '"></i></div>'
+        + '<p class="ev-byta-svar" style="margin:6px 0 0">' + (!valda.length ? 'Allt laddas hemma medan bilen ändå står.'
+          : pct >= 100 ? 'Laddningen ' + namn + ' räcker till <b>all din körning</b>.' + (v.hemma ? '' : ' Du klarar dig utan laddare hemma.')
+          : 'Laddningen ' + namn + ' räcker till <b>' + pct + ' %</b> av din körning. Resten, ' + tal(r.restKwh) + ' kWh i månaden, laddar du ' + (v.hemma ? 'hemma.' : 'på en annan publik laddare.')) + '</p>'
+        + (v.hemma && valda.length && hemma < platsKr(valda[0]) ? '<p class="ev-byta-not">🏠 Hemma är elen billigare, ' + kr(hemma) + ' kr/kWh. Om allt laddas där kostar det ~' + Math.round(r.behovKwh * hemma).toLocaleString('sv-SE') + ' kr i månaden.</p>' : '')
+        + '<div class="ev-lad-rutor">' + del('~' + Math.round(r.kr).toLocaleString('sv-SE') + ' kr', 'el per månad', '#86efac')
+        + (spar != null ? del('~' + Math.round(bensinKr).toLocaleString('sv-SE') + ' kr', 'bensin för samma körning', '#fca5a5') + del(Math.abs(spar).toLocaleString('sv-SE') + ' kr', (spar >= 0 ? 'billigare' : 'dyrare') + ' per månad med el', '#fde047') : '') + '</div>'
+        + '<p class="ev-byta-not ev-byta-liten">Räknat på ' + Math.round(r.milManad) + ' mil i månaden' + (valda.length ? '. Parkeringen är inte med, för den betalar du även med en bensinbil. Kolla om platsen tar en avgift när bilen är färdigladdad' : '')
+        + (v.hemma ? '. Hemma kostar elen ' + kr(hemma) + ' kr/kWh' : r.restKwh > 0.5 ? '. Annan publik laddare: ' + kr(publik) + ' kr/kWh' : '') + '. Vintertid drar bilen mer.</p>';
+    }
+    evFyll(ruta.querySelector('.ev-plats-ut'), ut);
+  }
+  function evPlatsSpara() {
+    try { localStorage.setItem('ev-platser', JSON.stringify(state.platser)); } catch (e) {}
+    evPlatsRita();
+  }
+  document.addEventListener('click', function (e) {
+    const k = e.target.closest && e.target.closest('[data-plats]');
+    if (!k) return;
+    const v = evPlatsVal(), id = k.dataset.plats;
+    if (id === 'hemma') v.hemma = !v.hemma; else v[id].pa = !v[id].pa;
+    evPlatsSpara();
+  });
+  document.addEventListener('input', function (e) {
+    const d = e.target && e.target.dataset && e.target.dataset.platsFalt;
+    if (!d) return;
+    const n = parseFloat(e.target.value.replace(/\s/g, '').replace(',', '.')), id = d.split('.'), tak = { kr: 50, kw: 50, tim: 24, ggr: 31 }[id[1]];
+    evPlatsVal()[id[0]][id[1]] = n >= 0 ? Math.min(n, tak) : id[1] === 'kr' ? null : 0;
+    evPlatsSpara();
+  });
+
+  /**
    * Laddsidan för den valda bilen (2026-12-20, på användarens begäran): elnätet, laddstolpen och
    * batteriet med bilens egna värden, laddtidskalkylatorn, kostnaden i användarens elzon och tips
    * för bilen. Förut låg kalkylatorn och elpriset i en egen avdelning.
@@ -3723,6 +3847,7 @@
       + '<div class="ev-calc-reglage">' + reglage('from', 'Ladda från', 0, 90, fran) + reglage('to', 'Till', 10, 100, till) + '</div>'
       + '<div class="ev-lad-fraga">Var laddar du?</div><div id="ev-lad-satt" class="ev-lad-satt" role="group" aria-label="Var laddar du?"></div>'
       + '<div id="ev-calc-result" class="ev-calc-svar"></div>'
+      + buildPlatser()
       + '<div class="ev-lad-mellan">Tips för ' + esc(linje) + '</div><div id="ev-lad-tips" class="ev-lad-tips"></div>'
       + buildByta()
       + evMerOm('Laddning', 'laddning')
@@ -4107,6 +4232,7 @@
   /** Fyller laddsidan med siffror. Körs när reglagen, laddsättet, elpriset eller körsträckan ändras. */
   window.evLaddRita = function evLaddRita() {
     evBytaRita();
+    evPlatsRita();
     const bil = evBil(), hylla = document.getElementById('ev-lad-satt');
     if (!bil || !hylla) return;
     const $ = function (id) { return document.getElementById(id); };

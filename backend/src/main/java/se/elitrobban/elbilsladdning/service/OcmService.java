@@ -68,6 +68,7 @@ public class OcmService {
             if (dto != null && !borttagen(dto)) result.add(dto);
         }
         laggTillSaknade(result, lat, lon, radiusKm, car);
+        if (filter.isEmpty()) laggTillSaknadeAc(result, lat, lon, car);
         return result;
     }
 
@@ -94,6 +95,29 @@ public class OcmService {
             if (finns) continue;
             result.add(new StationDto(m.namn(), m.adress(), avst, m.lat(), m.lon(),
                     Math.min(m.kw(), car.maxKwForType("ccs")), m.kw(), "CCS Combo 2 (DC)", m.operator(), "", null, m.uttag(), null));
+        }
+    }
+
+    /**
+     * Vanliga laddare (Type 2) som saknas i OpenChargeMap. Kungsbacka Badhuset: ChargeNode, 22 kW, 5,23 kr/kWh
+     * (Robert, 2026-12-25), läge och antal uttag ur OpenStreetMap. Bara inom 5 km: sökningen ger de 15 närmaste,
+     * och en vanlig stolpe längre bort ska inte tränga sig in bland dem. Namnet är nyckeln till platspriset.
+     */
+    static final List<Saknad> SAKNADE_AC = List.of(
+            new Saknad("Kungsbacka Badhuset", "Gymnasiegatan, Kungsbacka", 57.4801171, 12.0784452, 22, "ChargeNode", 4)
+    );
+    static final double SAKNAD_AC_RADIE_KM = 5;
+
+    static void laggTillSaknadeAc(List<StationDto> result, double lat, double lon, CarSpec car) {
+        if (car == null || car.connectors() == null || !car.connectors().contains("type2")) return;
+        for (Saknad m : SAKNADE_AC) {
+            double avst = NobilService.distanceKm(lat, lon, m.lat(), m.lon());
+            if (avst > SAKNAD_AC_RADIE_KM) continue;
+            boolean finns = result.stream().anyMatch(r -> r.connectorType() != null && !r.connectorType().contains("DC")
+                    && NobilService.distanceKm(r.lat(), r.lon(), m.lat(), m.lon()) < 0.1);
+            if (finns) continue;
+            result.add(new StationDto(m.namn(), m.adress(), avst, m.lat(), m.lon(),
+                    Math.min(m.kw(), car.maxAcKw()), m.kw(), "Type 2 (AC)", m.operator(), "", null, m.uttag(), null));
         }
     }
 
