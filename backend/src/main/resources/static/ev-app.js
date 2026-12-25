@@ -1380,6 +1380,7 @@
   function markeAv(namn) {
     const n = (namn || "").trim();
     if (/^Alfa\s+Romeo/i.test(n)) return "Alfa Romeo";
+    if (/^Land\s+Rover/i.test(n)) return "Land Rover";
     const forsta = n.split(/\s+/)[0] || "";
     // "DS Automobiles" är hela märkesnamnet. Med bara första ordet blev märket "DS" och
     // modellerna hette "Automobiles N°7 FWD" — grupperingen slog ihop N°4, N°7 och N°8 till
@@ -1572,17 +1573,10 @@
   // dem samtidigt "trademarked": det är varumärket, inte licensen, och att visa märket intill
   // just den bilen är den beskrivande användning varje bilsajt gör.
   //
-  // FYRA av de femton fick INGET emblem, och det är mätt och inte glömt:
-  //   XPENG, Zeekr — märkets logo ÄR ett ordmärke, och i 24 px blir bokstäverna mos.
-  //   Peugeot      — lejonet är för komplext för att vara fritt från upphovsrätt, så
-  //                  Commons har ingen PD-version alls. Bara ordmärket, oläsligt i 24 px.
-  //   Hyundai      — H-ovalen finns bara ihop med ordmärket. Filen som hette
-  //                  "Hyundai Symbol.svg" var dessutom en GRÖN TRIANGEL, alltså inte
-  //                  Hyundais logo alls — ett fel emblem är sämre än inget.
-  //   Kia och Citroën fick sina 2026-08-28 i andra omgången: Kias ordmärke ÄR läsbart i
-  //   24 px (breda bokstäver, hög kontrast) och Citroëns dubbelchevron finns som ren
-  //   symbol. Båda provade på kontaktark innan de togs in.
-  // Alla sex behåller monogrammet, som har samma mått — rutnätet blir jämnt ändå.
+  // Peugeot, Hyundai, Porsche med flera kom 2026-12-25 ur Simple Icons, som är CC0. Dit hör
+  // INTE Alfa Romeo, Jaguar och Land Rover: samlingen tog bort dem när tillståndet inte gick
+  // att bekräfta. XPENG och Zeekr har bara ordmärken, och i 24 px blir bokstäverna mos.
+  // De behåller monogrammet, som har samma mått, så rutnätet blir jämnt ändå.
   const MARKESEMBLEM = {
     "Mercedes-Benz": "mercedes", "Volkswagen": "volkswagen", "BMW": "bmw", "Škoda": "skoda",
     "Ford": "ford", "MG": "mg", "Audi": "audi", "Smart": "smart", "Tesla": "tesla",
@@ -1595,6 +1589,11 @@
      "GWM": "gwm",  
       "Nissan": "nissan", "Mazda": "mazda", "Suzuki": "suzuki",
        
+    "Peugeot": "peugeot", "Hyundai": "hyundai", "Porsche": "porsche", "SEAT": "seat",
+    "DS": "ds", "DS Automobiles": "ds", "Cadillac": "cadillac", "Maserati": "maserati",
+    "Lucid": "lucid", "Saab": "saab", "Bentley": "bentley", "Ferrari": "ferrari",
+    "Chevrolet": "chevrolet", "Chrysler": "chrysler", "Infiniti": "infiniti",
+    "Lamborghini": "lamborghini", "Aston Martin": "astonmartin",
     "Mercedes": "mercedes"
   };
 
