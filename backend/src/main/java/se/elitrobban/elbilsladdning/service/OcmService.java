@@ -166,9 +166,10 @@ public class OcmService {
             var addr = (Map<String, Object>) s.get("AddressInfo");
             if (addr == null) return null;
 
-            String name    = str(addr, "Title", "Okänd");
-            String street  = str(addr, "AddressLine1", "");
-            String town    = str(addr, "Town", "");
+            String name    = utanNull(str(addr, "Title", ""));
+            if (name.isEmpty()) name = "Okänd";
+            String street  = utanNull(str(addr, "AddressLine1", ""));
+            String town    = utanNull(str(addr, "Town", ""));
             String address = (street + (town.isBlank() ? "" : ", " + town)).strip();
             double dist    = dbl(addr, "Distance");
             double stLat   = dbl(addr, "Latitude");
@@ -222,6 +223,15 @@ public class OcmService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * Tar bort ordet "null" ur namn och adress. Open Charge Map har platser där ett tomt fält har följt med
+     * som text: "Nordstans P-Hus null" i Göteborg (2026-12-25).
+     */
+    static String utanNull(String s) {
+        return s.replaceAll("(?i)(?<![\\p{L}\\p{N}])null(?![\\p{L}\\p{N}])", " ")
+                .replaceAll("\\s+", " ").replaceAll("^[\\s,]+|[\\s,]+$", "");
     }
 
     private String str(Map<String, Object> m, String k, String def) {

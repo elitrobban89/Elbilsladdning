@@ -271,6 +271,12 @@ class GroqServiceTest {
     }
 
     @Test
+    void chattenSkriverRackviddBaraIMil() {
+        // "20–27 mil (20–27 km per mil)" stod i ett svar om vintern (2026-12-25).
+        assertThat(service.buildChatSystemPrompt(List.of())).contains("Skriv räckvidd bara i mil", "aldrig \"km per mil\"");
+    }
+
+    @Test
     void baraAnvandarensEgnaRaderGenomsoks() {
         // Assistentens egna svar räknas inte - annars hade en bil den själv råkat nämna dragit
         // in sina specar och bekräftat sig själv.

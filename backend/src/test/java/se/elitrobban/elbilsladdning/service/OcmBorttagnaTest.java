@@ -12,6 +12,14 @@ class OcmBorttagnaTest {
     }
 
     @Test
+    void ordetNullStadasBortUrNamnOchAdress() {
+        assertThat(OcmService.utanNull("Nordstans P-Hus null")).isEqualTo("Nordstans P-Hus");
+        assertThat(OcmService.utanNull("Storgatan 1, null")).isEqualTo("Storgatan 1");
+        assertThat(OcmService.utanNull("null")).isEmpty();
+        assertThat(OcmService.utanNull("Nullarborvägen 3, Göteborg")).isEqualTo("Nullarborvägen 3, Göteborg");
+    }
+
+    @Test
     void enBorttagenLaddareVisasInte() {
         assertThat(OcmService.borttagen(st("Kungsbacka Borgmästaregatan 6", "Borgmästaregatan 6, KUNGSBACKA"))).isTrue();
         assertThat(OcmService.borttagen(st("Kungsbacka Borgmästaregatan", ""))).isTrue();

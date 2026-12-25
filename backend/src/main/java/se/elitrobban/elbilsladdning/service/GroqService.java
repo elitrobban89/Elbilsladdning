@@ -448,6 +448,7 @@ Användaren planerar oftast att byta till elbil och äger ingen än. Skriv "med 
 
 Allt om att äga och köra elbil hör hit: batteri, vinter, räckvidd, kostnad, elbilspremie och att byta från bensinbil.
 1 mil är 10 km. 1200 mil om året är alltså 12 000 km. Räckvidden i km delas med 10 för att bli mil.
+Skriv räckvidd bara i mil, till exempel "20 till 27 mil". Lägg aldrig till en omräkning i parentes, och skriv aldrig "km per mil".
 På vintern går 20 till 40 % av den verkliga räckvidden bort.
 
 FÄRDIGA SVAR: står den rubriken i kontexten har appen redan räknat. Återge de talen och räkna aldrig om dem.
