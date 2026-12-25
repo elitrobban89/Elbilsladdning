@@ -315,7 +315,7 @@ prov("laddsidan: bilens egna mått, och en bil utan snabbladdning får inga snab
 
 prov("tipsens scener ritas med riktiga tal, för en snabb och en långsam bil", () => {
   const pris = kalla.slice(kalla.indexOf("// ===== PRISLOGIK BÖRJAR"), kalla.indexOf("// ===== PRISLOGIK SLUTAR"));
-  const bygge = still => new Function("matchMedia", "esc", pris + klipp("  function evBilTips(") + klipp("  function evTipsScen(") + "\n return [evBilTips, evTipsScen];")(() => ({ matches: still }), x => x);
+  const bygge = still => new Function("matchMedia", "esc", pris + klipp("  function evBilTips(") + klipp("  function evTipsScen(") + klipp("  function evBilSvg(") + "\n return [evBilTips, evTipsScen];")(() => ({ matches: still }), x => x);
   for (const still of [false, true]) {
     const [tips, scen] = bygge(still);
     for (const bil of [{ name: "MG5", batteryKwh: 61.1, maxAcKw: 11, maxDcKw: 87, rangeKm: 400 }, { name: "X", batteryKwh: 20, maxAcKw: 3.7, maxDcKw: 0, rangeKm: 150 }])

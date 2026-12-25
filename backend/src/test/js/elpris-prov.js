@@ -48,7 +48,7 @@ function bygg(state, laddprisSvar, lager = {}) {
     return new Promise(() => {});
   };
   const [remsa, kontext] = new Function("state", "BILRESA_API", "API",
-    pris + escBlock + ["evFyll", "evElprisKort", "evTipsrutor", "evTipsScen", "evPelare"].map(klipp).join("") + "\n function evBil() { return state.bil || null; }" + kalla.slice(i, j) + "\n return [evElprisRemsa, elprisKontext];")(state, "https://bilresa", "https://api");
+    pris + escBlock + ["evFyll", "evElprisKort", "evTipsrutor", "evTipsScen", "evBilSvg", "evPelare"].map(klipp).join("") + "\n function evBil() { return state.bil || null; }" + kalla.slice(i, j) + "\n return [evElprisRemsa, elprisKontext];")(state, "https://bilresa", "https://api");
   const text = () => el.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   return { remsa, kontext, text, anrop };
 }

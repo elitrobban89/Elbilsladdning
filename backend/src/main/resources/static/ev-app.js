@@ -891,18 +891,22 @@
     "@keyframes ev-glow-pulse{0%,100%{box-shadow:0 0 16px rgba(59,130,246,0.16)}50%{box-shadow:0 0 30px rgba(59,130,246,0.40)}}" +
     ".ev-stations-toggle[aria-expanded='false']{animation:ev-glow-pulse 2.8s ease-in-out infinite;}" +
     "@media (prefers-reduced-motion:reduce){.ev-stations-toggle[aria-expanded='false']{animation:none;box-shadow:0 0 18px rgba(59,130,246,0.22);}}" +
-    // ── Topplistorna i 3D (2026-12-20): pallen med pelare, och listan som en trumma ──
+    // ── Jämför bilarna: en egen bild per blad (2026-12-25), och listan som en trumma ──
     // Blått är talet, bärnsten är alltid den valda bilen.
-    ".ev-pall{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:4px 0 12px;padding:12px 8px 10px;border-radius:14px;"
-      + "background:radial-gradient(80% 60% at 50% 62%,rgba(59,130,246,.2),transparent 75%),rgba(4,9,22,.55);border:1px solid rgba(59,130,246,.16);}" +
-    ".ev-pall-bil{--ton:#3b82f6;box-sizing:border-box;flex:0 1 150px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:4px 2px 6px;"
-      + "border:0;border-radius:12px;background:none;box-shadow:none;color:#dbe7ff;font-family:inherit;font-size:.78rem;font-weight:600;line-height:1.3;letter-spacing:0;text-transform:none;text-align:center;cursor:pointer;transition:background .2s;}" +
-    ".ev-pall-bil:hover{background:rgba(147,197,253,.09);color:#fff;}.ev-pall-bil:focus-visible,.ev-fact-scroll:focus-visible{outline:2px solid #fbbf24;outline-offset:-2px;}" +
-    ".ev-pall-etta{--ton:#60a5fa;}.ev-pall-din{--ton:#f59e0b;}" +
-    ".ev-pall-scen{--ph:104px;--b:34px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:100%;height:calc(var(--ph) + 46px);padding-bottom:12px;box-sizing:border-box;perspective:640px;perspective-origin:50% 0;}" +
-    ".ev-pall-tal{margin-bottom:13px;font-size:.95rem;font-weight:800;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;}" +
+    ".ev-jb{margin:4px 0 12px;padding:12px 10px 10px;border-radius:14px;background:radial-gradient(80% 60% at 50% 40%,rgba(59,130,246,.14),transparent 75%),rgba(4,9,22,.55);border:1px solid rgba(59,130,246,.16);}" +
+    ".ev-jb svg{display:block;width:100%;max-width:540px;height:auto;margin:0 auto;overflow:visible;font-family:inherit;}.ev-jb text{fill:#a9c3ee;font-size:11.5px;font-weight:600;}" +
+    ".ev-jb [data-till]{cursor:pointer;}.ev-jb-axel{stroke:rgba(147,197,253,.2);stroke-width:1;fill:none;}.ev-jb-led{stroke:#93c5fd;stroke-width:1.2;fill:none;}" +
+    ".ev-jb-alla{fill:#7f93b8;opacity:.5;}.ev-jb-alla:hover{fill:#fff;opacity:1;}.ev-jb-alla-l{stroke:#7f93b8;stroke-width:1.2;opacity:.4;fill:none;}" +
+    ".ev-jb-m circle{fill:#2563eb;stroke:#bfdbfe;stroke-width:1.5;}.ev-jb-m text{fill:#fff;font-size:11px;font-weight:800;text-anchor:middle;}.ev-jb-m.ev-jb-din circle{fill:#f59e0b;stroke:#fef3c7;}.ev-jb-m.ev-jb-din text{fill:#1a1305;}" +
+    ".ev-jb-m>g{transform-box:fill-box;transform-origin:center;animation:ev-jb-in .45s cubic-bezier(.22,1,.36,1) calc(var(--i)*90ms + .1s) backwards;}@keyframes ev-jb-in{from{transform:scale(0);}}" +
+    ".ev-jb-not{margin:8px 0 10px;text-align:center;font-size:.76rem;line-height:1.4;color:#a9c3ee;}" +
+    ".ev-jb-bilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 8px;}" +
+    ".ev-jb-bil{display:flex;align-items:center;gap:8px;min-width:0;min-height:36px;margin:0;padding:5px 8px;border:0;border-radius:10px;background:rgba(147,197,253,.06);box-shadow:none;color:#dbe7ff;font-family:inherit;font-size:.8rem;font-weight:600;line-height:1.3;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer;transition:background .2s;}" +
+    ".ev-jb-bil:hover{background:rgba(147,197,253,.15);color:#fff;}.ev-jb-bil:focus-visible,.ev-fact-scroll:focus-visible{outline:2px solid #fbbf24;outline-offset:-2px;}" +
+    ".ev-jb-nr{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:99px;background:#2563eb;box-shadow:inset 0 0 0 1.5px #bfdbfe;color:#fff;font-size:.72rem;font-weight:800;}" +
+    ".ev-jb-bil.ev-jb-din{background:rgba(245,158,11,.14);}.ev-jb-din .ev-jb-nr{background:#f59e0b;box-shadow:inset 0 0 0 1.5px #fef3c7;color:#1a1305;}" +
+    ".ev-jb-namn{flex:1;min-width:0;overflow-wrap:anywhere;}.ev-jb-bil b{flex:none;color:#fff;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;}" +
     ".ev-pelare{position:relative;width:var(--b);height:calc(var(--h)*var(--ph));transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(-13deg) rotateY(-24deg);transition:transform .35s cubic-bezier(.22,1,.36,1);animation:ev-pelare .75s cubic-bezier(.22,1,.36,1) calc(var(--i)*90ms) backwards;}" +
-    ".ev-pall-bil:hover .ev-pelare{transform:rotateX(-13deg) rotateY(24deg);}" +
     "@keyframes ev-pelare{from{transform:rotateX(-13deg) rotateY(-70deg) scaleY(.02);}}" +
     ".ev-pelare i{position:absolute;left:0;bottom:0;width:var(--b);height:100%;transform:translateZ(calc(var(--b)/2));background:linear-gradient(180deg,var(--ton),color-mix(in srgb,var(--ton) 66%,#060c1a));}" +
     ".ev-pelare i:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--b)/2));background:linear-gradient(180deg,color-mix(in srgb,var(--ton) 58%,#060c1a),color-mix(in srgb,var(--ton) 36%,#060c1a));}" +
@@ -910,9 +914,6 @@
     ".ev-pelare::before{content:'';position:absolute;left:0;bottom:0;width:var(--b);height:100%;transform:rotateY(-90deg) translateZ(calc(var(--b)/2));background:linear-gradient(180deg,color-mix(in srgb,var(--ton) 58%,#060c1a),color-mix(in srgb,var(--ton) 36%,#060c1a));}" +
     ".ev-pelare i:nth-child(3){bottom:auto;top:calc(var(--b)/-2);height:var(--b);transform:rotateX(90deg);background:color-mix(in srgb,var(--ton) 55%,#fff);}" +
     ".ev-pelare::after{content:'';position:absolute;left:-12px;bottom:calc(var(--b)/-2 - 12px);width:calc(var(--b) + 24px);height:calc(var(--b) + 24px);transform:rotateX(90deg);border-radius:12px;background:radial-gradient(closest-side,color-mix(in srgb,var(--ton) 60%,transparent),transparent);}" +
-    ".ev-pall-nr{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:99px;background:color-mix(in srgb,var(--ton) 24%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ton) 60%,transparent);color:#fff;font-size:.74rem;font-weight:800;}" +
-    ".ev-pall-namn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%;}" +
-    ".ev-pall-not{margin:-4px 0 10px;text-align:center;font-size:.75rem;color:#9fb6e0;}" +
     ".ev-rl{border-radius:14px;overflow:hidden;background:rgba(4,9,22,.6);border:1px solid rgba(59,130,246,.2);}" +
     ".ev-rl-rad{display:grid;grid-template-columns:30px minmax(0,1fr) 84px 74px;align-items:center;gap:0 8px;box-sizing:border-box;margin-bottom:5px;padding:7px 12px 8px 8px;border-radius:10px;"
       + "background:linear-gradient(180deg,rgba(38,60,108,.62),rgba(20,33,66,.62));box-shadow:inset 0 1px 0 rgba(191,219,254,.14),0 5px 10px -7px #000;color:#e8efff;font-size:.84rem;line-height:1.35;}" +
@@ -921,23 +922,24 @@
     ".ev-rl-nr{font-size:.74rem;font-weight:700;color:#9fb6e0;text-align:center;font-variant-numeric:tabular-nums;}" +
     ".ev-rl-namn{min-width:0;font-weight:600;overflow-wrap:anywhere;}" +
     ".ev-rl-v1,.ev-rl-v2{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}.ev-rl-v1{font-weight:800;color:#93c5fd;}.ev-rl-v2{color:#d3def5;}.ev-rl-topp .ev-rl-v1,.ev-rl-topp .ev-rl-v2{font-weight:700;color:inherit;white-space:normal;}" +
-    ".ev-rl-ror{position:relative;display:block;height:7px;margin-top:5px;border-radius:99px;background:rgba(147,197,253,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);overflow:hidden;}" +
-    ".ev-rl-ror::before,.ev-rl-ror::after{content:'';position:absolute;left:0;top:0;bottom:0;border-radius:99px;}" +
-    ".ev-rl-ror::before{width:var(--hel,0);background:rgba(147,197,253,.28);}" +
-    ".ev-rl-ror::after{width:var(--v);background:linear-gradient(180deg,#bfdbfe 0,#60a5fa 32%,#2563eb 72%,#1e40af);}" +
+    // Punkten står på en linje från noll till listans största tal. WLTP: punkten är den verkliga
+    // räckvidden och strecket går ut till den officiella.
+    ".ev-rl-ror{--p:calc((100% - 9px)*var(--v));position:relative;display:block;height:9px;margin-top:4px;background:linear-gradient(rgba(147,197,253,.22),rgba(147,197,253,.22)) center/100% 1px no-repeat;}" +
+    ".ev-rl-ror::before,.ev-rl-ror::after{content:'';position:absolute;box-sizing:border-box;}" +
+    ".ev-rl-ror::before{display:none;left:var(--p);width:calc((100% - 9px)*(var(--hel,0) - var(--v)) + 9px);top:0;height:9px;border-right:2px solid #93c5fd;background:linear-gradient(#93c5fd,#93c5fd) center/100% 1.5px no-repeat;}.ev-rl-ror[style*='--hel']::before{display:block;}" +
+    ".ev-rl-ror::after{left:var(--p);top:0;width:9px;height:9px;border-radius:50%;background:#60a5fa;}" +
     ".ev-rl-vald{background:linear-gradient(180deg,rgba(146,94,12,.78),rgba(92,58,8,.78));box-shadow:inset 0 0 0 1.5px #f59e0b,0 0 18px -6px rgba(251,191,36,.8);}" +
     ".ev-rl-vald .ev-rl-nr,.ev-rl-vald .ev-rl-v1,.ev-rl-vald .ev-rl-v2{color:#fde68a;}" +
-    ".ev-rl-vald .ev-rl-ror::after{background:linear-gradient(180deg,#fef3c7 0,#fbbf24 32%,#f59e0b 72%,#b45309);}" +
+    ".ev-rl-vald .ev-rl-ror::after{background:#fbbf24;}" +
     ".ev-rl-namn .ev-picker-din{white-space:nowrap;}" +
     ".ev-rl-blink{animation:ev-rl-blink 1.5s ease-out .25s;}@keyframes ev-rl-blink{0%,55%{filter:brightness(1.7);}100%{filter:none;}}" +
     "@media (max-width:600px){#ev-fact-carousel{padding:14px 10px;}#ev-fact-carousel .ev-fact-slide>.ev-funfact-icon{display:none;}"
-      + ".ev-pall{gap:2px;padding:8px 2px;}.ev-pall-bil{flex:1 1 0;font-size:.7rem;}.ev-pall-scen{--ph:84px;--b:26px;}.ev-pall-tal{font-size:.82rem;}.ev-pall-namn{-webkit-line-clamp:4;}"
+      + ".ev-jb{padding:10px 6px 8px;}.ev-jb text{font-size:12.5px;}.ev-jb-bilar{grid-template-columns:1fr;}"
       + ".ev-rl-rad{grid-template-columns:24px minmax(0,1fr) 58px 60px;gap:0 5px;padding:7px 7px 8px 3px;font-size:.78rem;}.ev-rl-topp{padding:8px 12px 8px 8px;font-size:.62rem;letter-spacing:0;}.ev-fact-scroll{padding:8px 5px 3px;}"
       // Namnet får hela bredden, siffrorna en egen rad under.
       + ".ev-fact-scroll .ev-rl-rad{grid-template:'nr namn namn' auto 'nr v1 v2' auto / 26px 1fr 1fr;row-gap:5px;padding-right:10px;}.ev-fact-scroll .ev-rl-nr{grid-area:nr;}.ev-fact-scroll .ev-rl-namn{grid-area:namn;}"
       + ".ev-fact-scroll .ev-rl-v1{grid-area:v1;text-align:left;}.ev-fact-scroll .ev-rl-v2{grid-area:v2;}}" +
-    "@media (max-width:400px){.ev-pall-bil{font-size:.64rem;}.ev-pall-tal{font-size:.74rem;}}" +
-    "@media (prefers-reduced-motion:reduce){.ev-pelare{animation:none;transition:none;}.ev-rl-blink{animation:none;}}" +
+    "@media (prefers-reduced-motion:reduce){.ev-pelare{animation:none;transition:none;}.ev-rl-blink,.ev-jb-m>g{animation:none;}}" +
     ".ev-fact-progress{height:2px;border-radius:2px;background:rgba(147,197,253,0.14);overflow:hidden;margin-top:12px;}" +
     ".ev-fact-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#60a5fa);border-radius:2px;}" +
     ".ev-fact-progress-bar.ev-run{animation:ev-fact-fill 9s linear forwards;}" +
@@ -2472,7 +2474,7 @@
       // Värdemeningen räknas här och inte i backenden, så att den bygger på samma priser som
       // tabellen under den. Chatten får samma mening (state.vardeFakta).
       const vardeLista = medBegPris
-        .map(c => ({ name: c.name, val: Math.round(c.rangeKm * 100000 / begKr(c.name)), price: begKr(c.name), prisModell: begModell(c.name) }))
+        .map(c => ({ name: c.name, val: Math.round(c.rangeKm * 100000 / begKr(c.name)), km: c.rangeKm, price: begKr(c.name), prisModell: begModell(c.name) }))
         .sort((a, b) => b.val - a.val);
       const minPlats = vardeLista.findIndex(c => c.name === selectedName);
       const vardeFakta = vardeLista.length
@@ -2514,7 +2516,7 @@
         // Kvdbil och medianpriset från vår egen veckovisa Blocket-mätning. Tom lista före
         // första synken, och då faller moden bort av sig själv i filter(Boolean) nedan.
         ...(state.valueRetention.length ? [{
-          icon: '📉', kind: 'varde', label: 'Störst värdetapp — fynd på begagnatmarknaden',
+          icon: '📉', kind: 'varde', bild: 'fall', label: 'Störst värdetapp — fynd på begagnatmarknaden',
           colHeader: 'Kvar av nypris',
           data: state.valueRetention.map(v => ({
             name: v.model, val: v.retentionPct, price: v.medianPriceKr,
@@ -2524,34 +2526,34 @@
           factFn: (b) => `<strong>${b.name}</strong> har tappat mest: <strong>${100 - b.val} %</strong> av nypriset är borta på fem år. Ny kostade den <strong>${b.ny.toLocaleString('sv-SE')} kr</strong>, idag ligger medianen på <strong>${b.price.toLocaleString('sv-SE')} kr</strong>${b.billigast ? ` och billigaste exemplaret på ${b.billigast.toLocaleString('sv-SE')} kr` : ''}. <em>Årsmodell 2021, ${b.antal} annonser under 15 000 mil. ${state.valueRetentionKalla}; medianpriset är vår egen mätning på Blocket.</em>`
         }] : []),
         {
-          icon: '🥤', kind: 'cons', label: 'Lägst uppmätt förbrukning', colHeader: 'kWh/100 km',
+          icon: '🥤', kind: 'cons', bild: 'blixtar', label: 'Lägst uppmätt förbrukning', colHeader: 'kWh/100 km',
           // lägst är bäst här, tvärtemot de andra tabellerna som sorterar fallande
           data: [...autocarForbrukning].sort((a, b) => a.val - b.val),
           formatVal: v => `${kwh(v)} kWh`,
           factFn: (best) => `Småbil är inte samma sak som snål elbil: <strong>${best.name}</strong> drar minst av alla med <strong>${kwh(best.val)} kWh/100 km</strong> trots att den är en ombyggd bensinbil, medan <strong>Volvo EX30 ER Single Motor</strong> drar <strong>17,3</strong> – 70 % mer än den ungefär lika stora Puma och 40 % mer än den större ES90. <em>Autocars vardagstest via Vi Bilägare (2026-08-17); förbrukningen är avläst ur bilarnas egna mätare och alla kördes inte i samma väder. Renault 4 och MG4 Urban ligger nära toppen men fick ingen egen siffra.</em>`
         },
         {
-          icon: '📊', label: 'Räckvidd per 100 000 kr', colHeader: 'km/100 tkr',
+          icon: '📊', bild: 'punkter', label: 'Räckvidd per 100 000 kr', colHeader: 'km/100 tkr',
           data: vardeLista, kalla: prisKalla,
           formatVal: v => `${v} km`,
           factFn: () => vardeFakta
         },
         {
-          icon: '⚡', label: 'Snabbast DC-laddning', colHeader: 'DC max',
+          icon: '⚡', bild: 'matare', label: 'Snabbast DC-laddning', colHeader: 'DC max',
           data: state.cars.filter(c => c.maxDcKw > 0).map(c => ({ name: c.name, val: c.maxDcKw, price: begKr(c.name), prisModell: begModell(c.name) })).sort((a, b) => b.val - a.val),
           kalla: prisKalla,
           formatVal: v => `${v} kW`,
           factFn: (best) => `Snabbaste DC-laddning: ${best.name} med ${best.val} kW${kostar(best.price)}`
         },
         {
-          icon: '🛣️', label: 'Längst räckvidd (WLTP)', colHeader: 'Räckvidd',
+          icon: '🛣️', bild: 'vag', label: 'Längst räckvidd (WLTP)', colHeader: 'Räckvidd',
           data: medRackvidd.map(c => ({ name: c.name, val: c.rangeKm, price: begKr(c.name), prisModell: begModell(c.name) })).sort((a, b) => b.val - a.val),
           kalla: prisKalla,
           formatVal: v => `${v} km`,
           factFn: (best) => `Längst räckvidd: ${best.name} med ${best.val} km WLTP${kostar(best.price)}`
         },
         {
-          icon: '🎯', kind: 'wltp', label: 'WLTP vs verklig räckvidd', colHeader: 'Tappar',
+          icon: '🎯', kind: 'wltp', bild: 'glapp', label: 'WLTP vs verklig räckvidd', colHeader: 'Tappar',
           data: medRackvidd.map(c => {
             const real = Math.round(c.rangeKm * 0.85);
             return { name: c.name, val: c.rangeKm - real, price: begKr(c.name), wltp: c.rangeKm, real };
@@ -2565,17 +2567,17 @@
         ? '<span title="För få annonser för just den här versionen — snittet gäller hela modellen">≈' + Math.round(c.price / 1000) + ' tkr</span>'
         : Math.round(c.price / 1000) + ' tkr';
 
-      // En rad i topplistan. Röret under namnet är talet från noll, i förhållande till listans
-      // största. För WLTP visar det hela räckvidden med den verkliga ifylld.
+      // En rad i topplistan. Punkten under namnet är talet från noll, i förhållande till listans
+      // största. För WLTP är punkten den verkliga räckvidden och strecket går till den officiella.
       const buildRow = (c, rank, hl, kind, formatVal, storst) => {
-        const proc = v => Math.max(1, v * 100 / storst).toFixed(1) + '%';
+        const del = v => (v / storst).toFixed(3);
         // approx-raderna står som "omkring 11" i artikeln — tilde i stället för att låtsas
         // att 11,0 är avläst med en decimal.
         const tilde = c.approx ? '~' : '';
         const tal = kind === 'wltp' ? [c.wltp + ' km', '~' + c.real + ' km']
                   : kind === 'cons' ? [tilde + formatVal(c.val), tilde + (c.val / 10).toFixed(2).replace('.', ',')]
                   : [formatVal(c.val), tkrCell(c)];
-        const ror = kind === 'wltp' ? '--v:' + proc(c.real) + ';--hel:' + proc(c.wltp) : '--v:' + proc(c.val);
+        const ror = kind === 'wltp' ? '--v:' + del(c.real) + ';--hel:' + del(c.wltp) : '--v:' + del(c.val);
         return `<div class="ev-rl-rad${hl ? ' ev-rl-vald' : ''}" role="row" data-rad="${rank}"${hl ? ' data-vald="1"' : ''}>
               <span class="ev-rl-nr" role="cell">${rank}</span>
               <span class="ev-rl-namn" role="cell">${esc(c.name)}${hl ? ' <span class="ev-picker-din">Vald</span>' : ''}<i class="ev-rl-ror" style="${ror}" aria-hidden="true"></i></span>
@@ -2584,22 +2586,21 @@
             </div>`;
       };
 
-      // Pallen: de tre första som pelare, och din bil bredvid när den inte är en av dem.
-      // Höjden är talet från noll. Ett klick rullar listan till bilen.
-      const buildPall = (data, formatVal) => {
+      // Bilden överst: de tre första och din bil, numrerade som i listan. Under den står samma
+      // bilar som knappar med namn och tal. Ett klick i bilden eller på knappen rullar listan dit.
+      const buildBild = (bild, data, formatVal) => {
         const min = data.findIndex(c => c.name === selectedName);
-        const platser = [1, 0, 2].filter(i => i < data.length).concat(min > 2 ? [min] : []);
-        const hogst = Math.max(...platser.map(i => data[i].val));
-        return '<div class="ev-pall">' + platser.map((i, n) => {
+        const platser = [0, 1, 2].filter(i => i < data.length);
+        // Förbrukningen har så få bilar att den törstigaste får vara med som jämförelse.
+        [min, bild === 'blixtar' ? data.length - 1 : -1].forEach(i => { if (i > 2 && !platser.includes(i)) platser.push(i); });
+        platser.sort((a, b) => a - b);
+        const b = evJamforBild(bild, data, platser, min);
+        return `<div class="ev-jb"><svg viewBox="0 0 360 ${b.h}" role="img" aria-label="${esc(b.text)}">${b.svg}</svg>
+            <div class="ev-jb-not">${b.text}</div><div class="ev-jb-bilar">` + platser.map(i => {
           const c = data[i], tal = (c.approx ? '~' : '') + formatVal(c.val);
-          return `<button type="button" class="ev-pall-bil${i === min ? ' ev-pall-din' : ''}${i === 0 ? ' ev-pall-etta' : ''}" data-till="${i + 1}"
-                aria-label="Plats ${i + 1}: ${esc(c.name)}, ${tal}. Visa i listan" style="--h:${(c.val / hogst).toFixed(3)};--i:${n}">
-              <span class="ev-pall-scen" aria-hidden="true"><span class="ev-pall-tal">${tal}</span><span class="ev-pelare"><i></i><i></i><i></i></span></span>
-              <span class="ev-pall-nr">${i + 1}</span>
-              <span class="ev-pall-namn">${esc(c.name)}</span>
-              ${i === min ? '<span class="ev-picker-din">Vald</span>' : ''}
-            </button>`;
-        }).join('') + '</div>';
+          return `<button type="button" class="ev-jb-bil${i === min ? ' ev-jb-din' : ''}" data-till="${i + 1}" aria-label="Plats ${i + 1}: ${esc(c.name)}, ${tal}. Visa i listan">
+              <span class="ev-jb-nr">${i + 1}</span><span class="ev-jb-namn">${esc(c.name)}${i === min ? ' <span class="ev-picker-din">Vald</span>' : ''}</span><b>${tal}</b></button>`;
+        }).join('') + '</div></div>';
       };
 
       const slides = modes.map((mode, mi) => {
@@ -2616,7 +2617,6 @@
         const rows = data.map((c, i) => buildRow(c, i + 1, c.name === selectedName, kind, formatVal, storst)).join('');
         // Finns den valda bilen inte i just den här listan säger rutan det, i stället för att
         // låta läsaren leta efter en rad som inte finns.
-        const lagst = kind === 'cons' ? 'Lägst stapel är bäst: den drar minst.' : kind === 'varde' ? 'Lägst stapel har tappat mest i värde.' : '';
         const saknas = selectedName && !data.some(c => c.name === selectedName)
           ? `<div style="margin-top:6px;font-size:12px;color:#9fb6e0;">Bilen du valt, <strong>${esc(selectedName)}</strong>, finns inte i den här listan.</div>`
           : '';
@@ -2625,8 +2625,7 @@
           <div style="flex:1;min-width:0">
             <div class="ev-funfact-label">${label}</div>
             <div class="ev-funfact-text" style="margin-bottom:10px;">${factText}</div>
-            ${buildPall(data, formatVal)}
-            ${lagst ? '<div class="ev-pall-not">' + lagst + '</div>' : ''}
+            ${buildBild(mode.bild, data, formatVal)}
             <div class="ev-rl" role="table" aria-label="${label}">
               <div class="ev-rl-rad ev-rl-topp" role="row">
                 <span role="columnheader">#</span><span role="columnheader">Bil</span>
@@ -3988,6 +3987,131 @@
   }
 
   /**
+   * Bilden överst i varje blad i Jämför bilarna (2026-12-25, i stället för pelare på alla sex):
+   *  - fall: linjer från nypriset till i dag   - blixtar: en blixt per kWh
+   *  - punkter: pris mot räckvidd, alla bilar  - matare: effektmätare
+   *  - vag: vägen norrut från Malmö            - glapp: verklig räckvidd mot WLTP
+   * Siffran i varje märke är bilens plats i listan, så att ingen behöver skilja dem åt på färgen.
+   *
+   * @param platser index i data för bilarna som lyfts fram
+   * @param min     index för den valda bilen, eller -1
+   * @returns {{h: number, svg: string, text: string}} höjden i en 360 bred viewBox, bilden och bildtexten
+   */
+  function evJamforBild(bild, data, platser, min) {
+    const f = function (n) { return (+n).toFixed(1); };
+    const text = function (x, y, s, ankare) { return '<text x="' + f(x) + '" y="' + f(y) + '" text-anchor="' + (ankare || 'middle') + '">' + s + '</text>'; };
+    const linje = function (x1, y1, x2, y2, klass) { return '<path class="' + klass + '" d="M' + f(x1) + ' ' + f(y1) + 'L' + f(x2) + ' ' + f(y2) + '"/>'; };
+    const farg = function (i) { return i === min ? '#fbbf24' : '#60a5fa'; };
+    const marke = function (x, y, i) {
+      return '<g class="ev-jb-m' + (i === min ? ' ev-jb-din' : '') + '" data-till="' + (i + 1) + '" style="--i:' + platser.indexOf(i) + '"><title>' + esc(data[i].name) + '</title><g><circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + (i > 98 ? 12.5 : 10.5) + '"/>' + text(x, y + 4, i + 1) + '</g></g>';
+    };
+    // Märken som skulle täcka varandra hamnar i var sitt lager utåt.
+    const lager = function (lagen, avstand) {
+      const ut = [];
+      lagen.forEach(function (x, n) {
+        let l = 0;
+        while (ut.some(function (u, m) { return u === l && Math.abs(lagen[m] - x) < avstand; })) l++;
+        ut[n] = l;
+      });
+      return ut;
+    };
+    const storst = function (falt) { return Math.max.apply(null, data.map(function (c) { return c[falt]; })); };
+    const jamnt = function (v) { return Math.max(1, Math.ceil(v / 200)) * 200; };
+    const bilder = {
+      fall: function () {
+        const x1 = 64, x2 = 262, Y = function (p) { return 162 - p * 1.34; };
+        // Sprid märkena i höjd, uppifrån och ner, och skjut tillbaka det som hamnat under bilden.
+        const m = platser.map(function (i) { return { i: i, y: Y(data[i].val) }; }).sort(function (a, b) { return a.y - b.y; });
+        m.forEach(function (p, n) { if (n) p.y = Math.max(p.y, m[n - 1].y + 24); });
+        for (let n = m.length - 1, tak = 164; n >= 0; n--, tak -= 24) m[n].y = Math.min(m[n].y, tak);
+        return { h: 178, text: 'Varje linje är en modell, från nypriset till i dag. Ju brantare linjen faller, desto mer värde har försvunnit.',
+          svg: [100, 50, 0].map(function (p) { return linje(x1, Y(p), x2, Y(p), 'ev-jb-axel') + text(x1 - 8, Y(p) + 4, p + ' %', 'end'); }).join('')
+            + text(x1, 14, 'Ny') + text(x2, 14, 'I dag')
+            + data.map(function (c, i) { return platser.includes(i) ? '' : '<path class="ev-jb-alla-l" d="M' + x1 + ' ' + Y(100) + 'L' + x2 + ' ' + f(Y(c.val)) + '"><title>' + esc(c.name) + ', ' + c.val + ' %</title></path>'; }).join('')
+            + m.map(function (p) {
+              const v = data[p.i].val;
+              return '<path d="M' + x1 + ' ' + Y(100) + 'L' + x2 + ' ' + f(Y(v)) + '" stroke="' + farg(p.i) + '" stroke-width="2.2" stroke-linecap="round"/><circle cx="' + x2 + '" cy="' + f(Y(v)) + '" r="4" fill="' + farg(p.i) + '"/>'
+                + linje(x2 + 4, Y(v), 288, p.y, 'ev-jb-led') + marke(298, p.y, p.i) + text(314, p.y + 4, v + ' %', 'start');
+            }).join('') };
+      },
+      blixtar: function () {
+        const steg = Math.min(17, 316 / Math.ceil(storst('val'))), blixt = 'M8 0L1 11h5l-2 9L13 8H7.500L10 0z';
+        return { h: platser.length * 32 + 4, text: 'En blixt är 1 kWh. Så många går det åt på 100 km, och ju färre desto bättre.',
+          svg: platser.map(function (i, n) {
+            const y = n * 32 + 18, v = data[i].val, hela = Math.ceil(v);
+            const rad = function (fyll) { return Array.from({ length: hela }, function (_, k) { return '<path transform="translate(' + f(34 + k * steg) + ' ' + (y - 10) + ')" d="' + blixt + '" fill="' + fyll + '"/>'; }).join(''); };
+            // Den sista blixten fylls bara till sin decimal.
+            const slut = 34 + Math.floor(v) * steg + 1 + (v % 1) * 12;
+            return marke(14, y, i) + rad('#1e2c4d') + '<clipPath id="ev-jb-k' + n + '"><rect x="30" y="' + (y - 12) + '" width="' + f(slut - 30) + '" height="24"/></clipPath><g clip-path="url(#ev-jb-k' + n + ')">' + rad(i === min ? '#fbbf24' : i > 2 ? '#8ea3c7' : '#60a5fa') + '</g>';
+          }).join('') };
+      },
+      punkter: function () {
+        // De dyraste bilarna hade tryckt ihop alla andra mot kanten.
+        const tak = Math.max(1000000, min >= 0 ? Math.ceil(data[min].price / 250000) * 250000 : 0), kmTak = jamnt(storst('km'));
+        const X = function (kr) { return 40 + kr / tak * 310; }, Y = function (km) { return 180 - km / kmTak * 158; };
+        const utanfor = data.filter(function (c) { return c.price > tak; }).length;
+        const m = platser.map(function (i) { const x = X(data[i].price), y = Y(data[i].km); return { i: i, x0: x, y0: y, x: x - 12, y: y - 14 }; });
+        for (let varv = 0; varv < 60; varv++) m.forEach(function (a, n) {
+          m.slice(n + 1).forEach(function (b) {
+            const dx = b.x - a.x, dy = b.y - a.y || 0.1, d = Math.hypot(dx, dy);
+            if (d >= 25) return;
+            const k = (25 - d) / 2 / d;
+            a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k;
+          });
+          a.x = Math.max(52, Math.min(346, a.x)); a.y = Math.max(14, Math.min(168, a.y));
+        });
+        return { h: 214, text: 'Varje prick är en bil. Högst upp till vänster får du mest räckvidd för pengarna.' + (utanfor ? ' ' + utanfor + ' dyrare bilar ligger utanför bilden.' : ''),
+          svg: [0, 1, 2, 3, 4].map(function (n) { const km = kmTak / 4 * n; return linje(40, Y(km), 350, Y(km), 'ev-jb-axel') + text(34, Y(km) + 4, Math.round(km), 'end') + text(X(tak / 4 * n), 196, Math.round(tak / 4000 * n).toLocaleString('sv-SE')); }).join('')
+            + text(34, 10, 'km', 'end') + text(195, 211, 'begagnatpris, tkr')
+            + data.map(function (c, i) { return c.price > tak || platser.includes(i) ? '' : '<circle class="ev-jb-alla" data-till="' + (i + 1) + '" cx="' + f(X(c.price)) + '" cy="' + f(Y(c.km)) + '" r="3"><title>' + (i + 1) + '. ' + esc(c.name) + ': ' + c.km + ' km, ' + Math.round(c.price / 1000) + ' tkr</title></circle>'; }).join('')
+            + m.map(function (p) { return linje(p.x0, p.y0, p.x, p.y, 'ev-jb-led') + '<circle cx="' + f(p.x0) + '" cy="' + f(p.y0) + '" r="4.5" fill="' + farg(p.i) + '" stroke="#0a1222" stroke-width="1.5"/>'; }).join('')
+            + m.map(function (p) { return marke(p.x, p.y, p.i); }).join('') };
+      },
+      matare: function () {
+        const tak = jamnt(storst('val')), cx = 180, cy = 160, R = 96;
+        const P = function (v, r) { const a = Math.PI * (1 - v / tak); return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
+        const stral = function (v, r1, r2, klass) { const a = P(v, r1), b = P(v, r2); return linje(a[0], a[1], b[0], b[1], klass); };
+        const bage = function (v) { const s = P(v, R); return 'M' + (cx - R) + ' ' + cy + 'A' + R + ' ' + R + ' 0 0 1 ' + f(s[0]) + ' ' + f(s[1]); };
+        const lag = lager(platser.map(function (i) { return data[i].val / tak * Math.PI * (R + 22); }), 25);
+        const visad = min >= 0 ? min : 0, spets = P(data[visad].val, R - 34);
+        return { h: 180, text: 'Effektmätaren visar hur snabbt bilen kan ladda, i kW. Visaren står på ' + (min >= 0 ? 'din bil' : 'den snabbaste') + ', och de tunna strecken är alla andra bilar.',
+          svg: '<path d="' + bage(tak) + '" fill="none" stroke="#1e2c4d" stroke-width="9"/><path d="' + bage(data[visad].val) + '" fill="none" stroke="' + farg(visad) + '" stroke-width="9"/>'
+            + Array.from(new Set(data.map(function (c) { return c.val; }))).map(function (v) { return stral(v, R - 14, R - 7, 'ev-jb-alla-l'); }).join('')
+            + [0, 0.25, 0.5, 0.75, 1].map(function (d) { const p = P(tak * d, R - 26); return d % 1 ? text(p[0], p[1] + 4, Math.round(tak * d)) : text(d ? cx + R + 5 : cx - R, cy + 17, Math.round(tak * d), d ? 'end' : 'middle'); }).join('')
+            + '<path d="M' + cx + ' ' + cy + 'L' + f(spets[0]) + ' ' + f(spets[1]) + '" stroke="' + farg(visad) + '" stroke-width="3.5" stroke-linecap="round"/><circle cx="' + cx + '" cy="' + cy + '" r="7" fill="#e2e8f0"/>' + text(cx, cy + 19, 'kW')
+            + platser.map(function (i, n) { return stral(data[i].val, R - 5, R + 22 + lag[n] * 24, 'ev-jb-led'); }).join('')
+            + platser.map(function (i, n) { const p = P(data[i].val, R + 22 + lag[n] * 24); return marke(p[0], p[1], i); }).join('') };
+      },
+      vag: function () {
+        const tak = jamnt(storst('val')), X = function (km) { return 24 + km / tak * 312; };
+        // Ungefärliga vägavstånd från Malmö längs E4.
+        const orter = [['Malmö', 0], ['Jönköping', 290], ['Stockholm', 610], ['Gävle', 785]].filter(function (o) { return o[1] <= tak; });
+        const lag = lager(platser.map(function (i) { return X(data[i].val); }), 25), hojd = 22 + Math.max.apply(null, lag) * 24, y = hojd + 44;
+        // Bilarna ritas bara där de får plats utan att köra in i varandra.
+        const bilar = min > 0 && X(data[0].val) - X(data[min].val) > 42 ? [0, min] : [min >= 0 ? min : 0];
+        return { h: y + 42, text: 'Så långt norrut från Malmö kommer bilarna på en laddning, enligt WLTP. Avstånden är ungefärliga.',
+          svg: '<rect x="14" y="' + y + '" width="332" height="13" rx="6.5" fill="#24324f"/><path d="M22 ' + (y + 6.5) + 'H340" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="9 8" opacity=".7"/>'
+            + orter.map(function (o) { return linje(X(o[1]), y + 13, X(o[1]), y + 20, 'ev-jb-led') + (o[1] ? text(X(o[1]), y + 32, o[0]) : text(14, y + 32, o[0], 'start')); }).join('')
+            + platser.map(function (i, n) { return linje(X(data[i].val), y + 6, X(data[i].val), y - 32 - lag[n] * 24, 'ev-jb-led') + '<circle cx="' + f(X(data[i].val)) + '" cy="' + (y + 6.5) + '" r="4" fill="' + farg(i) + '"/>'; }).join('')
+            + bilar.map(function (i) { return '<g transform="translate(' + f(X(data[i].val) - 38) + ' ' + (y - 14) + ')">' + evBilSvg(farg(i)) + '</g>'; }).join('')
+            + platser.map(function (i, n) { return marke(X(data[i].val), y - 32 - lag[n] * 24, i); }).join('') };
+      },
+      glapp: function () {
+        const tak = jamnt(storst('wltp')), X = function (km) { return 40 + km / tak * 306; }, h = 26 + platser.length * 28;
+        return { h: h + 18, text: 'Den fyllda punkten är verklig räckvidd och ringen är WLTP. Strecket mellan dem är kilometrarna du tappar.',
+          svg: [0, 0.25, 0.5, 0.75, 1].map(function (d) { return linje(X(tak * d), 18, X(tak * d), h, 'ev-jb-axel') + text(X(tak * d), h + 14, Math.round(tak * d) + (d === 1 ? ' km' : ''), d === 1 ? 'end' : 'middle'); }).join('')
+            + text(X(data[0].real), 12, 'verklig', 'end') + text(X(data[0].wltp), 12, 'WLTP')
+            + platser.map(function (i, n) {
+              const y = 36 + n * 28, c = data[i], fg = farg(i);
+              return marke(14, y, i) + '<path d="M' + f(X(c.real)) + ' ' + y + 'H' + f(X(c.wltp) - 6) + '" stroke="' + fg + '" stroke-width="2"/><circle cx="' + f(X(c.real)) + '" cy="' + y + '" r="6" fill="' + fg + '"/><circle cx="' + f(X(c.wltp)) + '" cy="' + y + '" r="5.5" fill="#0a1222" stroke="' + fg + '" stroke-width="2"/>'
+                + text(X(c.real) - 11, y + 4, c.real, 'end');
+            }).join('') };
+      }
+    };
+    return bilder[bild]();
+  }
+
+  /**
    * De animerade scenerna i de egna vyernas kort (2026-12-22, i stället för staplar): laddkurvan, loppet
    * mellan laddarna, natten hemma och spargrisen. Räckvidden och elpriset har sina egna. Alla mått kommer ur tipsets egna siffror. Den som
    * valt mindre rörelse i systemet får samma bilder stillastående.
@@ -3997,10 +4121,7 @@
     const ror = function (s) { return stilla ? '' : s; };
     const tal = function (n) { return n.toLocaleString('sv-SE', { maximumFractionDigits: 0 }); };
     const text = function (x, y, s, stil) { return '<text x="' + x + '" y="' + y + '" ' + (stil || '') + '>' + s + '</text>'; };
-    const bil = function (farg) {
-      return '<path d="M1 12.500V9q0-2 3-2.500l4-.5 4-4q1.500-1.500 4-1.500h6q2.500 0 4 1.500l3.500 4 4 .8q2.500.5 2.500 3v2.700z" fill="' + farg + '"/><path d="M11 6l3-3q.8-.8 2-.8h1.500V6zM19.500 2.200H22q1.200 0 2 .8L26.500 6h-7z" fill="#0b1730"/>'
-        + '<circle cx="9" cy="12.500" r="3.300" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.200"/><circle cx="28" cy="12.500" r="3.300" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.200"/>';
-    };
+    const bil = evBilSvg;
     const rad2 = function (n) {   // långa namn på två rader, delade vid det mellanslag som ligger närmast mitten
       const o = n.split(' '); let b = 0, d = 99;
       if (n.length <= 11 || o.length < 2) return [n];
@@ -4158,6 +4279,12 @@
       }
     };
     return '<svg class="ev-tscen" viewBox="0 0 240 134" role="img" aria-label="' + esc(rader.map(function (r) { return r[0] + ': ' + tal(r[1]) + ' ' + enhet; }).join(', ')) + '">' + scener[t.scen]() + '</svg>';
+  }
+
+  /** En liten bil från sidan i SVG, 36 bred och 16 hög, med fronten åt höger. */
+  function evBilSvg(farg) {
+    return '<path d="M1 12.500V9q0-2 3-2.500l4-.5 4-4q1.500-1.500 4-1.500h6q2.500 0 4 1.500l3.500 4 4 .8q2.500.5 2.500 3v2.700z" fill="' + farg + '"/><path d="M11 6l3-3q.8-.8 2-.8h1.500V6zM19.500 2.200H22q1.200 0 2 .8L26.500 6h-7z" fill="#0b1730"/>'
+      + '<circle cx="9" cy="12.500" r="3.300" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.200"/><circle cx="28" cy="12.500" r="3.300" fill="#0b1220" stroke="#cbd5e1" stroke-width="1.200"/>';
   }
 
   /** [[namn, värde, färg?], ...] som pelare med höjden räknad från noll. */
@@ -4821,7 +4948,7 @@
       dots.forEach((d, i) => d.addEventListener('click', () => { showSlide(i); startAuto(); }));
       btn?.addEventListener('click', () => setPaused(!paused));
       // Den som bläddrar i listan läser den. Då ska kortet inte byta tabell.
-      slides.forEach(s => s.querySelectorAll('.ev-rl,.ev-pall').forEach(del =>
+      slides.forEach(s => s.querySelectorAll('.ev-rl,.ev-jb').forEach(del =>
         ['wheel', 'pointerdown', 'keydown'].forEach(h =>
           del.addEventListener(h, () => { if (!paused) setPaused(true); }, { passive: true }))));
 
