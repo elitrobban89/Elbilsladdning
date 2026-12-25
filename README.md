@@ -10,6 +10,15 @@ Live: [elitrobban.se/elbilsladdning](https://elitrobban.se/elbilsladdning/)
 
 ---
 
+## Installera på mobilen
+
+EVLadd går att lägga till som en app på hemskärmen, utan App Store eller Google Play.
+
+- **Android (Chrome):** öppna [elitrobban.se/elbilsladdning](https://elitrobban.se/elbilsladdning/) och tryck på knappen **"Installera EVLadd"** nere till vänster. Syns den inte: menyn ⋮ → **"Lägg till på startskärmen"** eller **"Installera app"**.
+- **iPhone (Safari):** öppna sidan, tryck på **Dela** och välj **"Lägg till på hemskärmen"**.
+
+Appen öppnas i ett eget fönster utan adressfält och kräver internet. Stänger man knappen kommer den tillbaka efter 30 dagar.
+
 ## Funktioner
 
 - **GPS-baserad sökning** — hittar laddstationer inom 15 km automatiskt
@@ -98,7 +107,7 @@ Live: [elitrobban.se/elbilsladdning](https://elitrobban.se/elbilsladdning/)
 - **Bakgrund bakom appen** (2026-09-29) — `.ev-app` saknar egen botten, så WordPress-temats vita sektion syntes runt korten och den ljusa texten (källraden, "Tillåt platsåtkomst") gick knappt att läsa. `installeraBakgrund()` i `ev-app.js` ger sektionen appen står i en mörk botten med långsamt drivande glöd i appens färger (blått, grönt, lila) och ett svagt rutnät, och kontrollkortet blir frostat glas. Bara transform och opacity animeras. Lagret nollar `max-width` med flit: temats `is-layout-constrained` ger varje barn 672 px maxbredd, vilket först gav ett ljust band med raka kanter
 - **Uppstartsskärmen** visar plattformen live: raden **☕🐘 Java 27 · PostgreSQL 18.x** läses ur `GET /api/system` (JVM:en och databasanslutningen), och foten har en Render-bricka med autodeployens branch och commit. En uppgradering syns av sig själv. CarAdvice nattrutin kontrollerar varje natt att uppgifterna stämmer (`scripts/splash-vakt.js`)
 - **Mobilanpassad** — fungerar på iOS och Android
-- **PWA-stöd** — `manifest.json` gör appen installerbar på Android/iOS via "Lägg till på startskärm"
+- **PWA-stöd** (2026-12-25) — sidan går att installera som app på Android och iPhone. Manifest, ikoner och installationsknapp ligger i CarAdvice (`app-install.js` och `static/app/evladd.json`) och laddas av `ev-charging.js`. `manifest.json` i det här repot gäller bara `test.html`
 
 ---
 
