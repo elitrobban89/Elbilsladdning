@@ -1575,8 +1575,8 @@
   //
   // Peugeot, Hyundai, Porsche med flera kom 2026-12-25 ur Simple Icons, som är CC0. Dit hör
   // INTE Alfa Romeo, Jaguar och Land Rover: samlingen tog bort dem när tillståndet inte gick
-  // att bekräfta. Dodge, Leapmotor, Maxus, XPENG och Zeekr är public domain på Wikimedia Commons,
-  // alla utom Maxus beskurna till symbolen, för i 24 px blir bokstäverna mos.
+  // att bekräfta. Abarth, Dodge, Lancia, Leapmotor, Maxus, XPENG och Zeekr är public domain på
+  // Wikimedia Commons, alla utom Lancia och Maxus beskurna till symbolen, för i 24 px blir bokstäverna mos.
   // Märken utan emblem behåller monogrammet, som har samma mått, så rutnätet blir jämnt ändå.
   const MARKESEMBLEM = {
     "Mercedes-Benz": "mercedes", "Volkswagen": "volkswagen", "BMW": "bmw", "Škoda": "skoda",
@@ -1596,6 +1596,7 @@
     "Chevrolet": "chevrolet", "Chrysler": "chrysler", "Infiniti": "infiniti",
     "Lamborghini": "lamborghini", "Aston Martin": "astonmartin",
     "Dodge": "dodge", "Leapmotor": "leapmotor", "Maxus": "maxus", "XPENG": "xpeng", "Zeekr": "zeekr",
+    "Abarth": "abarth", "Lancia": "lancia",
     "Mercedes": "mercedes"
   };
 
