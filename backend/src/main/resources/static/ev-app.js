@@ -581,6 +581,15 @@
     ".ev-byta-premie{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}.ev-byta-premie>span{flex:1 0 100%;font-size:12.5px;color:rgba(215,228,255,.9);}.ev-byta-premie button{flex:1 1 90px;min-width:0;padding:8px 6px;border-radius:10px;cursor:pointer;font:inherit;color:#fff;background:#0a1326;border:1px solid rgba(147,197,253,.35);}" +
     ".ev-byta-premie button b{display:block;font-size:14px;}.ev-byta-premie button small{display:block;font-size:11px;line-height:1.3;color:rgba(215,228,255,.82);}.ev-byta-premie button[aria-pressed='true']{border-color:#f0abfc;background:#4a1d5c;}.ev-byta-premie button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-byta .ev-lad-rutor{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:14px 12px;}.ev-byta .ev-lad-rutor span{display:block;margin-top:3px;font-size:12px;}.ev-byta-skala{max-width:470px!important;margin:14px auto 4px!important;}.ev-byta-svar{margin:6px 0 14px;font-size:14.5px;line-height:1.55;color:#eaf1ff;}.ev-byta-svar b{color:#fde047;}" +
+    ".ev-resa{margin:4px 0 16px;}.ev-resa svg{display:block;width:100%;max-width:560px;height:auto;margin:auto;}.ev-resa text{font-size:11px;font-weight:700;fill:#d7e4ff;}.ev-resa small{display:block;margin-top:4px;text-align:center;font-size:12.5px;color:rgba(215,228,255,.88);}" +
+    ".ev-resa-tal{margin-bottom:10px;text-align:center;}.ev-resa-tal b{display:block;font-size:34px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 0 24px currentColor;}.ev-resa-tal span{font-size:13px;color:rgba(225,235,255,.92);}" +
+    ".ev-resa-p{transform-box:fill-box;transform-origin:50% 100%;animation:ev-resa-upp .55s cubic-bezier(.3,1.4,.5,1) backwards;}.ev-resa-p.ner{transform-origin:50% 0;}@keyframes ev-resa-upp{from{transform:scaleY(0);}}" +
+    ".ev-resa-glod{transform-box:fill-box;transform-origin:center;animation:ev-resa-glod 2s ease-in-out infinite;}@keyframes ev-resa-glod{0%,100%{opacity:.2;transform:scale(.8);}50%{opacity:.5;transform:scale(1.25);}}.ev-resa-stjarnor circle{animation:ev-resa-blink 3s ease-in-out infinite;}.ev-resa-stjarnor circle:nth-child(2n){animation-delay:1.4s;}@keyframes ev-resa-blink{50%{opacity:.25;}}" +
+    ".ev-sedd .ev-resa-p{animation:none;}.ev-byta-dra{margin-top:16px;}.ev-byta-dra[hidden],.ev-byta-snabb button[hidden]{display:none;}.ev-byta-dom{margin:0 auto;width:fit-content;padding:8px 16px;border-radius:99px;font-size:14.5px;font-weight:800;text-align:center;color:#fff;background:#9f1239;transition:background .25s;}[data-lage='hemma'] .ev-byta-dom{background:#166534;}[data-lage='alltid'] .ev-byta-dom{background:#15803d;box-shadow:0 0 22px rgba(74,222,128,.55);}" +
+    ".ev-byta-matare{position:relative;max-width:470px;margin:8px auto 0;}.ev-byta-matare .ev-byta-skala{margin:0!important;}.ev-byta-matare input{position:absolute;top:36%;left:calc(2.941% - 20px);width:calc(94.118% + 40px);height:36%;margin:0;padding:0;cursor:grab;background:none;-webkit-appearance:none;appearance:none;touch-action:pan-y;}.ev-byta-matare input:active{cursor:grabbing;}.ev-byta-matare input:focus{outline:0;}" +
+    ".ev-byta-matare input::-webkit-slider-runnable-track{height:100%;background:none;}.ev-byta-matare input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:100%;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input::-moz-range-track{background:none;}.ev-byta-matare input::-moz-range-thumb{width:40px;height:40px;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input:focus-visible::-webkit-slider-thumb{outline:3px solid #fde68a;}.ev-byta-matare input:focus-visible::-moz-range-thumb{outline:3px solid #fde68a;}" +
+    ".ev-byta-snabb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:8px 0 16px;}.ev-byta-snabb span{font-size:12.5px;color:rgba(215,228,255,.9);}.ev-byta-snabb button{min-height:40px;padding:6px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#fff;background:#0a1326;border:1px solid rgba(147,197,253,.4);}.ev-byta-snabb button[aria-pressed='true']{border-color:#fbbf24;background:#5b3a07;}.ev-byta-snabb button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
+    ".ev-byta-tips{margin:0 0 14px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;color:#fdf4ff;background:#4a1d5c;border:1px solid #f0abfc;}@media (prefers-reduced-motion:reduce){.ev-resa-p,.ev-resa-glod,.ev-resa-stjarnor circle{animation:none;}}" +
     ".ev-byta-not{margin:13px 0 0;font-size:13px;line-height:1.55;color:rgba(220,232,255,.92);}.ev-byta-not a{color:#93c5fd;}.ev-byta-liten{margin-top:8px;font-size:12px;color:rgba(205,222,255,.78);}" +
     ".ev-plats-val{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}.ev-plats-val button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:13px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(180deg,#1a2b50,#0f1b36);border:1px solid rgba(147,197,253,.3);box-shadow:0 4px 0 #070e1e;}" +
     ".ev-plats-val i{font-style:normal;font-size:28px;line-height:1.1;}.ev-plats-val button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(34,197,94,.35);border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0d3a20);}.ev-plats-val button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
@@ -3576,7 +3585,7 @@
   /**
    * "När lönar det sig att byta till elbil?" (2026-12-22, på användarens begäran). Räknar bara på drivmedlet,
    * för skatt, försäkring och service skiljer sig för mycket mellan bilar.
-   * @param v liter (bensin per mil), bensin (kr/l), kwhMil, hemma och publik (kr/kWh, publik kan saknas), mil (per år), kostnad (vad bytet kostar), premie (elbilspremien, dras av)
+   * @param v liter (bensin per mil), bensin (kr/l), kwhMil, hemma och publik (kr/kWh, publik kan saknas), mil (per år), kostnad (vad bytet kostar, 0 är ett svar och null är tomt), premie (elbilspremien, dras av)
    * @return gränserna i kr per liter där elen blir billigare, besparingen per år, återbetalningstiden och ETS2:s påslag
    */
   function evBytaRakna(v) {
@@ -3584,7 +3593,7 @@
     const spar = v.bensin > 0 && v.mil > 0 ? Math.round((v.liter * v.bensin - v.kwhMil * v.hemma) * v.mil) : null;
     return { gransHemma: v.kwhMil * v.hemma / v.liter, gransPublik: v.publik > 0 ? v.kwhMil * v.publik / v.liter : null, spar: spar,
       sparPublik: spar != null && v.publik > 0 ? Math.round((v.liter * v.bensin - v.kwhMil * v.publik) * v.mil) : null,
-      ar: v.kostnad > 0 && spar > 0 ? Math.max(0, v.kostnad - (v.premie || 0)) / spar : null, ets: v.mil > 0 ? Math.round(v.liter * v.mil * ETS2_KR_PER_LITER) : null };
+      ar: v.kostnad != null && v.kostnad >= 0 && spar > 0 ? Math.max(0, v.kostnad - (v.premie || 0)) / spar : null, ets: v.mil > 0 ? Math.round(v.liter * v.mil * ETS2_KR_PER_LITER) : null };
   }
   /** Det besökaren skrivit i rutan. Sparas i webbläsaren, så att det står kvar nästa gång. */
   function evBytaVal() {
@@ -3605,14 +3614,17 @@
     };
     return '<div class="ev-byta"><strong class="ev-byta-rubrik"><i aria-hidden="true">🔁</i>När lönar det sig att byta till elbil?</strong>'
       + '<div class="ev-byta-in">' + falt('liter', 'Bilen du har i dag drar', 'liter per mil', '0,6') + falt('bensin', 'Bensinpris', 'kr per liter', 'hämtas') + falt('kostnad', 'Vad bytet kostar dig', 'kr', 'valfritt') + '</div>'
-      + '<div class="ev-byta-premie" role="group" aria-label="Elbilspremie"><span>Elbilspremie från staten</span>' + ELBILSPREMIE.map(function (p) {
+      + '<div class="ev-byta-premie" role="group" aria-label="Elbilspremie"><span>🎁 <b>Elbilspremie från staten.</b> Räknas in när du väljer den</span>' + ELBILSPREMIE.map(function (p) {
         return '<button type="button" data-byta-premie="' + p[0] + '" aria-pressed="false"><b>' + p[1] + '</b>' + (p[2] ? '<small>' + p[2] + '</small>' : '') + '</button>'; }).join('') + '</div>'
-      + '<div class="ev-byta-ut" aria-live="polite"></div></div>';
+      + '<div class="ev-byta-dra" hidden><p class="ev-byta-dom" aria-live="polite"></p><div class="ev-byta-matare"><div class="ev-byta-bild"></div><input type="range" min="0" max="30" step="0.1" data-byta-dra aria-label="Bensinpris i kronor per liter"></div>'
+      + '<div class="ev-byta-snabb" role="group" aria-label="Prova ett bensinpris"><span>👆 Dra i pricken, eller prova</span><button type="button" data-byta-pris="i dag">I dag</button><button type="button" data-byta-pris="2028">Med EU-avgiften 2028</button><button type="button" data-byta-pris="25">25 kr</button></div></div>'
+      + '<div class="ev-byta-ut"></div></div>';
   }
 
   /** Skalan i rutan: från vilket bensinpris elen är billigare, och var priset ligger i dag. */
-  function evBytaSkala(r, bensin) {
-    const max = Math.ceil(Math.max(r.gransHemma, r.gransPublik || 0, (bensin || 0) + ETS2_KR_PER_LITER) * 1.12 / 5) * 5, X = function (k) { return 10 + k / max * 320; };
+  function evBytaMax(r, bensin) { return Math.max(30, Math.ceil(Math.max(r.gransHemma, r.gransPublik || 0, (bensin || 0) + ETS2_KR_PER_LITER) * 1.12 / 5) * 5); }
+  function evBytaSkala(r, bensin, idag) {
+    const max = evBytaMax(r, bensin), eget = idag && Math.abs(idag - bensin) > 0.005, X = function (k) { return 10 + k / max * 320; };
     const kr = function (n) { return n.toFixed(1).replace('.', ',') + ' kr'; }, stilla = matchMedia('(prefers-reduced-motion:reduce)').matches;
     const gh = X(r.gransHemma), gp = r.gransPublik ? X(r.gransPublik) : null, xb = bensin ? X(bensin) : null, xe = bensin ? X(bensin + ETS2_KR_PER_LITER) : null;
     const text = function (x, y, s, stil) { return '<text x="' + Math.max(66, Math.min(272, x)).toFixed(1) + '" y="' + y + '" text-anchor="middle" ' + (stil || '') + '>' + s + '</text>'; };
@@ -3622,9 +3634,40 @@
       + (stilla ? '' : '<rect x="-60" y="66" width="50" height="20" fill="#fff" opacity=".18"><animate attributeName="x" values="-60;345" dur="4s" repeatCount="indefinite"/></rect>') + '</g>'
       + '<path d="M' + gh.toFixed(1) + ' 38V90" stroke="#86efac" stroke-width="2.500"/>' + text(gh, 32, '🏠 Hemma ' + kr(r.gransHemma), 'font-size="14"')
       + (gp ? '<path d="M' + gp.toFixed(1) + ' ' + (Math.abs(gp - gh) < 130 ? 56 : 38) + 'V90" stroke="#7dd3fc" stroke-width="2.500"/>' + text(gp, Math.abs(gp - gh) < 130 ? 52 : 32, '🔌 Publikt ' + kr(r.gransPublik), 'font-size="14"') : '')
-      + (xb ? '<path d="M' + xb.toFixed(1) + ' 90L' + xe.toFixed(1) + ' 90" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/><g transform="translate(' + xb.toFixed(1) + ' 76)"><circle r="13" fill="#fbbf24" opacity=".3">' + (stilla ? '' : '<animate attributeName="r" values="9;17;9" dur="2s" repeatCount="indefinite"/>') + '</circle><circle r="7" fill="#fff" stroke="#f59e0b" stroke-width="3"/></g>'
-        + text(xb, 114, '⛽ I dag ' + bensin.toFixed(2).replace('.', ',') + ' kr', 'font-size="15" fill="#fde047"') + text(xb, 133, 'från 2028 kanske ' + kr(bensin + ETS2_KR_PER_LITER), 'class="l" style="font-size:12.5px;fill:#fdba74"') : '')
+      + (xb ? '<path d="M' + xb.toFixed(1) + ' 90L' + xe.toFixed(1) + ' 90" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/><g transform="translate(' + xb.toFixed(1) + ' 76)"><circle r="14" fill="#fbbf24" opacity=".3">' + (stilla ? '' : '<animate attributeName="r" values="14;20;14" dur="2s" repeatCount="indefinite"/>') + '</circle><circle r="13" fill="#fff" stroke="#f59e0b" stroke-width="3"/><path d="M-3-4l-4 4 4 4M3-4l4 4-4 4" fill="none" stroke="#b45309" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g>' + (eget ? '<path d="M' + X(idag).toFixed(1) + ' 62V90" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>' : '')
+        + text(xb, 114, (eget ? '⛽ Provar ' : '⛽ I dag ') + bensin.toFixed(2).replace('.', ',') + ' kr', 'font-size="15" fill="#fde047"') + text(xb, 133, 'från 2028 kanske ' + kr(bensin + ETS2_KR_PER_LITER), 'class="l" style="font-size:12.5px;fill:#fdba74"') : '')
       + '</svg>';
+  }
+
+  /**
+   * Vad bytet gett efter varje år: ett startbelopp (premien minus det bytet kostar) plus besparingen på drivmedlet.
+   * Tio staplar. Tar det längre än tio år att nå plus visas vartannat år i stället.
+   */
+  function evBytaAr(spar, kostnad, premie) {
+    const start = kostnad != null ? (premie || 0) - kostnad : 0, steg = start < 0 && spar > 0 && -start / spar > 10 ? 2 : 1;
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (i) { return { ar: i * steg, kr: Math.round(start + spar * i * steg) }; });
+  }
+  /** Staplarna i 3D med en elbil som kör förbi. Röda under nollan, gröna när bytet har betalat sig. */
+  function evBytaResa(r, v) {
+    const ar = evBytaAr(r.spar, v.kostnad, v.premie), sista = ar[9], stilla = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const topp = Math.max(0, ...ar.map(function (a) { return a.kr; })), botten = Math.min(0, ...ar.map(function (a) { return a.kr; })), spann = (topp - botten) || 1;
+    const noll = 48 + topp / spann * 104, plus = ar.findIndex(function (a) { return a.kr >= 0; });
+    const tal = function (n) { return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('sv-SE'); };
+    const stapel = ar.map(function (a, i) {
+      const x = 16 + i * 31, h = Math.max(2, Math.abs(a.kr) / spann * 104), upp = a.kr >= 0, y = upp ? noll - h : noll, f = upp ? ['#22c55e', '#86efac', '#15803d'] : ['#e11d48', '#fda4af', '#9f1239'];
+      return '<g class="ev-resa-p' + (upp ? '' : ' ner') + '" style="animation-delay:' + i * 60 + 'ms"><path fill="' + f[0] + '" d="M' + x + ' ' + y.toFixed(1) + 'h17v' + h.toFixed(1) + 'h-17z"/><path fill="' + f[1] + '" d="M' + x + ' ' + y.toFixed(1) + 'l6-5h17l-6 5z"/><path fill="' + f[2] + '" d="M' + (x + 17) + ' ' + y.toFixed(1) + 'l6-5v' + h.toFixed(1) + 'l-6 5z"/></g>'
+        + '<text class="l" x="' + (x + 10) + '" y="190" text-anchor="middle">' + a.ar + '</text>';
+    }).join('');
+    const flagga = plus > 0 ? '<g transform="translate(' + (27 + plus * 31) + ' ' + (noll - Math.max(2, ar[plus].kr / spann * 104) - 5).toFixed(1) + ')"><circle class="ev-resa-glod" r="13" fill="#fde047"/><path d="M0 0V-20" stroke="#fff" stroke-width="2"/><path d="M0-20l14 5-14 5z" fill="#fde047"/></g>' : '';
+    const bil = '<g><path d="M-15 0v-6q1-3 6-4l5-5h9l6 5q5 1 5 5v5z" fill="#38bdf8"/><path d="M-6-10l3-3h8l4 3z" fill="#0b1a33"/><circle cx="-8" cy="0" r="3.500" fill="#0b1220" stroke="#e2e8f0" stroke-width="1.500"/><circle cx="9" cy="0" r="3.500" fill="#0b1220" stroke="#e2e8f0" stroke-width="1.500"/><path d="M16-5l16-3v8z" fill="#fef9c3" opacity=".35"/>'
+      + (stilla ? '' : '<animateMotion dur="9s" repeatCount="indefinite" path="M-30 173H385"/>') + '</g>';
+    return '<div class="ev-resa"><div class="ev-resa-tal"><b style="color:' + (sista.kr >= 0 ? '#86efac' : '#fda4af') + '">' + (sista.kr > 0 ? '+' : '') + tal(sista.kr) + ' kr</b><span>efter ' + sista.ar + ' år med laddning hemma' + (v.kostnad > 0 ? ', när bytet är betalt' : '') + (v.kostnad != null && v.premie ? (v.kostnad > 0 ? ' och' : ', med') + ' premien inräknad' : '') + '</span></div>'
+      + '<svg viewBox="0 0 340 198" role="img" aria-label="Efter ' + sista.ar + ' år har bytet gett ' + tal(sista.kr) + ' kronor' + (plus > 0 ? '. Det har betalat sig efter ' + ar[plus].ar + ' år' : '') + '">'
+      + '<defs><linearGradient id="evr-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1437"/><stop offset=".7" stop-color="#3b1d6e"/><stop offset="1" stop-color="#9d3f86"/></linearGradient></defs>'
+      + '<rect width="340" height="176" rx="12" fill="url(#evr-h)"/><g class="ev-resa-stjarnor" fill="#fff">' + [[22, 16], [61, 30], [98, 12], [142, 25], [187, 10], [233, 28], [271, 14], [318, 24]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.100"/>'; }).join('') + '</g>'
+      + '<rect y="162" width="340" height="14" fill="#111a30"/><path d="M0 169H340" stroke="#fde68a" stroke-width="1.500" stroke-dasharray="10 9" opacity=".55"/>'
+      + '<path d="M8 ' + noll.toFixed(1) + 'H332" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 4"/>' + stapel + flagga + (stilla ? '<g transform="translate(300 173)">' + bil + '</g>' : bil) + '</svg>'
+      + '<small>År efter bytet. ' + (plus > 0 ? '🚩 Här har bytet betalat sig.' : plus < 0 ? (r.spar > 0 ? 'Bytet hinner inte betala sig på drivmedlet under den här tiden.' : 'Med de här priserna är elen dyrare än bensinen.') : (v.kostnad === 0 ? 'Bytet kostar inget, så du går plus från dag ett.' : 'Stapeln växer med det du sparar på drivmedlet.')) + '</small></div>';
   }
 
   /** Räknar om rutan "När lönar det sig att byta". Utan vald bil gäller en vanlig elbil på 2 kWh per mil. */
@@ -3649,13 +3692,14 @@
     let ut = '<p class="ev-byta-not">Skriv hur mycket bilen du har drar, så räknas det ut.</p>';
     if (r) {
       const ja = r.spar > 0;
-      ut = evBytaSkala(r, bensin)
-        + '<p class="ev-byta-svar">Laddar du hemma är elen billigare så fort bensinen kostar över <b>' + kr(r.gransHemma) + ' kr</b> litern.'
+      ut = '<p class="ev-byta-svar">Laddar du hemma är elen billigare så fort bensinen kostar över <b>' + kr(r.gransHemma) + ' kr</b> litern.'
         + (r.gransPublik ? ' Laddar du bara publikt' + (ac ? ' (' + esc(ac.namn) + ', ' + kr(ac.kr) + ' kr/kWh)' : '') + ' går gränsen vid <b>' + kr(r.gransPublik) + ' kr</b>.' : '') + '</p>'
+        + (r.spar != null ? evBytaResa(r, v) : '')
+        + (v.premie && v.kostnad == null ? '<p class="ev-byta-tips">🎁 Premien är vald men inte avdragen än. Skriv <b>vad bytet kostar dig</b>, så räknas den in. Kostar det inget skriver du 0.</p>' : '')
         + (r.spar != null ? '<div class="ev-lad-rutor">' + del((ja ? '' : '−') + tal(Math.abs(r.spar)) + ' kr', (ja ? 'billigare' : 'dyrare') + ' per år med laddning hemma' + (L.eget == null && L.hemma != null ? ', med elpriset just nu' : ''), ja ? '#86efac' : '#fca5a5')
           + (r.sparPublik != null ? del((r.sparPublik >= 0 ? '' : '−') + tal(Math.abs(r.sparPublik)) + ' kr', (r.sparPublik >= 0 ? 'billigare' : 'dyrare') + ' per år med bara publik laddning', r.sparPublik >= 0 ? '#7dd3fc' : '#fca5a5') : '')
           + (v.premie ? del(tal(v.premie) + ' kr', 'i elbilspremie, om du uppfyller villkoren', '#f0abfc') : '')
-          + (r.ar != null ? (r.ar === 0 ? del('Direkt', 'premien täcker vad bytet kostar', '#fde047') : del(r.ar > 50 ? 'över 50 år' : tal(r.ar, 1) + ' år', 'tills bytet betalat sig på drivmedlet' + (v.premie ? ', med premien avdragen' : ''), '#fde047')) : '') + '</div>' : '')
+          + (r.ar != null ? (r.ar === 0 ? del('Direkt', v.kostnad === 0 ? 'bytet kostar inget' : 'premien täcker vad bytet kostar', '#fde047') : del(r.ar > 50 ? 'över 50 år' : tal(r.ar, 1) + ' år', 'tills bytet betalat sig på drivmedlet' + (v.premie ? ', med premien avdragen' : ''), '#fde047')) : '') + '</div>' : '')
         + (s ? '<p class="ev-byta-not">🌦️ <b>Elpriset varierar över året.</b> I ' + L.zon + ' kostade elen hemma i snitt <b>' + kr(vinter.kr) + ' kr</b> per kWh på vinterhalvåret och <b>' + kr(sommar.kr) + ' kr</b> på sommarhalvåret, allt inräknat. Just nu är det ' + kr(hemma) + ' kr.'
           + (helar.spar != null ? ' Med snittet för hela året blir laddning hemma ungefär ' + tal(Math.abs(helar.spar)) + ' kr ' + (helar.spar >= 0 ? 'billigare' : 'dyrare') + ' än bensin.' : '') + '</p>' : '')
         + '<p class="ev-byta-not">💶 <b>Elbilspremien</b> är för hushåll på landsbygden med inkomst under 80 % av medelinkomsten: 1 300 kr i månaden i 36 månader. Är inkomsten under 50 % får man 18 000 kr extra. Bilen får vara ny eller begagnad och kosta 64 800 till 450 000 kr, och ingen i hushållet får ha haft elbil eller laddhybrid det senaste året. Beloppen gäller ansökan före 1 juli 2028. <a href="https://www.naturvardsverket.se/elbilspremien" target="_blank" rel="noopener">Testa om du kan söka</a></p>'
@@ -3663,16 +3707,56 @@
         + (r.ets ? ', ungefär ' + tal(r.ets) + ' kr mer om året för dig' : '') + '. Marknaden avgör priset, så det kan bli både mer och mindre. <a href="' + ETS2_KALLA + '" target="_blank" rel="noopener">Naturvårdsverket</a></p>'
         + '<p class="ev-byta-not ev-byta-liten">Räknat på ' + tal(milAr) + ' mil om året, ' + kr(hemma) + ' kr/kWh hemma (' + (L.eget != null ? 'ditt eget elpris' : L.hemma != null ? 'priset just nu i ' + L.zon + ' med skatt, elnät och moms' : 'ungefärligt pris') + ') och ' + tal(kwhMil, 1) + ' kWh per mil (' + (bil ? esc(bil.name) : 'en vanlig elbil, välj bil överst för att räkna på en viss') + '). Bara drivmedlet: skatt, försäkring, service och laddbox är inte med.</p>';
     }
+    const idag = state.bensinpris || null, hem = r && bensin >= r.gransHemma, pub = r && r.gransPublik && bensin >= r.gransPublik;
     rutor.forEach(function (ruta) {
+      const dra = ruta.querySelector('.ev-byta-dra'), reglage = dra && dra.querySelector('input');
+      if (dra) {
+        dra.hidden = !(r && bensin);
+        if (r && bensin) {
+          evFyll(dra.querySelector('.ev-byta-bild'), evBytaSkala(r, bensin, idag));
+          evFyll(dra.querySelector('.ev-byta-dom'), pub ? '🏆 Elen vinner, både hemma och publikt' : hem ? '🏠 Elen vinner när du laddar hemma' : '⛽ Bensinen är billigare vid det här priset');
+          dra.dataset.lage = pub ? 'alltid' : hem ? 'hemma' : 'bensin';
+          reglage.max = evBytaMax(r, bensin);
+          reglage.value = bensin;
+          reglage.setAttribute('aria-valuetext', kr(bensin) + ' kronor per liter');
+          dra.querySelectorAll('[data-byta-pris]').forEach(function (k) {
+            const p = evBytaProvpris(k.dataset.bytaPris);
+            k.hidden = !p;
+            k.setAttribute('aria-pressed', String(!!p && Math.abs(p - bensin) < 0.005));
+          });
+        }
+      }
       ruta.querySelectorAll('[data-byta-premie]').forEach(function (k) { k.setAttribute('aria-pressed', String(+k.dataset.bytaPremie === (v.premie || 0))); });
       ruta.querySelectorAll('[data-byta]').forEach(function (i) {
         if (i === document.activeElement) return;
         const x = i.dataset.byta === 'bensin' ? bensin : v[i.dataset.byta];
-        i.value = x > 0 ? (i.dataset.byta === 'bensin' ? kr(x) : String(x).replace('.', ',')) : '';
+        i.value = x > 0 || x === 0 && i.dataset.byta === 'kostnad' ? (i.dataset.byta === 'bensin' ? kr(x) : String(x).replace('.', ',')) : '';
       });
-      evFyll(ruta.querySelector('.ev-byta-ut'), ut);
+      const utdata = ruta.querySelector('.ev-byta-ut');
+      evFyll(utdata, ut);
+      // Rutan ritas om medan man drar: då ska staplarna inte växa om och bilen inte börja från början.
+      ruta.querySelectorAll('.ev-byta-dra svg,.ev-resa svg').forEach(function (g) { if (g.setCurrentTime) g.setCurrentTime(performance.now() / 1000); });
+      if (r && r.spar != null) setTimeout(function () { utdata.classList.add('ev-sedd'); }, 1300);
     });
   }
+  /** Knapparna under mätaren. Null när dagens pris inte har hämtats än. */
+  function evBytaProvpris(vilket) {
+    const idag = state.bensinpris || null;
+    return vilket === 'i dag' ? idag : vilket === '2028' ? (idag ? idag + ETS2_KR_PER_LITER : null) : +vilket;
+  }
+  /** Dagens pris sparas som tomt, så att det följer med när priset ändras. */
+  function evBytaSattPris(n) {
+    evBytaVal().bensin = n > 0 && !(state.bensinpris && Math.abs(n - state.bensinpris) < 0.06) ? n : null;
+    try { localStorage.setItem('ev-byta', JSON.stringify(state.byta)); } catch (err) {}
+    if (evBil()) window.evLaddRita(); else evBytaRita();
+  }
+  document.addEventListener('click', function (e) {
+    const p = e.target.closest && e.target.closest('[data-byta-pris]');
+    if (p) evBytaSattPris(evBytaProvpris(p.dataset.bytaPris));
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.dataset && 'bytaDra' in e.target.dataset) evBytaSattPris(Math.max(1, parseFloat(e.target.value)));
+  });
   document.addEventListener('click', function (e) {
     const k = e.target.closest && e.target.closest('[data-byta-premie]');
     if (!k) return;
@@ -3684,7 +3768,7 @@
     const id = e.target && e.target.dataset && e.target.dataset.byta;
     if (!id) return;
     const n = parseFloat(e.target.value.replace(/\s/g, '').replace(',', '.'));
-    evBytaVal()[id] = n > 0 && n < 1e8 ? n : null;
+    evBytaVal()[id] = (n > 0 || n === 0 && id === 'kostnad') && n < 1e8 ? n : null;
     try { localStorage.setItem('ev-byta', JSON.stringify(state.byta)); } catch (err) {}
     evBytaRita();
     if (evBil()) window.evLaddRita();

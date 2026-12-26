@@ -341,6 +341,17 @@ prov("rutan om att byta räknar gränsen, besparingen och återbetalningen", () 
   if (rakna({ liter: 0.3, bensin: 10, kwhMil: 2, hemma: 3, mil: 1000, kostnad: 1000 }).ar !== null) throw new Error("återbetalning fast elen är dyrare");
 });
 
+prov("0 kr för bytet är ett svar, och premien räknas in i åren", () => {
+  const rakna = new Function("const ETS2_KR_PER_LITER = 1.11;\n" + klipp("  function evBytaRakna(") + "\n return evBytaRakna;")();
+  const ar = new Function(klipp("  function evBytaAr(") + "\n return evBytaAr;")();
+  const bas = { liter: 0.6, bensin: 18, kwhMil: 1.8, hemma: 3, mil: 1000 };
+  if (rakna({ ...bas, kostnad: 0 }).ar !== 0 || rakna({ ...bas, kostnad: null }).ar !== null) throw new Error("0 och tomt ska skiljas åt");
+  if (ar(5400, 0, 0)[0].kr !== 5400 || ar(5400, 0, 46800)[0].kr !== 52200 || ar(5400, null, 46800)[0].kr !== 5400) throw new Error("startbeloppet");
+  const a = ar(5400, 54000, 0), b = ar(5400, 81000, 0);
+  if (a[9].ar !== 10 || a[9].kr !== 0 || b[9].ar !== 20 || b[9].kr !== 27000) throw new Error(JSON.stringify([a[9], b[9]]));
+  if (ar(-1000, 0, 0)[9].kr !== -10000) throw new Error("dyrare el");
+});
+
 prov("laddning på gymmet och jobbet räknar milen, täckningen och kostnaden", () => {
   const pris = kalla.slice(kalla.indexOf("// ===== PRISLOGIK BÖRJAR"), kalla.indexOf("// ===== PRISLOGIK SLUTAR"));
   const [rakna, mil] = new Function(pris + klipp("  function evPlatsRakna(") + "\n return [evPlatsRakna, verkligaMil];")();
