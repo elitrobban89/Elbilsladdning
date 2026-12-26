@@ -5887,6 +5887,8 @@
     var msgs = document.getElementById("ev-chat-messages");
     if (!msgs) return;
     var outer = document.createElement("div");
+    outer.className = "ev-chat-svar";
+    outer.innerHTML = evChattAnsikte();
     var bubble = document.createElement("div");
     bubble.className = "ev-chat-bubble bot";
     bubble.innerHTML =
@@ -5992,6 +5994,73 @@
     })();
   }
 
+  /**
+   * El-gubben. Samma figur i knappen, i chattens huvud och vid varje svar. Färgerna ligger i <defs>, och
+   * de slutar gälla om en annan kopia med samma id döljs. Därför får varje plats sitt eget id.
+   * @param huvud true ger bara huvudet, för de små runda bilderna
+   */
+  function evGubbe(id, huvud) {
+    return `<svg viewBox="${huvud ? "9 -1 26 25" : "0 0 44 52"}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- EL-GUBBEN (2026-09-29): egen figur, pärlvita rullar som en laddkabel i ringar,
+           laddkontakt som antenn och batterimärke på bröstet. Ritad helt i SVG — de gamla
+           gnistorna var emoji i <text>, som renderades olika i varje webbläsare. -->
+      <defs>
+        <radialGradient id="${id}Huvud" cx="36%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e3ecfb"/><stop offset="100%" stop-color="#b9cbee"/></radialGradient>
+        <radialGradient id="${id}Rulle" cx="38%" cy="28%" r="80%"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#dbe6f8"/><stop offset="100%" stop-color="#9fb6e3"/></radialGradient>
+        <linearGradient id="${id}Skugga" x1="0" y1="0" x2="0" y2="1"><stop offset="45%" stop-color="#1e3a8a" stop-opacity="0"/><stop offset="100%" stop-color="#1e3a8a" stop-opacity=".32"/></linearGradient>
+        <radialGradient id="${id}Golv" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity=".45"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${id}Batteri" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#16a34a"/></linearGradient>
+      </defs>
+      <!-- 3D: skugga på golvet under figuren -->
+      <ellipse cx="22" cy="50.2" rx="9" ry="1.6" fill="url(#${id}Golv)"/>
+      <!-- laddkontakten på huvudet: två stift och en liten glödande topp -->
+      <rect x="19.2" y="0.6" width="1.5" height="3.2" rx=".6" fill="#94a3b8"/>
+      <rect x="23.3" y="0.6" width="1.5" height="3.2" rx=".6" fill="#94a3b8"/>
+      <rect x="17.8" y="3.2" width="8.4" height="3.4" rx="1.4" fill="#1e3a8a"/>
+      <circle class="ev-bot-antenna" cx="22" cy="4.9" r="1" fill="#4ade80"/>
+      <!-- huvud -->
+      <ellipse cx="22" cy="13.5" rx="10.5" ry="8.6" fill="url(#${id}Huvud)" stroke="#7f9bd0" stroke-width=".8"/>
+      <ellipse cx="22" cy="13.5" rx="10.5" ry="8.6" fill="url(#${id}Skugga)"/>
+      <ellipse cx="17.4" cy="8.6" rx="3.6" ry="1.7" fill="#fff" opacity=".9" transform="rotate(-18 17.4 8.6)"/>
+      <!-- ögon, glans och rosiga kinder -->
+      <ellipse class="ev-bot-eye" cx="18.2" cy="13" rx="2.1" ry="2.5" fill="#0f1f4d"/>
+      <ellipse class="ev-bot-eye" cx="25.8" cy="13" rx="2.1" ry="2.5" fill="#0f1f4d"/>
+      <circle cx="18.9" cy="12.1" r=".8" fill="#fff"/>
+      <circle cx="26.5" cy="12.1" r=".8" fill="#fff"/>
+      <ellipse cx="14.6" cy="16.4" rx="1.8" ry="1.1" fill="#fda4af" opacity=".75"/>
+      <ellipse cx="29.4" cy="16.4" rx="1.8" ry="1.1" fill="#fda4af" opacity=".75"/>
+      <path d="M18.8 17.2 Q22 20 25.2 17.2" stroke="#1e3a8a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      ${huvud ? "" : `<!-- kroppen: tre rullar, smalare nedåt -->
+      <ellipse cx="22" cy="43.6" rx="8.6" ry="5.2" fill="url(#${id}Rulle)" stroke="#7f9bd0" stroke-width=".7"/>
+      <ellipse cx="22" cy="43.6" rx="8.6" ry="5.2" fill="url(#${id}Skugga)"/>
+      <ellipse cx="18.7" cy="41.0" rx="2.9" ry="1.0" fill="#fff" opacity=".85"/>
+      <ellipse cx="22" cy="36.6" rx="10.6" ry="5.8" fill="url(#${id}Rulle)" stroke="#7f9bd0" stroke-width=".7"/>
+      <ellipse cx="22" cy="36.6" rx="10.6" ry="5.8" fill="url(#${id}Skugga)"/>
+      <ellipse cx="18.0" cy="33.7" rx="3.6" ry="1.2" fill="#fff" opacity=".85"/>
+      <ellipse cx="22" cy="28.8" rx="12" ry="6.3" fill="url(#${id}Rulle)" stroke="#7f9bd0" stroke-width=".7"/>
+      <ellipse cx="22" cy="28.8" rx="12" ry="6.3" fill="url(#${id}Skugga)"/>
+      <ellipse cx="17.4" cy="25.7" rx="4.1" ry="1.3" fill="#fff" opacity=".85"/>
+      <!-- vänster arm vilar, höger arm vinkar -->
+      <ellipse cx="9.2" cy="32" rx="3.9" ry="6.2" fill="url(#${id}Rulle)" stroke="#7f9bd0" stroke-width=".7" transform="rotate(18 9.2 32)"/>
+      <ellipse cx="9.2" cy="32" rx="3.9" ry="6.2" fill="url(#${id}Skugga)" transform="rotate(18 9.2 32)"/>
+      <ellipse cx="7.7" cy="28.9" rx="1.3" ry="1.2" fill="#fff" opacity=".85" transform="rotate(18 9.2 32)"/>
+      <g class="ev-bot-arm">
+      <ellipse cx="35.4" cy="23.4" rx="3.7" ry="6.2" fill="url(#${id}Rulle)" stroke="#7f9bd0" stroke-width=".7" transform="rotate(-32 35.4 23.4)"/>
+      <ellipse cx="35.4" cy="23.4" rx="3.7" ry="6.2" fill="url(#${id}Skugga)" transform="rotate(-32 35.4 23.4)"/>
+      <ellipse cx="34.0" cy="20.3" rx="1.3" ry="1.2" fill="#fff" opacity=".85" transform="rotate(-32 35.4 23.4)"/>
+      <!-- gnista vid den vinkande handen -->
+      <path d="M40.2 13.6 L38.4 17.4 L40.4 17 L39.2 20.6 L42.4 15.8 L40.3 16.2 Z" fill="#facc15" stroke="#ca8a04" stroke-width=".4" stroke-linejoin="round"/>
+      </g>
+      <!-- batterimärket på bröstet -->
+      <rect x="17.4" y="25.2" width="9.2" height="7" rx="1.6" fill="url(#${id}Batteri)" stroke="#15803d" stroke-width=".6"/>
+      <rect x="26.6" y="27.4" width="1.3" height="2.6" rx=".4" fill="#15803d"/>
+      <path d="M22.8 26.2 L20.2 29.4 L22 29.4 L21 31.4 L23.9 28 L22.1 28 Z" fill="#fef9c3"/>`}
+    </svg>`;
+  }
+
+  let evAnsiktsNr = 0;
+  function evChattAnsikte() { return '<span class="ev-chat-ansikte">' + evGubbe("evGubbeSvar" + (++evAnsiktsNr), true) + '</span>'; }
+
   function initChat() {
     const style = document.createElement("style");
     style.textContent = `
@@ -5999,15 +6068,17 @@
         position:fixed;bottom:24px;right:24px;z-index:9999;
         display:flex;flex-direction:column;align-items:center;gap:6px;
       }
+      .ev-chat-fab-wrap,.ev-chat-panel,.ev-chat-panel button,.ev-chat-panel input{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
       .ev-chat-fab-label {
-        background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.35);
-        color:#fbbf24;font-size:11px;font-weight:700;padding:3px 10px;
-        border-radius:20px;white-space:nowrap;letter-spacing:0.04em;
+        background:linear-gradient(180deg,#14306b,#0a1a3f);border:1px solid rgba(110,231,183,.6);
+        color:#eafff5;font-size:12px;font-weight:700;padding:4px 12px;margin-bottom:10px;
+        border-radius:20px;white-space:nowrap;box-shadow:0 4px 14px rgba(3,10,30,.45);
         animation:ev-label-pulse 3s ease-in-out infinite;
       }
+      body.ev-chat-open .ev-chat-fab-label{display:none;}
       @keyframes ev-label-pulse {
-        0%,100%{opacity:.7;transform:translateY(0)}
-        50%{opacity:1;transform:translateY(-2px)}
+        0%,100%{transform:translateY(0)}
+        50%{transform:translateY(-3px)}
       }
       .ev-chat-fab-ring {
         position:relative;display:flex;align-items:center;justify-content:center;
@@ -6018,42 +6089,45 @@
       .ev-chat-fab-ring{animation:ev-gubbe-svav 3.4s ease-in-out infinite;will-change:transform;}
       @keyframes ev-gubbe-svav{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
       @media (prefers-reduced-motion:reduce){.ev-chat-fab-ring{animation:none;}}
-      .ev-chat-spark {
-        position:absolute;font-size:14px;line-height:1;pointer-events:none;
-        animation:ev-spark 2.4s ease-in-out infinite;
-      }
-      .ev-chat-spark:nth-child(1){top:-18px;left:50%;transform:translateX(-50%);animation-delay:0s;}
-      .ev-chat-spark:nth-child(2){top:18px;left:-20px;animation-delay:.8s;}
-      .ev-chat-spark:nth-child(3){top:18px;right:-20px;animation-delay:1.6s;}
-      @keyframes ev-spark {
-        0%,100%{opacity:.3;transform:scale(.8) translateY(0);}
-        50%{opacity:1;transform:scale(1.2) translateY(-4px);}
-      }
+      /* Laddringen: ett ljus i grönt, cyan och blått som går runt klotet. Masken gör den till en ring. */
+      .ev-chat-laddring{position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:0;
+        background:conic-gradient(from 0deg,rgba(52,211,153,0) 0 18%,#34d399 42%,#22d3ee 62%,#60a5fa 80%,#fff 97%,rgba(255,255,255,0) 100%);
+        -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+        animation:ev-laddring 3.6s linear infinite;}
+      @keyframes ev-laddring{to{transform:rotate(360deg);}}
       .ev-chat-fab {
-        width:56px;height:56px;border-radius:18px;
-        background:linear-gradient(145deg,#1e3a8a,#2563eb);
-        border:none;cursor:pointer;
-        box-shadow:0 4px 16px rgba(29,78,216,.55);
+        width:68px;height:68px;border-radius:50%;padding:0;
+        background:radial-gradient(circle at 32% 24%,#7dd3fc 0%,#2f7bf0 26%,#1b3fae 56%,#0a1846 100%);
+        border:0;cursor:pointer;
+        box-shadow:0 10px 24px rgba(10,30,90,.55),inset 0 -8px 14px rgba(3,9,34,.6),inset 0 3px 6px rgba(255,255,255,.45);
         display:flex;align-items:center;justify-content:center;
-        transition:transform .15s,box-shadow .15s;
+        transition:transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .18s;
         /* Ligger OVANFOR halon och ringarna nedan. Utan egen z-index maler de
            positionerade lagren over knappen och roboten bleks bort. */
         position:relative;z-index:1;
       }
+      .ev-chat-fab svg{width:54px;height:64px;margin-top:-14px;flex:none;}
+      .ev-chat-fab:focus-visible{outline:3px solid #fde68a;outline-offset:6px;}
+      /* Gubben vinkar en stund, vilar och blinkar */
+      .ev-bot-arm{transform-box:view-box;transform-origin:32px 28px;animation:ev-bot-vink 5.5s ease-in-out infinite;}
+      @keyframes ev-bot-vink{0%,40%,100%{transform:rotate(0);}6%,20%,33%{transform:rotate(13deg);}13%,27%{transform:rotate(-9deg);}}
+      .ev-bot-eye{animation:ev-bot-blink 4.6s linear infinite;}
+      @keyframes ev-bot-blink{0%,94%,100%{transform:scaleY(1);}97%{transform:scaleY(.1);}}
+      .ev-chat-svar .ev-bot-eye{animation:none;}
+      @media (prefers-reduced-motion:reduce){.ev-chat-laddring,.ev-bot-arm,.ev-bot-eye,.ev-chat-fab-label,.ev-chat-panel .ev-chat-header-online,.ev-chat-panel .ev-chat-typing span{animation:none;}}
       /* 3D-illusionen: figuren vrider sig långsamt i perspektiv. Djupet i själva bilden
          kommer från glans och skuggning i SVG:n; vridningen gör att det läser som en kropp. */
       .ev-chat-fab{perspective:140px;}
       .ev-chat-fab svg{transform-origin:50% 60%;filter:drop-shadow(0 2px 1.5px rgba(8,20,60,.45)) drop-shadow(0 0 6px rgba(147,197,253,.35));animation:ev-gubbe-3d 6s ease-in-out infinite;}
       @keyframes ev-gubbe-3d{0%,100%{transform:rotateY(-16deg) rotateX(4deg);}50%{transform:rotateY(16deg) rotateX(-2deg) translateY(-1px);}}
       @media (prefers-reduced-motion:reduce){.ev-chat-fab svg{animation:none;}}
-      .ev-chat-fab:hover{transform:scale(1.1);box-shadow:0 6px 22px rgba(29,78,216,.7);}
+      .ev-chat-fab:hover{transform:scale(1.08);}.ev-chat-fab:active{transform:scale(.95);}
 
       /* ── Chatboten vaknar ────────────────────────────────────────────────
          Uppvakningen spelas EN gang nar sidan landat i appen (se vackChatboten).
          Halon fortsatter sedan andas tills chatten oppnats — hela poangen ar att
          hornet ska dra blicken till sig, inte att blinka till och forsvinna.
-         Halon och ringarna ligger SIST i .ev-chat-fab-ring med flit: gnistorna
-         adresseras med :nth-child(1..3) och hade tappat sina platser annars. */
+         Vagorna ar de enda <span class="ev-chat-wave"> i ringen och far sin fordrojning av en egen klass. */
       .ev-chat-halo {
         position:absolute;inset:-12px;border-radius:50%;pointer-events:none;z-index:0;
         background:radial-gradient(circle,rgba(59,130,246,.5) 0%,rgba(34,197,94,.18) 52%,transparent 72%);
@@ -6065,12 +6139,12 @@
         50%{transform:scale(1.14);opacity:1;}
       }
       .ev-chat-wave {
-        position:absolute;inset:0;border-radius:18px;pointer-events:none;z-index:0;
+        position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:0;
         border:2px solid rgba(96,165,250,.7);opacity:0;
       }
       .ev-chat-fab-wrap.ev-vaknar .ev-chat-wave{animation:ev-wave 1.5s cubic-bezier(.2,.7,.3,1);}
-      .ev-chat-fab-wrap.ev-vaknar .ev-chat-wave:nth-of-type(2){animation-delay:.38s;border-color:rgba(74,222,128,.6);}
-      .ev-chat-fab-wrap.ev-vaknar .ev-chat-wave:nth-of-type(3){animation-delay:.76s;border-color:rgba(251,191,36,.55);}
+      .ev-chat-fab-wrap.ev-vaknar .ev-chat-wave.tva{animation-delay:.38s;border-color:rgba(74,222,128,.6);}
+      .ev-chat-fab-wrap.ev-vaknar .ev-chat-wave.tre{animation-delay:.76s;border-color:rgba(251,191,36,.55);}
       @keyframes ev-wave {
         0%{transform:scale(.72);opacity:.95;}
         65%{opacity:.25;}
@@ -6107,7 +6181,7 @@
       /* Halsningen. Pekhandelser slacks med flit: bubblan ska aldrig sta i vagen for
          knappen den pekar pa. */
       .ev-chat-hej {
-        position:absolute;right:70px;bottom:4px;z-index:1;
+        position:absolute;right:86px;bottom:10px;z-index:1;
         /* width:max-content KRAVS. Bubblan ar absolut placerad i .ev-chat-fab-wrap, som ar
            lika smal som knappen (~56 px) — utan egen bredd far den "shrink-to-fit" mot en
            yta som redan ar negativ efter right:70px, och raderar ut sig till en enda
@@ -6115,7 +6189,7 @@
         width:max-content;max-width:min(230px,calc(100vw - 120px));
         background:linear-gradient(145deg,rgba(17,40,110,.96),rgba(29,78,216,.92));
         border:1px solid rgba(147,197,253,.38);border-radius:15px 15px 4px 15px;
-        color:#eaf2ff;font-size:12px;font-weight:600;line-height:1.35;
+        color:#eaf2ff;font-size:13px;font-weight:600;line-height:1.4;
         padding:9px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);
         pointer-events:none;opacity:0;transform:translateX(12px) scale(.9);
         transform-origin:100% 100%;transition:opacity .32s ease,transform .32s cubic-bezier(.22,1,.36,1);
@@ -6129,16 +6203,14 @@
         .ev-chat-fab-wrap.ev-lockar .ev-chat-halo{opacity:.75;}
       }
       .ev-chat-panel {
-        position:fixed;bottom:92px;right:24px;z-index:9998;
-        width:390px;
-        max-height:min(560px, calc(100vh - 130px));
-        max-height:min(560px, calc(100dvh - 130px));
-        background:rgba(5,10,24,0.82);
-        backdrop-filter:blur(32px) saturate(1.4);-webkit-backdrop-filter:blur(32px) saturate(1.4);
+        position:fixed;bottom:116px;right:24px;z-index:9998;
+        width:400px;
+        max-height:min(620px, calc(100vh - 150px));
+        max-height:min(620px, calc(100dvh - 150px));
+        background:#070f26;
         border:1px solid rgba(147,197,253,0.22);border-radius:22px;
         box-shadow:0 12px 60px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,0.05) inset,0 1px 0 rgba(147,197,253,0.12) inset;
         display:none;flex-direction:column;overflow:hidden;
-        font-family:inherit;
         animation:ev-panel-in .2s cubic-bezier(.22,1,.36,1);
       }
       /* Oppet/stangt bor i en klass pa body, inte i panelens inline style.
@@ -6158,7 +6230,7 @@
         animation:ev-chat-header-skift 16s ease-in-out infinite alternate;
         backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
         border-bottom:1px solid rgba(147,197,253,0.18);
-        color:#fff;padding:14px 16px 13px;
+        color:#fff;padding:12px 14px;
         display:flex;align-items:center;justify-content:space-between;
         flex-shrink:0;gap:8px;
       }
@@ -6171,76 +6243,66 @@
           animation:none;background-position:50% 50%;
         }
       }
-      .ev-chat-header-title { display:flex;flex-direction:column;gap:1px; }
-      .ev-chat-header-name { font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px; }
+      .ev-chat-header-title { display:flex;align-items:center;gap:11px;min-width:0; }
+      .ev-chat-header-name { font-weight:800;font-size:16px;line-height:1.25; }
+      /* Gubbens huvud i ett litet klot, i huvudet och vid varje svar */
+      .ev-chat-ansikte{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;
+        background:radial-gradient(circle at 32% 24%,#7dd3fc,#2563eb 42%,#0a1846);box-shadow:0 0 0 2px rgba(110,231,183,.75),0 0 16px rgba(52,211,153,.45);}
+      .ev-chat-ansikte svg{width:34px;height:32px;}
       .ev-chat-header-online {
         width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;
         box-shadow:0 0 6px rgba(34,197,94,0.8);
         animation:ev-pulse-green 2s ease-in-out infinite;
       }
       @keyframes ev-pulse-green{0%,100%{box-shadow:0 0 6px rgba(34,197,94,0.8)}50%{box-shadow:0 0 12px rgba(34,197,94,1)}}
-      .ev-chat-header-sub { font-size:10px;font-weight:500;color:rgba(147,197,253,0.65);letter-spacing:.04em; }
+      .ev-chat-header-sub { display:flex;align-items:center;gap:6px;margin-top:2px;font-size:12px;font-weight:500;color:#cfe3ff;white-space:nowrap; }
       .ev-chat-header-actions { display:flex;align-items:center;gap:6px; }
-      .ev-chat-header-clear {
-        background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);
-        color:rgba(255,255,255,0.7);font-size:11px;font-weight:600;padding:4px 10px;
-        border-radius:20px;cursor:pointer;transition:all .15s;white-space:nowrap;
+      .ev-chat-header-actions button {
+        display:flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;line-height:0;cursor:pointer;
+        border-radius:50%;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);transition:background .15s;
       }
-      .ev-chat-header-clear:hover { background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.28); }
-      .ev-chat-header-close {
-        background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);
-        color:rgba(255,255,255,0.7);font-size:15px;width:26px;height:26px;
-        border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
-        padding:0;line-height:1;transition:all .12s;
-      }
-      .ev-chat-header-close:hover { background:rgba(255,255,255,0.18);color:#fff; }
-      .ev-chat-header-expand {
-        background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);
-        color:rgba(255,255,255,0.7);width:26px;height:26px;
-        border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
-        padding:0;line-height:0;transition:all .12s;
-      }
-      .ev-chat-header-expand:hover { background:rgba(255,255,255,0.18);color:#fff; }
+      .ev-chat-header-actions button:hover { background:rgba(255,255,255,.24); }
+      .ev-chat-panel button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}
       .ev-chat-header-expand svg { display:block;transition:transform .18s; }
       body.ev-chat-max .ev-chat-header-expand svg { transform:rotate(180deg); }
-      /* Panelens kropp var nastan svart medan ribban ovanfor skiftade — nu bar samtalsytan
-         SAMMA vandrande band, fast morkare (alfa .5-.8 mot ribbans .84-.96) sa att bubblorna
-         och deras text behaller kontrasten. Bandet ligger pa MESSAGES och inte pa .ev-chat-panel
-         med flit: panelen har backdrop-filter, och en animerad background-position pa ett
-         element med backdrop-filter tvingar om-filtrering av hela bakgrunden varje bildruta
-         och svalter renderaren (samma fella som glasspeglingen i vader-appen). */
+      /* Samtalet ligger i samma rymd som amneskartan: nebulosor i gront och lila och stilla stjarnor. */
       .ev-chat-messages {
-        flex:1;overflow-y:auto;padding:16px 13px;
-        display:flex;flex-direction:column;gap:11px;
+        flex:1;overflow-y:auto;padding:16px 14px;
+        display:flex;flex-direction:column;gap:14px;
         min-height:0;
-        background:linear-gradient(110deg,
-          rgba(6,14,36,0.88) 0%,rgba(14,33,88,0.8) 22%,rgba(23,62,170,0.6) 44%,
-          rgba(12,92,115,0.55) 64%,rgba(6,80,60,0.6) 82%,rgba(14,33,88,0.8) 100%);
-        background-size:220% 100%;
-        animation:ev-chat-header-skift 16s ease-in-out infinite alternate;
+        background:
+          radial-gradient(1.3px 1.3px at 24px 38px,#fff,transparent),radial-gradient(1px 1px at 96px 92px,#cfe3ff,transparent),
+          radial-gradient(1.4px 1.4px at 148px 22px,#fff,transparent),radial-gradient(1px 1px at 58px 136px,#a7f3d0,transparent),
+          radial-gradient(70% 55% at 100% 0,rgba(124,58,237,.42),transparent),radial-gradient(75% 55% at 0 100%,rgba(16,150,120,.36),transparent),#0a1433;
+        background-size:180px 160px,180px 160px,180px 160px,180px 160px,auto,auto,auto;
       }
+      .ev-chat-messages>div{display:grid;grid-template-columns:minmax(0,1fr);animation:ev-chat-in .3s cubic-bezier(.2,.9,.3,1.2) backwards;}
+      @keyframes ev-chat-in{from{opacity:0;transform:translateY(10px);}}
+      /* Gubben star till vanster om sitt svar; det som hor till svaret ligger under bubblan */
+      .ev-chat-messages>.ev-chat-svar{grid-template-columns:30px minmax(0,1fr);column-gap:9px;align-items:start;}
+      .ev-chat-svar>*{grid-column:2;justify-self:start;}
+      .ev-chat-svar>.ev-chat-ansikte{grid-column:1;width:30px;height:30px;box-shadow:0 0 0 1.5px rgba(110,231,183,.7);}.ev-chat-svar>.ev-chat-ansikte svg{width:23px;height:22px;}
+      @media (prefers-reduced-motion:reduce){.ev-chat-messages>div{animation:none;}}
       .ev-chat-messages::-webkit-scrollbar { width:3px; }
       .ev-chat-messages::-webkit-scrollbar-track { background:transparent; }
       .ev-chat-messages::-webkit-scrollbar-thumb { background:rgba(147,197,253,0.2);border-radius:3px; }
       .ev-chat-bubble {
-        max-width:84%;padding:10px 14px;border-radius:16px;
-        font-size:13px;line-height:1.65;word-break:break-word;
+        max-width:100%;box-sizing:border-box;padding:11px 14px;border-radius:18px;
+        font-size:14.5px;line-height:1.55;overflow-wrap:anywhere;
       }
       .ev-chat-bubble.bot {
-        background:rgba(10,18,40,0.75);
-        backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-        border:1px solid rgba(147,197,253,0.14);
-        border-radius:4px 16px 16px 16px;align-self:flex-start;color:#dde8ff;
-        box-shadow:0 2px 12px rgba(0,0,0,.25);
+        background:linear-gradient(160deg,rgba(34,58,118,.96),rgba(17,30,70,.96));
+        border:1px solid rgba(147,197,253,.28);
+        border-radius:5px 18px 18px 18px;color:#eef4ff;
+        box-shadow:0 6px 16px rgba(2,6,22,.4),inset 0 1px 0 rgba(255,255,255,.1);
       }
-      .ev-chat-bubble.bot strong { color:#93c5fd; }
+      .ev-chat-bubble.bot strong { color:#a7f3d0; }
       .ev-chat-bubble.bot ul { margin:6px 0 2px 16px;padding:0;display:flex;flex-direction:column;gap:3px; }
       .ev-chat-bubble.bot li { list-style:disc; }
       .ev-chat-bubble.user {
-        background:linear-gradient(135deg,#1d4ed8,#3b82f6);
-        border:none;
-        color:#fff;border-radius:16px 16px 4px 16px;align-self:flex-end;
-        box-shadow:0 3px 14px rgba(59,130,246,0.4);
+        justify-self:end;max-width:84%;color:#fff;border-radius:18px 18px 5px 18px;
+        background:linear-gradient(135deg,#1d4ed8,#0e7490);
+        box-shadow:0 6px 16px rgba(14,80,160,.45),inset 0 1px 0 rgba(255,255,255,.25);
       }
       .ev-chat-tabell { overflow-x:auto;margin:8px 0;-webkit-overflow-scrolling:touch; }
       .ev-chat-tabell table { border-collapse:collapse;width:100%;font-size:.92em; }
@@ -6248,13 +6310,8 @@
       .ev-chat-tabell th { color:#93c5fd;font-weight:700; }
       .ev-chat-tabell tbody tr:last-child td { border-bottom:none; }
       .ev-chat-quick {
-        padding:10px 13px 6px;display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;
-        border-top:1px solid rgba(147,197,253,0.1);
-        background:linear-gradient(110deg,
-          rgba(5,11,28,0.9) 0%,rgba(12,28,76,0.84) 22%,rgba(20,54,148,0.66) 44%,
-          rgba(10,80,100,0.6) 64%,rgba(5,70,52,0.64) 82%,rgba(12,28,76,0.84) 100%);
-        background-size:220% 100%;
-        animation:ev-chat-header-skift 16s ease-in-out infinite alternate;
+        padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;
+        border-top:1px solid rgba(147,197,253,.16);background:#0a1433;
       }
       /* JS-styrt lage: satts nar samtalet borjat sa att snabbknapparna forsvinner.
          Egen klass i stallet for inline display, annars kan CSS-reglerna nedan
@@ -6265,18 +6322,18 @@
          bricka. Fyra likadana bla piller sa ingenting om vad de ledde till. */
       .ev-chat-quick-btn {
         --ton:167,139,250;
-        display:inline-flex;align-items:center;gap:6px;
-        background:linear-gradient(145deg,rgba(var(--ton),0.20),rgba(var(--ton),0.09));
-        border:1px solid rgba(var(--ton),0.42);color:#efe9ff;
-        border-radius:20px;padding:6px 13px 6px 7px;font-size:12px;font-weight:600;
+        display:flex;align-items:center;gap:9px;min-height:46px;
+        background:linear-gradient(145deg,rgba(var(--ton),0.30),rgba(var(--ton),0.10));
+        border:1px solid rgba(var(--ton),0.5);color:#fff;
+        border-radius:14px;padding:6px 10px 6px 8px;font-size:13.5px;font-weight:700;
         cursor:pointer;white-space:nowrap;letter-spacing:.1px;
-        box-shadow:0 2px 10px -6px rgba(var(--ton),0.9);
+        box-shadow:0 3px 0 rgba(3,8,26,.7),inset 0 1px 0 rgba(255,255,255,.12);
         transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease,background .15s ease;
       }
       .ev-chat-quick-btn .ev-chat-quick-ik {
         display:inline-flex;align-items:center;justify-content:center;
-        width:20px;height:20px;border-radius:50%;flex-shrink:0;font-size:11px;
-        background:rgba(var(--ton),0.26);
+        width:31px;height:31px;border-radius:10px;flex-shrink:0;font-size:17px;
+        background:rgba(var(--ton),0.3);
       }
       .ev-chat-quick-btn:hover {
         background:linear-gradient(145deg,rgba(var(--ton),0.34),rgba(var(--ton),0.16));
@@ -6287,44 +6344,32 @@
       .ev-chat-quick-btn:focus-visible { outline:2px solid rgba(var(--ton),0.9);outline-offset:2px; }
       @media(prefers-reduced-motion:reduce){.ev-chat-quick-btn{transition:none;}
         .ev-chat-quick-btn:hover{transform:none;}}
-      /* Demoraden och brasklappen har ingen egen bakgrund i markupen och lyste igenom som
-         morka band mellan de skiftande raderna — de far samma botten sa panelen hanger ihop. */
-      .ev-chat-demobar,.ev-chat-disclaimer {
-        background:linear-gradient(110deg,
-          rgba(4,10,26,0.92) 0%,rgba(10,26,70,0.86) 22%,rgba(18,50,140,0.62) 44%,
-          rgba(9,76,96,0.56) 64%,rgba(5,66,50,0.6) 82%,rgba(10,26,70,0.86) 100%);
-        background-size:220% 100%;
-        animation:ev-chat-header-skift 16s ease-in-out infinite alternate;
-      }
+      .ev-chat-demobar,.ev-chat-disclaimer,.ev-chat-input-row{background:#081029;flex-shrink:0;}
       .ev-chat-input-row {
-        display:flex;gap:8px;padding:10px 13px 11px;
-        border-top:1px solid rgba(147,197,253,0.1);
-        flex-shrink:0;
-        background:linear-gradient(110deg,
-          rgba(4,10,26,0.92) 0%,rgba(10,26,70,0.86) 22%,rgba(18,50,140,0.66) 44%,
-          rgba(9,76,96,0.6) 64%,rgba(5,66,50,0.64) 82%,rgba(10,26,70,0.86) 100%);
-        background-size:220% 100%;
-        animation:ev-chat-header-skift 16s ease-in-out infinite alternate;
+        display:flex;gap:9px;padding:11px 14px 9px;flex-shrink:0;
+        border-top:1px solid rgba(147,197,253,.16);
       }
       .ev-chat-input {
-        flex:1;border:1.5px solid rgba(147,197,253,0.18);border-radius:22px;
-        padding:9px 15px;font-size:13px;outline:none;
-        background:rgba(10,18,40,0.7);color:#f0f4ff;transition:border-color .15s,box-shadow .15s;
+        flex:1;min-width:0;border:1.5px solid rgba(147,197,253,.42);border-radius:23px;
+        padding:10px 17px;font-size:16px;outline:none;
+        background:#101c40;color:#fff;transition:border-color .15s,box-shadow .15s;
       }
-      .ev-chat-input::placeholder { color:rgba(200,215,255,0.3); }
-      .ev-chat-input:focus { border-color:rgba(147,197,253,0.55);box-shadow:0 0 0 3px rgba(59,130,246,0.15); }
+      .ev-chat-input::placeholder { color:#a3b6dc;opacity:1; }
+      .ev-chat-input:focus { border-color:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.22); }
       .ev-chat-send {
-        width:40px;height:40px;border-radius:50%;
-        background:linear-gradient(135deg,#1d4ed8,#3b82f6);
+        width:46px;height:46px;padding:0;border-radius:50%;
+        background:linear-gradient(145deg,#10b981,#0891b2 55%,#2563eb);
         color:#fff;border:none;cursor:pointer;
         font-size:16px;display:flex;align-items:center;justify-content:center;
         flex-shrink:0;transition:all .15s;
-        box-shadow:0 2px 12px rgba(59,130,246,0.45);
+        box-shadow:0 4px 14px rgba(16,150,170,.5),inset 0 1px 0 rgba(255,255,255,.35);
       }
-      .ev-chat-send:hover { background:linear-gradient(135deg,#2563eb,#60a5fa);box-shadow:0 4px 18px rgba(59,130,246,0.6);transform:scale(1.06); }
+      .ev-chat-send:hover { filter:brightness(1.12);transform:scale(1.06); }
+      .ev-chat-foljd{min-height:36px;padding:6px 13px;font-size:13px;font-weight:600;text-align:left;color:#d1fae5;cursor:pointer;border-radius:18px;background:rgba(16,150,120,.24);border:1px solid rgba(110,231,183,.5);transition:background .15s;}
+      .ev-chat-foljd:hover{background:rgba(16,150,120,.45);}
       .ev-chat-typing { display:flex;gap:4px;align-items:center;padding:4px 0; }
       .ev-chat-typing span {
-        width:7px;height:7px;border-radius:50%;background:rgba(147,197,253,0.45);
+        width:8px;height:8px;border-radius:50%;background:#6ee7b7;
         animation:ev-bounce .9s infinite;display:inline-block;
       }
       .ev-chat-typing span:nth-child(2) { animation-delay:.15s; }
@@ -6333,41 +6378,40 @@
       .ev-chat-cursor{display:inline-block;width:2px;height:13px;background:#93c5fd;margin-left:2px;border-radius:1px;animation:ev-cursor-blink .55s steps(1) infinite;vertical-align:middle;}
       @keyframes ev-cursor-blink{0%,100%{opacity:1}50%{opacity:0}}
       .ev-chat-feedback{display:flex;gap:6px;margin-top:6px;padding-left:2px;align-items:center;}
-      .ev-chat-thumb{background:none;border:1px solid rgba(147,197,253,0.16);color:rgba(147,197,253,0.35);font-size:12px;padding:2px 8px;border-radius:10px;cursor:pointer;transition:all .15s;line-height:1.5;}
+      .ev-chat-thumb{background:none;border:1px solid rgba(147,197,253,.35);color:#cfe0fb;font-size:14px;min-height:32px;padding:2px 11px;border-radius:99px;cursor:pointer;transition:all .15s;line-height:1.5;}
       .ev-chat-thumb:hover{border-color:rgba(147,197,253,0.5);color:#93c5fd;}
       .ev-chat-thumb.voted{border-color:rgba(147,197,253,0.6);color:#93c5fd;background:rgba(147,197,253,0.08);}
-      .ev-chat-retry{background:none;border:1px solid rgba(239,68,68,0.3);color:rgba(239,68,68,0.65);font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px;cursor:pointer;margin-top:7px;display:inline-block;transition:all .15s;}
+      .ev-chat-retry{background:none;border:1px solid rgba(252,165,165,.6);color:#fecaca;font-size:13px;min-height:36px;font-weight:600;padding:4px 11px;border-radius:20px;cursor:pointer;margin-top:7px;display:inline-block;transition:all .15s;}
       .ev-chat-retry:hover{border-color:rgba(239,68,68,0.6);color:#ef4444;}
       @media(max-width:640px){
         /* Panelen ska vara ett kort i underkanten — inte ta over hela skarmen */
         .ev-chat-panel{
-          width:auto;left:10px;right:10px;bottom:88px;border-radius:18px;
-          max-height:min(440px, 58vh);
-          max-height:min(440px, 58dvh);
+          width:auto;left:10px;right:10px;bottom:92px;border-radius:20px;
+          max-height:min(500px, 66vh);
+          max-height:min(500px, 66dvh);
         }
         .ev-chat-fab-wrap{right:12px;bottom:12px;gap:4px;}
         /* Bredvid knappen finns ingen plats kvar pa en telefon — halsningen far
            lagga sig ovanfor i stallet, med hela skarmbredden minus marginalerna. */
-        .ev-chat-hej{right:0;bottom:62px;max-width:calc(100vw - 36px);white-space:normal;
+        .ev-chat-hej{right:0;bottom:112px;max-width:calc(100vw - 36px);white-space:normal;
           border-radius:15px 15px 15px 4px;transform:translateY(10px) scale(.92);transform-origin:100% 0;}
-        .ev-chat-wave{border-radius:15px;}
-        .ev-chat-fab{width:48px;height:48px;border-radius:15px;}
-        .ev-chat-fab svg{width:29px;height:34px;}
-        .ev-chat-fab-label{font-size:10px;padding:2px 8px;}
-        .ev-chat-spark{font-size:12px;}
-        .ev-chat-spark:nth-child(2){top:15px;left:-16px;}
-        .ev-chat-spark:nth-child(3){top:15px;right:-16px;}
-        .ev-chat-header{padding:11px 12px 10px;}
-        .ev-chat-header-name{font-size:13px;}
-        .ev-chat-messages{padding:12px 10px;gap:9px;}
-        .ev-chat-bubble{max-width:90%;padding:9px 12px;}
-        .ev-chat-quick{padding:8px 10px 4px;gap:6px;}
-        .ev-chat-quick-btn{font-size:11px;padding:4px 11px 4px 6px;}
-        .ev-chat-input-row{padding:8px 10px 9px;}
+        .ev-chat-fab{width:58px;height:58px;}
+        .ev-chat-fab svg{width:46px;height:54px;margin-top:-12px;}
+        .ev-chat-fab-label{font-size:11.5px;padding:3px 10px;}
+        .ev-chat-header{padding:9px 11px;}
+        .ev-chat-header .ev-chat-ansikte{width:38px;height:38px;}.ev-chat-header .ev-chat-ansikte svg{width:29px;height:27px;}
+        .ev-chat-header-name{font-size:15px;}
+        .ev-chat-messages{padding:13px 11px;gap:12px;}
+        .ev-chat-quick{padding:9px 11px;gap:7px;}
+        .ev-chat-quick-btn{min-height:44px;font-size:13px;}
+        .ev-chat-input-row{padding:9px 11px 8px;}
       }
       /* Liggande mobil: nastan ingen hojd kvar — hall panelen riktigt lag */
       @media(max-width:900px) and (max-height:480px){
-        .ev-chat-panel{bottom:72px;max-height:min(300px, 70vh);max-height:min(300px, 70dvh);}
+        .ev-chat-panel{left:auto;right:84px;bottom:8px;width:min(520px, calc(100vw - 96px));max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);}
+        .ev-chat-header{padding:5px 11px;}.ev-chat-header .ev-chat-ansikte{width:32px;height:32px;}.ev-chat-header .ev-chat-ansikte svg{width:24px;height:23px;}
+        .ev-chat-demobar{padding:5px 11px !important;}.ev-chat-input-row{padding:6px 11px 4px;}.ev-chat-input{padding:6px 15px;}.ev-chat-send{width:40px;height:40px;}
+        .ev-chat-fab-wrap{right:14px;bottom:12px;}
         .ev-chat-quick{display:none;}
         /* Brasklappen krymps men doljs ALDRIG — snabbknapparna ovan ar en genvag och kan
            tas bort nar hojden tryter, en varning om att svaren kan vara fel kan inte. */
@@ -6375,15 +6419,15 @@
         .ev-chat-fab-label{display:none;}
         /* Liggande telefon: knappen ar redan trang mot panelen, halsningen far stryka pa foten. */
         .ev-chat-hej{display:none;}
-        .ev-chat-fab{width:44px;height:44px;}
-        .ev-chat-fab svg{width:27px;height:31px;}
+        .ev-chat-fab{width:48px;height:48px;}
+        .ev-chat-fab svg{width:36px;height:42px;margin-top:-8px;}
       }
       /* Expanderat lage. Klassen sitter pa body sa att aven .ev-chat-fab-wrap gar att na,
          och sa att specificiteten (0,2,1) slar bade bas- och mediaregler ovan. */
       body.ev-chat-max .ev-chat-panel{
         width:min(560px, calc(100vw - 48px));
         max-height:calc(100vh - 120px);
-        max-height:calc(100dvh - 120px);
+        max-height:calc(100dvh - 150px);
       }
       /* Smal eller lag skarm: expanderat = helskarmsark, FAB:en i vagen doljs */
       @media(max-width:640px),(max-height:480px){
@@ -6392,7 +6436,7 @@
           width:auto;max-height:none;border-radius:16px;
         }
         body.ev-chat-open.ev-chat-max .ev-chat-fab-wrap{display:none;}
-        body.ev-chat-max .ev-chat-quick:not(.ev-chat-quick-off){display:flex;}
+        body.ev-chat-max .ev-chat-quick:not(.ev-chat-quick-off){display:grid;}
       }
     `;
     document.head.appendChild(style);
@@ -6402,86 +6446,32 @@
       <div class="ev-chat-fab-wrap">
         <span class="ev-chat-fab-label">✨ Fråga AI</span>
         <div class="ev-chat-fab-ring">
-          <span class="ev-chat-spark">⚡</span>
-          <span class="ev-chat-spark">⚡</span>
-          <span class="ev-chat-spark">⚡</span>
-        <button class="ev-chat-fab" id="ev-chat-fab" title="Fråga EV-assistenten">
-          <svg viewBox="0 0 44 52" width="36" height="42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <!-- EL-GUBBEN (2026-09-29): egen figur, pärlvita rullar som en laddkabel i ringar,
-                 laddkontakt som antenn och batterimärke på bröstet. Ritad helt i SVG — de gamla
-                 gnistorna var emoji i <text>, som renderades olika i varje webbläsare. -->
-            <defs>
-              <radialGradient id="evGubbeHuvud" cx="36%" cy="30%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e3ecfb"/><stop offset="100%" stop-color="#b9cbee"/></radialGradient>
-              <radialGradient id="evGubbeRulle" cx="38%" cy="28%" r="80%"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#dbe6f8"/><stop offset="100%" stop-color="#9fb6e3"/></radialGradient>
-              <linearGradient id="evGubbeSkugga" x1="0" y1="0" x2="0" y2="1"><stop offset="45%" stop-color="#1e3a8a" stop-opacity="0"/><stop offset="100%" stop-color="#1e3a8a" stop-opacity=".32"/></linearGradient>
-              <radialGradient id="evGubbeGolv" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#000" stop-opacity=".45"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
-              <linearGradient id="evGubbeBatteri" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#16a34a"/></linearGradient>
-            </defs>
-            <!-- 3D: skugga på golvet under figuren -->
-            <ellipse cx="22" cy="50.2" rx="9" ry="1.6" fill="url(#evGubbeGolv)"/>
-            <!-- laddkontakten på huvudet: två stift och en liten glödande topp -->
-            <rect x="19.2" y="0.6" width="1.5" height="3.2" rx=".6" fill="#94a3b8"/>
-            <rect x="23.3" y="0.6" width="1.5" height="3.2" rx=".6" fill="#94a3b8"/>
-            <rect x="17.8" y="3.2" width="8.4" height="3.4" rx="1.4" fill="#1e3a8a"/>
-            <circle class="ev-bot-antenna" cx="22" cy="4.9" r="1" fill="#4ade80"/>
-            <!-- huvud -->
-            <ellipse cx="22" cy="13.5" rx="10.5" ry="8.6" fill="url(#evGubbeHuvud)" stroke="#7f9bd0" stroke-width=".8"/>
-            <ellipse cx="22" cy="13.5" rx="10.5" ry="8.6" fill="url(#evGubbeSkugga)"/>
-            <ellipse cx="17.4" cy="8.6" rx="3.6" ry="1.7" fill="#fff" opacity=".9" transform="rotate(-18 17.4 8.6)"/>
-            <!-- ögon, glans och rosiga kinder -->
-            <ellipse class="ev-bot-eye" cx="18.2" cy="13" rx="2.1" ry="2.5" fill="#0f1f4d"/>
-            <ellipse class="ev-bot-eye" cx="25.8" cy="13" rx="2.1" ry="2.5" fill="#0f1f4d"/>
-            <circle cx="18.9" cy="12.1" r=".8" fill="#fff"/>
-            <circle cx="26.5" cy="12.1" r=".8" fill="#fff"/>
-            <ellipse cx="14.6" cy="16.4" rx="1.8" ry="1.1" fill="#fda4af" opacity=".75"/>
-            <ellipse cx="29.4" cy="16.4" rx="1.8" ry="1.1" fill="#fda4af" opacity=".75"/>
-            <path d="M18.8 17.2 Q22 20 25.2 17.2" stroke="#1e3a8a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-            <!-- kroppen: tre rullar, smalare nedåt -->
-            <ellipse cx="22" cy="43.6" rx="8.6" ry="5.2" fill="url(#evGubbeRulle)" stroke="#7f9bd0" stroke-width=".7"/>
-            <ellipse cx="22" cy="43.6" rx="8.6" ry="5.2" fill="url(#evGubbeSkugga)"/>
-            <ellipse cx="18.7" cy="41.0" rx="2.9" ry="1.0" fill="#fff" opacity=".85"/>
-            <ellipse cx="22" cy="36.6" rx="10.6" ry="5.8" fill="url(#evGubbeRulle)" stroke="#7f9bd0" stroke-width=".7"/>
-            <ellipse cx="22" cy="36.6" rx="10.6" ry="5.8" fill="url(#evGubbeSkugga)"/>
-            <ellipse cx="18.0" cy="33.7" rx="3.6" ry="1.2" fill="#fff" opacity=".85"/>
-            <ellipse cx="22" cy="28.8" rx="12" ry="6.3" fill="url(#evGubbeRulle)" stroke="#7f9bd0" stroke-width=".7"/>
-            <ellipse cx="22" cy="28.8" rx="12" ry="6.3" fill="url(#evGubbeSkugga)"/>
-            <ellipse cx="17.4" cy="25.7" rx="4.1" ry="1.3" fill="#fff" opacity=".85"/>
-            <!-- vänster arm vilar, höger arm vinkar -->
-            <ellipse cx="9.2" cy="32" rx="3.9" ry="6.2" fill="url(#evGubbeRulle)" stroke="#7f9bd0" stroke-width=".7" transform="rotate(18 9.2 32)"/>
-            <ellipse cx="9.2" cy="32" rx="3.9" ry="6.2" fill="url(#evGubbeSkugga)" transform="rotate(18 9.2 32)"/>
-            <ellipse cx="7.7" cy="28.9" rx="1.3" ry="1.2" fill="#fff" opacity=".85" transform="rotate(18 9.2 32)"/>
-            <ellipse cx="35.4" cy="23.4" rx="3.7" ry="6.2" fill="url(#evGubbeRulle)" stroke="#7f9bd0" stroke-width=".7" transform="rotate(-32 35.4 23.4)"/>
-            <ellipse cx="35.4" cy="23.4" rx="3.7" ry="6.2" fill="url(#evGubbeSkugga)" transform="rotate(-32 35.4 23.4)"/>
-            <ellipse cx="34.0" cy="20.3" rx="1.3" ry="1.2" fill="#fff" opacity=".85" transform="rotate(-32 35.4 23.4)"/>
-            <!-- gnista vid den vinkande handen -->
-            <path d="M40.2 13.6 L38.4 17.4 L40.4 17 L39.2 20.6 L42.4 15.8 L40.3 16.2 Z" fill="#facc15" stroke="#ca8a04" stroke-width=".4" stroke-linejoin="round"/>
-            <!-- batterimärket på bröstet -->
-            <rect x="17.4" y="25.2" width="9.2" height="7" rx="1.6" fill="url(#evGubbeBatteri)" stroke="#15803d" stroke-width=".6"/>
-            <rect x="26.6" y="27.4" width="1.3" height="2.6" rx=".4" fill="#15803d"/>
-            <path d="M22.8 26.2 L20.2 29.4 L22 29.4 L21 31.4 L23.9 28 L22.1 28 Z" fill="#fef9c3"/>
-          </svg>
+        <span class="ev-chat-laddring"></span>
+        <button class="ev-chat-fab" id="ev-chat-fab" title="Fråga EV-assistenten" aria-label="Fråga EV-assistenten">
+          ${evGubbe("evGubbeKnapp")}
         </button>
         <span class="ev-chat-halo"></span>
         <span class="ev-chat-wave"></span>
-        <span class="ev-chat-wave"></span>
-        <span class="ev-chat-wave"></span>
+        <span class="ev-chat-wave tva"></span>
+        <span class="ev-chat-wave tre"></span>
         </div>
         <div class="ev-chat-hej">👋 Hej! Jag kan laddning, räckvidd och priser — fråga mig!</div>
       </div>
       <div class="ev-chat-panel" id="ev-chat-panel">
         <div class="ev-chat-header">
           <div class="ev-chat-header-title">
-            <div class="ev-chat-header-name">
-              <span class="ev-chat-header-online"></span>⚡ EV-Assistenten
+            <span class="ev-chat-ansikte">${evGubbe("evGubbeTopp", true)}</span>
+            <div>
+              <div class="ev-chat-header-name">EV-Assistenten</div>
+              <div class="ev-chat-header-sub"><span class="ev-chat-header-online"></span>AI · elbil och laddning</div>
             </div>
-            <div class="ev-chat-header-sub">AI • Laddning &amp; Elbilar</div>
           </div>
           <div class="ev-chat-header-actions">
-            <button class="ev-chat-header-clear" id="ev-chat-clear">Rensa</button>
+            <button class="ev-chat-header-clear" id="ev-chat-clear" title="Rensa chatten" aria-label="Rensa chatten"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
             <button class="ev-chat-header-expand" id="ev-chat-expand" title="Expandera chatten" aria-label="Expandera chatten" aria-expanded="false">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
             </button>
-            <button class="ev-chat-header-close" id="ev-chat-close">✕</button>
+            <button class="ev-chat-header-close" id="ev-chat-close" title="Stäng chatten" aria-label="Stäng chatten"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>
         </div>
         <div class="ev-chat-messages" id="ev-chat-messages"></div>
@@ -6491,14 +6481,14 @@
           <button class="ev-chat-quick-btn" style="--ton:52,211,153" data-q="Vilken elbil har längst räckvidd?"><span class="ev-chat-quick-ik">🛣️</span><span>Räckvidd</span></button>
           <button class="ev-chat-quick-btn" style="--ton:251,191,36" data-q="Var laddar jag billigast?"><span class="ev-chat-quick-ik">💰</span><span>Billigast</span></button>
         </div>
-        <div class="ev-chat-demobar" id="ev-chat-demobar" style="display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;padding:7px 12px;font-size:.74rem;color:rgba(147,197,253,.78);border-top:1px solid rgba(148,163,184,.12);">
+        <div class="ev-chat-demobar" id="ev-chat-demobar" style="display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;padding:9px 14px;font-size:12.5px;color:#cfe0fb;border-top:1px solid rgba(147,197,253,.16);">
           <span id="ev-chat-demoinfo">Demoläge · <b><span id="ev-chat-demoleft">30</span> gratis frågor kvar</b></span>
-          <button id="ev-chat-subbtn" type="button" style="background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.32);color:#93c5fd;border-radius:8px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;">💳 Info &amp; prenumeration</button>
+          <button id="ev-chat-subbtn" type="button" style="background:rgba(59,130,246,.22);border:1px solid rgba(147,197,253,.45);color:#dbeafe;border-radius:99px;min-height:32px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">💳 Info &amp; prenumeration</button>
         </div>
         <div class="ev-chat-input-row">
           <input class="ev-chat-input" id="ev-chat-input" type="text" placeholder="Skriv en fråga…" autocomplete="off" />
-          <button class="ev-chat-send" id="ev-chat-send">
-            <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><path d="M2 10.5l15-8-5 8 5 8z"/><path d="M17 2.5L9 10.5"/></svg>
+          <button class="ev-chat-send" id="ev-chat-send" title="Skicka" aria-label="Skicka frågan">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.500V5M5.5 11.500L12 5l6.5 6.5"/></svg>
           </button>
         </div>
         <!-- Samma brasklapp som bilrådgivningens chatt (ca-chat-disclaimer i
@@ -6506,8 +6496,8 @@
              inmatningsraden. Den här chatten svarar om räckvidd, laddeffekter och priser
              — siffror en läsare lätt tar för verifierade. Färgerna följer elbilsappens
              egen palett i stället för bilrådgivningens lila. -->
-        <div class="ev-chat-disclaimer" style="padding:4px 12px 8px;font-size:.68rem;color:rgba(147,197,253,.46);line-height:1.3">
-          🤖 AI-svar kan innehålla fel — dubbelkolla viktiga fakta.
+        <div class="ev-chat-disclaimer" style="padding:0 14px 10px;font-size:11.5px;text-align:center;color:#a9bbdf;line-height:1.3">
+          AI-svar kan innehålla fel — dubbelkolla viktiga fakta.
         </div>
       </div>
     `;
@@ -6656,6 +6646,8 @@
     const outer = document.createElement("div");
     const bubble = document.createElement("div");
     bubble.className = "ev-chat-bubble bot";
+    outer.className = "ev-chat-svar";
+    outer.innerHTML = evChattAnsikte();
     outer.appendChild(bubble);
     msgs.appendChild(outer);
     msgs.scrollTop = msgs.scrollHeight;
@@ -6692,7 +6684,7 @@
       btn.addEventListener("click", function() {
         fb.querySelectorAll(".ev-chat-thumb").forEach(function(b) { b.classList.remove("voted"); });
         btn.classList.add("voted");
-        setTimeout(function() { fb.innerHTML = '<span style="font-size:11px;color:rgba(147,197,253,0.45)">Tack!</span>'; }, 350);
+        setTimeout(function() { fb.innerHTML = '<span style="font-size:12.5px;color:#cfe0fb">Tack!</span>'; }, 350);
       });
     });
     outer.appendChild(fb);
@@ -6887,9 +6879,7 @@
     chips.slice(0, 3).forEach(function(chip) {
       const btn = document.createElement("button");
       btn.textContent = chip;
-      btn.style.cssText = "padding:5px 11px;font-size:.72rem;background:rgba(59,130,246,.12);border:1px solid rgba(96,165,250,.25);border-radius:16px;color:#93c5fd;cursor:pointer;transition:background .15s;font-family:inherit;";
-      btn.onmouseenter = function() { btn.style.background = "rgba(59,130,246,.22)"; };
-      btn.onmouseleave = function() { btn.style.background = "rgba(59,130,246,.12)"; };
+      btn.className = "ev-chat-foljd";
       btn.onclick = function() { wrap.remove(); document.getElementById("ev-chat-input").value = chip; chatSend(); };
       wrap.appendChild(btn);
     });
@@ -6902,7 +6892,7 @@
     // (alltid gratis), opts.retry = omförsök (ska inte dra en till).
     if (!opts.free && !opts.retry && !evHasUnlimited() && evDemoRemaining() <= 0) {
       document.getElementById("ev-chat-quick").classList.add("ev-chat-quick-off");
-      var gate = chatAppendBot("Du har använt dina " + EV_DEMO_MAX + " gratis frågor den här timmen. Vänta en stund, eller prenumerera för obegränsat — klicka “Vad ingår?” nedan för att läsa mer.", false);
+      var gate = chatAppendBot("Du har använt dina " + EV_DEMO_MAX + " gratis frågor den här timmen. Vänta en stund, eller prenumerera för obegränsat — klicka på Info & prenumeration nedan för att läsa mer.", false);
       var lb = document.createElement("button");
       lb.className = "ev-chat-retry"; lb.textContent = "💳 Prenumerera";
       lb.onclick = evOpenSubscribePopup; gate.appendChild(lb);
@@ -6917,7 +6907,8 @@
 
     const msgsEl = document.getElementById("ev-chat-messages");
     const typingDiv = document.createElement("div");
-    typingDiv.innerHTML = `<div class="ev-chat-bubble bot"><div class="ev-chat-typing"><span></span><span></span><span></span></div></div>`;
+    typingDiv.className = "ev-chat-svar";
+    typingDiv.innerHTML = evChattAnsikte() + `<div class="ev-chat-bubble bot"><div class="ev-chat-typing"><span></span><span></span><span></span></div></div>`;
     msgsEl.appendChild(typingDiv);
     msgsEl.scrollTop = msgsEl.scrollHeight;
 
@@ -6973,6 +6964,8 @@
 
     // Streaming bubble
     const outer = document.createElement("div");
+    outer.className = "ev-chat-svar";
+    outer.innerHTML = evChattAnsikte();
     const bubble = document.createElement("div");
     bubble.className = "ev-chat-bubble bot";
     outer.appendChild(bubble);
