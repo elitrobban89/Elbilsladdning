@@ -5362,7 +5362,7 @@
   //     hade fram till 08-20 och som bcHasUnlimited() rättade. Nu krävs ca_status === 'active'.
   //     Man behöver inte vara inloggad alls för att chatta.
   //  2. Gränsen var 3 frågor LIVSTID. Nu 30 per rullande timme, samma tal som sökningarna i
-  //     CarAdvice (CarController.SEARCHES_PER_HOUR). Varje fråga är ett riktigt Groq-anrop, så
+  //     CarAdvice hade då (höjt sedan, se CarController.SEARCHES_PER_HOUR). Varje fråga är ett riktigt Groq-anrop, så
   //     till skillnad från bränslekalkylatorn finns här en faktisk kostnad att bromsa.
   var EV_DEMO_MAX = 30;
   var EV_DEMO_WINDOW_MS = 3600000;
