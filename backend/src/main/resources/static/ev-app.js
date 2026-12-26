@@ -25,6 +25,10 @@
     return "https://caradvice.onrender.com";
   })();
 
+  // Rymden bakom ämneskartan, se evInitKarta: det som räknats fram sparas här.
+  const evRymd = { dis: {}, ytor: {}, sken: {}, stjarnor: null };
+  const EV_YTA_B = 256, EV_YTA_H = 96, EV_KLOT = 96;   // planetytans karta, och klotets bild, i pixlar
+
   // Auto-injicera uppstartssplashen. WP-sidan är en manuell kopia och laddar denna fil;
   // så här får den ev-splash.js utan att markupen behöver klistras om (samma mönster som
   // CarAdvice). Hoppar över om skriptet redan finns i sidan.
@@ -800,6 +804,9 @@
     ".ev-system{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:2px 0 14px;}" +
     ".ev-system button{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 14px;font:inherit;text-align:left;color:#e6eeff;cursor:pointer;border-radius:13px;background:linear-gradient(180deg,#1b2b4c,#13203b);border:1px solid rgba(147,197,253,.22);box-shadow:0 5px 0 #070e1e;transition:transform .12s,box-shadow .12s;}" +
     ".ev-system button>span{min-width:0;}.ev-system i{font-style:normal;font-size:24px;line-height:1;}.ev-system strong{display:block;font-size:15px;line-height:1.25;color:#fff;}.ev-system small{display:block;font-size:12px;line-height:1.35;color:rgba(205,222,255,.82);}" +
+    ".ev-system button>i{flex:none;display:grid;place-items:center;width:42px;height:42px;font-size:21px;border-radius:50%;background:radial-gradient(circle at 34% 27%,#a9c6f5,#3f63a8 40%,#13203b 82%);box-shadow:0 0 14px rgba(96,165,250,.35),inset -4px -5px 9px rgba(0,0,0,.45);}" +
+    ".ev-system button[aria-pressed='true']>i{background:radial-gradient(circle at 34% 27%,#fff7d6,#fbbf24 40%,#92400e 88%);box-shadow:0 0 18px rgba(251,191,36,.55),inset -4px -5px 9px rgba(120,53,15,.5);}" +
+    ".ev-system button[data-hubb='Min elbil'][aria-pressed='true']>i{background:radial-gradient(circle at 34% 27%,#dcfce7,#22c55e 42%,#14532d 88%);box-shadow:0 0 18px rgba(34,197,94,.55),inset -4px -5px 9px rgba(5,46,22,.5);}" +
     ".ev-system button:hover{border-color:#fde68a;}.ev-system button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-system button[aria-pressed='true']{transform:translateY(4px);box-shadow:0 1px 0 #070e1e,0 0 20px rgba(251,191,36,.28);border-color:#fbbf24;background:linear-gradient(180deg,#5b3d0a,#2c1f0a);}" +
     ".ev-system button[data-hubb='Min elbil'][aria-pressed='true']{border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0b2f1b);box-shadow:0 1px 0 #070e1e,0 0 20px rgba(34,197,94,.35);}" +
@@ -813,7 +820,7 @@
     ".ev-rv-vader{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px;}.ev-rv-vader i{font-style:normal;}" +
     ".ev-rv-vader button{padding:10px 6px;font:inherit;font-size:13px;font-weight:600;color:#e6eeff;cursor:pointer;border-radius:11px;background:linear-gradient(180deg,#1b2b4c,#13203b);border:1px solid rgba(147,197,253,.2);box-shadow:0 4px 0 #070e1e;}.ev-rv-vader button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-rv-vader button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(56,189,248,.35);border-color:#38bdf8;background:linear-gradient(180deg,#0c4a6e,#082f49);}" +
-    "@media (max-width:640px){#ev-rv-svar .ev-lad-rutor{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}#ev-rv-svar strong{font-size:min(16px,3.6vw);}.ev-rv-vader button{font-size:12px;}.ev-min-kort{grid-template-columns:1fr 1fr;gap:10px;}.ev-min-kort button{padding:11px;}.ev-min-kort strong{font-size:18px;}.ev-system{gap:9px;}.ev-system button{padding:9px 10px;gap:8px;}.ev-system strong{font-size:13.5px;}.ev-system small{font-size:11px;}.ev-system i{font-size:20px;}}" +
+    "@media (max-width:640px){#ev-rv-svar .ev-lad-rutor{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}#ev-rv-svar strong{font-size:min(16px,3.6vw);}.ev-rv-vader button{font-size:12px;}.ev-min-kort{grid-template-columns:1fr 1fr;gap:10px;}.ev-min-kort button{padding:11px;}.ev-min-kort strong{font-size:18px;}.ev-system{gap:9px;}.ev-system button{padding:9px 10px;gap:8px;}.ev-system strong{font-size:13.5px;}.ev-system small{font-size:11px;}.ev-system button>i{width:32px;height:32px;font-size:16px;}}" +
     ".ev-karta:active{cursor:grabbing;}.ev-karta canvas{position:absolute;inset:0;width:100%;height:100%;}" +
     ".ev-nod{position:absolute;left:0;top:0;width:116px;font:inherit;color:#eef4ff;background:none;border:0;padding:0;cursor:pointer;text-align:center;opacity:var(--djup,1);will-change:transform;}" +
     // Planeten: ljus sida mot solen, skugga på andra sidan och en atmosfär i ämnets färg.
@@ -841,6 +848,10 @@
     ".ev-hubb-rubrik button:hover,.ev-hubb-rubrik button:focus-visible{background:#fbbf24;color:#1c1400;outline:none;}" +
     "@media (max-width:480px){.ev-karta{height:420px;}.ev-nod{width:74px;}.ev-nod[aria-pressed='true']:not(.ev-nod-mitt){width:92px;}.ev-nod i{width:46px;height:46px;font-size:20px;}.ev-nod strong{font-size:11.5px;}.ev-nod span{font-size:11px;}.ev-nod-mitt i{width:58px;height:58px;font-size:26px;}.ev-nod-min:not(.ev-nod-mitt) i::after{left:-11px;right:-11px;top:15px;height:15px;}}" +
     "@media (prefers-reduced-motion:reduce){.ev-nod-mitt i::before{animation:none;}}" +
+    // När duken ritar kloten bär knappen bara ikonen, texten och markeringen runt det valda.
+    ".ev-karta-ritad .ev-nod i{background:none;box-shadow:none;text-shadow:0 1px 5px rgba(3,4,10,.75);}.ev-karta-ritad .ev-nod-mitt i::before,.ev-karta-ritad .ev-nod.ev-nod-min i::after{display:none;}" +
+    ".ev-karta-ritad .ev-nod:hover i,.ev-karta-ritad .ev-nod:focus-visible i,.ev-karta-ritad .ev-nod[aria-pressed='true'] i{box-shadow:0 0 0 2px #fde68a,0 0 18px 3px rgba(253,230,138,.45);}" +
+    ".ev-karta::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:30;box-shadow:inset 0 1px 0 rgba(219,234,254,.28),inset 0 0 60px rgba(2,3,10,.6);}" +
     // Diagrammen och begreppen under texten på varje kort.
     ".ev-st{display:grid;gap:6px;margin:3px 0;}" +
     ".ev-st-rad{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:11.5px;line-height:1.35;color:rgba(215,228,255,.85);}" +
@@ -5123,34 +5134,249 @@
     bestall();
   }
 
+  // ── Rymden bakom ämneskartan (2026-12-26) ─────────────────────────────────
+  //
+  // Allt räknas fram här: inga bilder hämtas och inget bibliotek används, och eftersom duken är
+  // vanlig 2D fungerar den även utan WebGL. Det dyra (nebulosan, planeternas ytor, koronan) görs en
+  // gång och sparas i evRymd, för sidan ritas om varje gång en datakälla svarar. evRymd och måtten står
+  // överst i filen, för sidan ritas första gången innan skriptet kommit hit.
+
+  /** Slump med frö: samma stjärnhimmel varje gång, även när sidan ritas om. */
+  function evSlump(fro) { return function () { fro = fro * 16807 % 2147483647; return fro / 2147483647; }; }
+
+  function evDuk(b, h) { const d = document.createElement('canvas'); d.width = b; d.height = h; return d; }
+
+  function evBrustabell() {
+    if (evRymd.brus) return evRymd.brus;
+    const slump = evSlump(4711), varde = new Float32Array(256), ordning = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) { varde[i] = slump(); ordning[i] = i; }
+    for (let i = 255; i > 0; i--) { const j = slump() * (i + 1) | 0, t = ordning[i]; ordning[i] = ordning[j]; ordning[j] = t; }
+    return evRymd.brus = { varde: varde, ordning: ordning };
+  }
+
+  /** Mjukt brus i tre led, 0–1. Fler oktaver ger finare detaljer. */
+  function evBrus(x, y, z, oktaver) {
+    const tabell = evBrustabell(), v = tabell.varde, o = tabell.ordning;
+    let summa = 0, styrka = 0.5, totalt = 0;
+    for (let n = 0; n < oktaver; n++) {
+      const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+      let fx = x - xi, fy = y - yi, fz = z - zi;
+      fx *= fx * (3 - 2 * fx); fy *= fy * (3 - 2 * fy); fz *= fz * (3 - 2 * fz);
+      const a = o[xi & 255], b = o[(xi + 1) & 255];
+      const aa = o[(a + yi) & 255], ab = o[(a + yi + 1) & 255], ba = o[(b + yi) & 255], bb = o[(b + yi + 1) & 255];
+      const rad = function (p, q) { const s = v[(p + zi) & 255], t = v[(q + zi) & 255]; return s + (t - s) * fx; };
+      const rad2 = function (p, q) { const s = v[(p + zi + 1) & 255], t = v[(q + zi + 1) & 255]; return s + (t - s) * fx; };
+      const n0 = rad(aa, ba), n1 = rad(ab, bb), f0 = rad2(aa, ba), f1 = rad2(ab, bb);
+      const nara = n0 + (n1 - n0) * fy, bort = f0 + (f1 - f0) * fy;
+      summa += (nara + (bort - nara) * fz) * styrka; totalt += styrka;
+      styrka *= 0.5; x = x * 2.03 + 7.1; y = y * 2.03 + 3.7; z = z * 2.03 + 5.3;
+    }
+    return summa / totalt;
+  }
+
+  /** "#22c55e" till [34, 197, 94]. */
+  function evRgb(hex) { const n = parseInt(hex.trim().slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+
+  /** Nebulosan med Vintergatans band, ritad liten och uppförstorad. Kanterna är mörka så att blicken hamnar i mitten. */
+  function evDis(min) {
+    if (evRymd.dis[min]) return evRymd.dis[min];
+    const B = 224, H = 136, d = evDuk(B, H), g = d.getContext('2d'), bild = g.createImageData(B, H), p = bild.data;
+    // Två gasmoln och ett stoftband: violett och blått i det allmänna systemet, grönt och blått i den valda bilens.
+    const a = min ? [16, 150, 118] : [142, 66, 214], b = min ? [30, 120, 205] : [24, 118, 214], c = min ? [150, 210, 190] : [236, 120, 170];
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < B; x++, i += 4) {
+      const u = x / H, v = y / H;
+      const vrid = evBrus(u * 2.1, v * 2.1, 3, 3) - 0.5, vrid2 = evBrus(u * 2.1, v * 2.1, 19, 3) - 0.5;
+      const moln = evBrus(u * 2.6 + vrid * 2.4, v * 2.6 + vrid2 * 2.4, min ? 41 : 8, 5);
+      const band = (v - 0.98 + u * 0.56 + vrid * 0.42) / 0.3, vinter = Math.exp(-band * band);
+      const stoft = evBrus(u * 5 + vrid, v * 5, 27, 4);
+      const tat = Math.max(0, moln - 0.36) * 1.75 * (0.42 + vinter * 0.95), ljus = vinter * Math.max(0, moln - 0.3) * Math.max(0, 1.25 - stoft * 1.6);
+      const andel = Math.min(1, Math.max(0, u * 0.62 + vrid * 1.5)), kx = x / B * 2 - 1, ky = v * 2 - 1;
+      const kant = 1 - Math.min(0.72, Math.pow(kx * kx * 0.62 + ky * ky * 0.5, 1.5));
+      for (let k = 0; k < 3; k++)
+        p[i + k] = ([4, 6, 18][k] + (a[k] + (b[k] - a[k]) * andel) * tat * 0.86 + c[k] * ljus * 0.62) * kant;
+      p[i + 3] = 255;
+    }
+    g.putImageData(bild, 0, 0);
+    return evRymd.dis[min] = d;
+  }
+
+  /** Runt sken i en färg, att lägga ovanpå med 'lighter'. */
+  function evSken(ton) {
+    if (evRymd.sken[ton]) return evRymd.sken[ton];
+    const d = evDuk(128, 128), g = d.getContext('2d'), f = g.createRadialGradient(64, 64, 0, 64, 64, 64), t = evRgb(ton).join(',');
+    [[0, 0.95], [0.18, 0.62], [0.4, 0.24], [0.7, 0.06], [1, 0]].forEach(function (s) { f.addColorStop(s[0], 'rgba(' + t + ',' + s[1] + ')'); });
+    g.fillStyle = f; g.fillRect(0, 0, 128, 128);
+    return evRymd.sken[ton] = d;
+  }
+
+  /** Solens korona: mjuka strålar som tunnas ut. Två likadana lager som vrids åt var sitt håll ger flimret. */
+  function evKorona() {
+    if (evRymd.korona) return evRymd.korona;
+    const N = 176, d = evDuk(N, N), g = d.getContext('2d'), bild = g.createImageData(N, N), p = bild.data;
+    for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i += 4) {
+      const dx = (x + 0.5) / N * 2 - 1, dy = (y + 0.5) / N * 2 - 1, r = Math.hypot(dx, dy);
+      if (r >= 1) continue;
+      const stral = evBrus(dx / r * 3.4 + 9, dy / r * 3.4 + 9, r * 1.3, 4);
+      p[i] = 255; p[i + 1] = 214 - r * 90; p[i + 2] = 120 - r * 90;
+      p[i + 3] = 255 * Math.pow(1 - r, 1.7) * Math.min(1, Math.max(0, stral - 0.3) * 2.5);
+    }
+    g.putImageData(bild, 0, 0);
+    return evRymd.korona = d;
+  }
+
+  /**
+   * Ytan på en planet, utbredd som en världskarta. Tre sorter: gasjätte med band, hav med land och
+   * moln, och berg med kratrar. Allt går i ämnets egen färg, så att planeten känns igen.
+   * Sorten 'sol' är bara ett brus, som färgas i evRitaKlot.
+   */
+  function evYta(ton, sort) {
+    const nyckel = ton + sort;
+    if (evRymd.ytor[nyckel]) return evRymd.ytor[nyckel];
+    const t = evRgb(ton), fro = (t[0] * 3 + t[1] * 5 + t[2] * 7) % 97, slump = evSlump(fro + 11), yta = new Uint8ClampedArray(EV_YTA_B * EV_YTA_H * 3);
+    const mork = t.map(function (k) { return k * 0.38; }), ljus = t.map(function (k) { return k + (255 - k) * 0.55; });
+    const kratrar = Array.from({ length: sort === 'berg' ? 13 : 0 }, function () {
+      const v = slump() * 6.283, y = slump() * 1.6 - 0.8, r = Math.sqrt(1 - y * y);
+      return [Math.cos(v) * r, y, Math.sin(v) * r, 0.1 + slump() * 0.17];
+    });
+    for (let j = 0, i = 0; j < EV_YTA_H; j++) {
+      const lat = ((j + 0.5) / EV_YTA_H - 0.5) * Math.PI, y = Math.sin(lat), rad = Math.cos(lat);
+      for (let l = 0; l < EV_YTA_B; l++, i += 3) {
+        const x = Math.cos(l / EV_YTA_B * 2 * Math.PI) * rad, z = Math.sin(l / EV_YTA_B * 2 * Math.PI) * rad;
+        let v, vitt = 0;
+        if (sort === 'sol') { yta[i] = 255 * evBrus(x * 4 + 5, y * 4 + 5, z * 4 + 5, 3); continue; }
+        if (sort === 'gas') {
+          v = 0.5 + 0.5 * Math.sin(y * 11 + (evBrus(x * 2 + fro, y * 5, z * 2 + 9, 4) - 0.5) * 6);
+          const flack = Math.hypot((x - 0.75) * 0.8, (y - 0.32) * 2, z * 0.8);
+          vitt = Math.max(0, 1 - flack / 0.42) * 0.7;
+        } else if (sort === 'hav') {
+          const h = evBrus(x * 1.7 + fro, y * 1.7 + 9, z * 1.7 + 9, 4);
+          v = h > 0.52 ? 0.72 + (h - 0.52) * 2 : 0.1 + h * 0.6;
+          vitt = Math.max(0, evBrus(x * 2.6 + 30, y * 5 + 30, z * 2.6 + fro, 3) - 0.55) * 3.2 + Math.max(0, Math.abs(y) - 0.86) * 7;
+        } else {
+          v = 1 - Math.abs(evBrus(x * 2.2 + fro, y * 2.2 + 9, z * 2.2 + 9, 4) * 2 - 1) * 1.9;
+          kratrar.forEach(function (k) {
+            const a = Math.hypot(x - k[0], y - k[1], z - k[2]) / k[3];
+            if (a < 1.25) v += a < 0.85 ? -0.3 : 0.3 * (1.25 - a) / 0.4;
+          });
+        }
+        v = Math.max(0, Math.min(1, v)); vitt = Math.min(0.85, vitt);
+        for (let k = 0; k < 3; k++) {
+          const f = v < 0.5 ? mork[k] + (t[k] - mork[k]) * v * 2 : t[k] + (ljus[k] - t[k]) * (v * 2 - 1);
+          yta[i + k] = f + (255 - f) * vitt;
+        }
+      }
+    }
+    return evRymd.ytor[nyckel] = yta;
+  }
+
+  /** Klotets form, räknad en gång: för varje pixel dess riktning och var på kartan den ligger. Axeln lutar lite. */
+  function evKlotform() {
+    if (evRymd.form) return evRymd.form;
+    const N = EV_KLOT, R = N / 2 - 1, punkter = [], cl = Math.cos(0.38), sl = Math.sin(0.38);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const nx = (x + 0.5 - N / 2) / R, ny = (y + 0.5 - N / 2) / R, r = Math.hypot(nx, ny), kant = Math.min(1, (1 - r) * R + 1);
+      if (kant <= 0) continue;
+      const nz = Math.sqrt(Math.max(0, 1 - r * r)), ax = nx * cl + ny * sl, ay = Math.max(-1, Math.min(1, ny * cl - nx * sl));
+      punkter.push((y * N + x) * 4, nx, ny, nz, (Math.atan2(ax, nz) / (2 * Math.PI) + 1) * EV_YTA_B,
+        Math.min(EV_YTA_H - 1, (Math.asin(ay) / Math.PI + 0.5) * EV_YTA_H | 0) * EV_YTA_B, kant * 255);
+    }
+    return evRymd.form = new Float32Array(punkter);
+  }
+
+  /**
+   * Ritar ett klot med dag och natt, pixel för pixel. (lx, ly) pekar mot solen. Ljuset kommer alltid lite
+   * framifrån också, annars hade planeterna närmast läsaren visat bara sin nattsida.
+   */
+  function evRitaKlot(klot, yta, ton, varv, lx, ly) {
+    const f = evKlotform(), p = klot.bild.data, sol = !ton, t = ton || [0, 0, 0];
+    const langd = Math.hypot(lx, ly) || 1, lz = 0.62, hx = lx / langd * 0.785, hy = ly / langd * 0.785;
+    for (let i = 0; i < f.length; i += 7) {
+      const o = f[i], nz = f[i + 3], lon = f[i + 4] + varv, l0 = lon | 0, del = lon - l0, rad = f[i + 5];
+      const a = (rad + (l0 & 255)) * 3, b = (rad + (l0 + 1 & 255)) * 3;
+      if (sol) {
+        const c = (rad + ((f[i + 4] * 2 - varv * 0.7 | 0) & 255)) * 3;
+        const v = Math.min(1, 0.06 + nz * 0.62 + ((yta[a] + (yta[b] - yta[a]) * del + yta[c]) / 510 - 0.5) * 1.5 + 0.2);
+        p[o] = 255; p[o + 1] = 74 + v * 172; p[o + 2] = v * v * v * 190;
+      } else {
+        const ljus = f[i + 1] * hx + f[i + 2] * hy + nz * lz, dag = ljus < -0.12 ? 0 : Math.min(1, (ljus + 0.12) * 1.15);
+        const rand = 1 - nz, luft = rand * rand * rand * (0.25 + dag * 0.95), glans = ljus > 0.9 ? (ljus - 0.9) * 420 : 0, sken = 0.13 + dag * 1.02;
+        for (let k = 0; k < 3; k++)
+          p[o + k] = (yta[a + k] + (yta[b + k] - yta[a + k]) * del) * sken + (t[k] * 0.55 + 115) * luft + glans;
+      }
+      p[o + 3] = f[i + 6];
+    }
+    klot.g.putImageData(klot.bild, 0, 0);
+  }
+
+  function evNyttKlot() { const d = evDuk(EV_KLOT, EV_KLOT), g = d.getContext('2d'); return { duk: d, g: g, bild: g.createImageData(EV_KLOT, EV_KLOT), klar: false }; }
+
   /**
    * Ämneskartan som ett solsystem (2026-12-20, på användarens begäran): mitten är solen och ämnena
    * är planeter i en bana, sedd snett uppifrån. Det valda snurrar fram närmast läsaren, och
    * stjärnorna rusar förbi medan det händer. Banan går att snurra genom att dra i sidled.
    *
-   * Planeterna är knappar i sidan, så att de går att tabba till och läsa upp. Stjärnorna, banan och
-   * ljuset från solen ritas på en duk bakom. Platserna räknas ut här i stället för med CSS 3D, för
-   * ljuset till planeterna måste följa med. Bilden rör sig bara när kartan syns, och står still för
-   * den som valt mindre rörelse.
+   * Planeterna är knappar i sidan, så att de går att tabba till och läsa upp. Kloten, ringarna,
+   * stjärnorna och ljuset från solen ritas på en duk bakom (2026-12-26), och knappen bär ikonen och
+   * texten. Går duken inte att använda ritar CSS planeterna i stället. Platserna räknas ut här och
+   * inte med CSS 3D, för ljuset till planeterna måste följa med. Bilden rör sig bara när kartan
+   * syns, och står still för den som valt mindre rörelse.
    *
    * @returns funktion som snurrar fram ett ämne (tomt = mitten); andra argumentet hoppar dit direkt
    */
   function evInitKarta(el, lugnt) {
     const alla = Array.from(el.querySelectorAll('.ev-nod'));
-    let noder = [], toner = [], steg = 1, system = null;   // planeterna i det solsystem som visas
-    const duk = el.querySelector('canvas'), g = duk.getContext('2d');
-    let vrid = 0, mal = 0, lutX = 0, lutY = 0, malX = 0, malY = 0, bredd = 0, hojd = 0, ram = 0, valt = -1, fart = 0, syns = true, drag = null, fall = null;
+    let noder = [], sol = null, steg = 1, system = null;   // planeterna i det solsystem som visas
+    const duk = el.querySelector('canvas'), g = duk.getContext && duk.getContext('2d', { alpha: false });
+    el.classList.toggle('ev-karta-ritad', !!g);
+    let vrid = 0, mal = 0, lutX = 0, lutY = 0, malX = 0, malY = 0, bredd = 0, hojd = 0, skala = 1, ram = 0, valt = -1, fart = 0, syns = true, drag = null, fall = null;
+    let forra = 0, rutor = 0, trog = 16, sparsam = false, ut = 1, himlen = null;
+    const solklot = g && evNyttKlot(), MITT = 17;   // solens mitt ligger så här långt ovanför banans
 
     const ny = function (djup) { return { x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: djup, ton: ['#ffffff', '#dbeafe', '#bfdbfe', '#fde68a'][Math.random() * 4 | 0] }; };
-    const stjarnor = Array.from({ length: 260 }, function () { return ny(0.08 + Math.random() * 0.92); });
+    // Stjärnorna delas mellan omritningarna, annars hoppar himlen varje gång en källa svarar.
+    const stjarnor = evRymd.stjarnor = evRymd.stjarnor || Array.from({ length: 170 }, function () { return ny(0.08 + Math.random() * 0.92); });
+    const stenar = (function () {
+      const s = evSlump(77);
+      return Array.from({ length: 84 }, function (_, i) { return { v: (i * 0.618 % 1 + s() * 0.02) * 6.283, d: 0.66 + (s() + s()) * 0.055, y: (s() - 0.5) * 7, r: 0.4 + s() * s() * 1.1 }; });
+    })();
+    const ljusa = (function () {
+      const s = evSlump(5);
+      return Array.from({ length: 8 }, function (_, i) { return { x: s(), y: s(), r: 9 + s() * 9, takt: 900 + s() * 1500, ton: ['#bfdbfe', '#ffffff', '#fde68a'][i % 3] }; });
+    })();
 
-    function himmel(tid, cx, cy) {
-      g.clearRect(0, 0, bredd, hojd);
+    /** Den avlägsna himlen: nebulosan och hundratals små stjärnor, tätast i Vintergatan. Ritas en gång per storlek. */
+    function byggHimmel() {
+      const b = Math.round(bredd * 1.12), h = Math.round(hojd * 1.12), s = evSlump(3), d = himlen || evDuk(1, 1), k = d.getContext('2d');
+      d.width = b * skala; d.height = h * skala;
+      const dis = evDis(!!system), tak = Math.max(d.width / dis.width, d.height / dis.height);
+      k.imageSmoothingQuality = 'high';
+      k.drawImage(dis, (d.width - dis.width * tak) / 2, (d.height - dis.height * tak) / 2, dis.width * tak, dis.height * tak);
+      for (let i = 0, n = Math.min(900, b * h / 380); i < n; i++) {
+        const x = s(), y = i % 3 ? s() : 0.98 - x * b / h * 0.56 + (s() + s() - 1) * 0.34, r = 0.35 + s() * s() * 0.75;
+        k.globalAlpha = 0.18 + s() * 0.55;
+        k.fillStyle = ['#ffffff', '#cfe0ff', '#ffe9c4', '#ffd2c2'][s() * 4 | 0];
+        k.fillRect(x * d.width, y * d.height, r * 1.6 * skala, r * 1.6 * skala);
+      }
+      himlen = d;
+    }
+
+    function himmel(tid, cx, cy, takt) {
+      g.globalAlpha = 1;
+      g.drawImage(himlen, -bredd * 0.06 - lutX * bredd * 0.018, -hojd * 0.06 - lutY * hojd * 0.018, bredd * 1.12, hojd * 1.12);
+      // De ljusaste stjärnorna har sken och ett kors av ljus.
+      g.globalCompositeOperation = 'lighter';
+      ljusa.forEach(function (s, i) {
+        if (bredd < 480 && i > 4) return;
+        const x = s.x * bredd - lutX * 9, y = s.y * hojd - lutY * 7, styrka = lugnt ? 0.6 : 0.45 + 0.35 * Math.sin(tid / s.takt + i * 2), r = s.r * (0.75 + styrka * 0.4);
+        g.globalAlpha = styrka * 0.7;
+        [[0.5, 0.5], [1, 0.07], [0.07, 1]].forEach(function (m) { g.drawImage(evSken(s.ton), x - r * m[0], y - r * m[1], r * 2 * m[0], r * 2 * m[1]); });
+      });
+      g.globalCompositeOperation = 'source-over';
       g.lineCap = 'round';
-      const sx = cx - lutX * 14, sy = cy - lutY * 10, takt = lugnt ? 0 : 0.0007 + fart;
+      const sx = cx - lutX * 14, sy = cy - lutY * 10, framat = lugnt ? 0 : (0.0007 + fart) * takt;
       stjarnor.forEach(function (s, i) {
         const px = sx + s.x / s.z * bredd * 0.32, py = sy + s.y / s.z * hojd * 0.4;
-        s.z -= takt;
+        s.z -= framat;
         if (s.z < 0.05 || px < -40 || px > bredd + 40 || py < -40 || py > hojd + 40) { stjarnor[i] = ny(0.75 + Math.random() * 0.25); return; }
         const blink = lugnt ? 1 : 0.72 + 0.28 * Math.sin(tid / 600 + i * 1.7);
         g.globalAlpha = Math.min(1, (1.15 - s.z) * blink);
@@ -5162,9 +5388,9 @@
         g.stroke();
       });
       // Ett stjärnfall då och då.
-      if (!lugnt && !fall && Math.random() < 0.003) fall = { x: bredd * (0.15 + Math.random() * 0.6), y: hojd * Math.random() * 0.25, t: 0 };
+      if (!lugnt && !fall && Math.random() < 0.003 * takt) fall = { x: bredd * (0.15 + Math.random() * 0.6), y: hojd * Math.random() * 0.25, t: 0 };
       if (fall) {
-        fall.t += 0.03;
+        fall.t += 0.03 * takt;
         const x = fall.x + fall.t * bredd * 0.3, y = fall.y + fall.t * hojd * 0.3, svans = g.createLinearGradient(x, y, x - 70, y - 38);
         svans.addColorStop(0, '#ffffff'); svans.addColorStop(1, 'rgba(147,197,253,0)');
         g.globalAlpha = Math.max(0, Math.sin(Math.PI * Math.min(1, fall.t)));
@@ -5175,60 +5401,192 @@
       g.globalAlpha = 1;
     }
 
+    /** Halva ringen runt en planet: den bortre halvan före klotet och den främre efter. */
+    function ring(n, fram) {
+      g.save();
+      g.translate(n.x, n.y); g.rotate(-0.28);
+      g.strokeStyle = n.ring;
+      [[1.42, 0.09, 0.45], [1.62, 0.2, 0.85], [1.86, 0.1, 0.55]].forEach(function (b) {
+        g.globalAlpha = b[2] * (fram ? 1 : 0.55); g.lineWidth = n.r * b[1];
+        g.beginPath(); g.ellipse(0, 0, n.r * b[0], n.r * b[0] * 0.27, 0, fram ? 0 : Math.PI, fram ? Math.PI : 2 * Math.PI); g.stroke();
+      });
+      g.restore();
+    }
+
+    function planet(n, i, tid) {
+      // Klotet räknas om varannan bild, och var fjärde om enheten inte hinner med.
+      const tur = sparsam ? 4 : 2;
+      if (!n.klot) n.klot = evNyttKlot();
+      if (!n.klot.klar || lugnt || (rutor + i) % tur === 0) {
+        if (!evRymd.ytor[n.ton + n.sort]) {
+          if (n.vantar) return bestall();   // högst en ny yta per bild, så att det inte hackar
+          evYta(n.ton, n.sort);
+        }
+        evRitaKlot(n.klot, evYta(n.ton, n.sort), n.rgb, tid / 230 + i * 40, n.solX - n.x, n.solY - n.y);
+        n.klot.klar = true;
+      }
+      const r = n.r, sken = r * (i === valt ? 2.5 : 1.95);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = (i === valt ? 0.85 : 0.3 + n.djup * 0.16);
+      g.drawImage(evSken(n.ton), n.x - sken, n.y - sken, sken * 2, sken * 2);
+      g.globalCompositeOperation = 'source-over';
+      if (n.ring) ring(n, false);
+      g.globalAlpha = 1;
+      g.drawImage(n.klot.duk, n.x - r, n.y - r, r * 2, r * 2);
+      // Dis över det som är långt bort.
+      if (n.djup < 0.6) { g.globalAlpha = (0.6 - n.djup) * 0.5; g.fillStyle = '#0a1030'; g.beginPath(); g.arc(n.x, n.y, r, 0, 2 * Math.PI); g.fill(); }
+      if (n.ring) ring(n, true);
+      g.globalAlpha = 1;
+    }
+
+    function solen(tid, x, y, r) {
+      const andas = lugnt ? 1 : 1 + Math.sin(tid / 1900) * 0.035;
+      if (!solklot.klar || lugnt || rutor % (sparsam ? 6 : 3) === 0) { evRitaKlot(solklot, evYta('#ffffff', 'sol'), null, tid / 420, 0, 1); solklot.klar = true; }
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.5; g.drawImage(evSken('#f97316'), x - r * 4.6, y - r * 4.6, r * 9.2, r * 9.2);
+      g.globalAlpha = 0.8; g.drawImage(evSken('#fbbf24'), x - r * 2.3 * andas, y - r * 2.3 * andas, r * 4.6 * andas, r * 4.6 * andas);
+      [1, -1].forEach(function (hall) {
+        const R = r * (hall > 0 ? 2.75 : 2.3) * andas;
+        g.save(); g.translate(x, y); g.rotate(hall * tid / 26000 + hall); g.globalAlpha = 0.85;
+        g.drawImage(evKorona(), -R, -R, R * 2, R * 2); g.restore();
+      });
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.drawImage(solklot.duk, x - r, y - r, r * 2, r * 2);
+    }
+
     function rita(tid) {
       ram = 0;
-      if (!bredd || !el.isConnected) return;
-      const kvar = mal - vrid;
-      vrid = lugnt || Math.abs(kvar) < 0.002 ? mal : vrid + kvar * 0.13;
-      lutX += (malX - lutX) * 0.12; lutY += (malY - lutY) * 0.12;
-      fart = fart < 0.0004 ? 0 : fart * 0.94;
-      const rx = bredd / 2 - Math.min(64, bredd * 0.15), ry = hojd * 0.33, cx = bredd / 2, cy = hojd * 0.47, lyft = 17;   // ikonen sitter ovanför knappens mitt
-      himmel(tid || 0, cx, cy - lyft);
+      if (!el.isConnected) return stada();
+      if (!bredd) return;
+      if (lugnt) tid = 0;
+      const gick = tid - forra;
+      if (gick < 11 && !lugnt) return bestall();   // 120 Hz-skärmar: 60 bilder i sekunden räcker
+      forra = tid;
+      const takt = Math.min(3, gick / 16.7);
+      rutor++;
+      // Hinner enheten inte med ritas duken grövre, i stället för att hacka.
+      if (gick < 250) trog += (gick - trog) * 0.04;
+      if (trog > 30 && rutor > 50 && !sparsam && !lugnt) { sparsam = true; mat(true); }
+      if (g && !himlen) byggHimmel();
 
+      const kvar = mal - vrid;
+      vrid = lugnt || Math.abs(kvar) < 0.002 ? mal : vrid + kvar * (1 - Math.pow(0.87, takt));
+      ut = lugnt ? 1 : ut + (1 - ut) * (1 - Math.pow(0.92, takt));
+      // Kameran svävar sakta av sig själv, och följer pekaren när den är över kartan.
+      const svav = lugnt ? 0 : 1, mjuk = 1 - Math.pow(0.93, takt);
+      lutX += (malX + svav * Math.sin(tid / 4700) * 0.4 - lutX) * mjuk; lutY += (malY + svav * Math.cos(tid / 6100) * 0.4 - lutY) * mjuk;
+      fart = fart < 0.0004 ? 0 : fart * Math.pow(0.94, takt);
+      const rx = (bredd / 2 - Math.min(64, bredd * 0.15)) * ut, ry = hojd * (0.33 + lutY * 0.008) * ut, cx = bredd / 2 + lutX * 3, cy = hojd * 0.47 - MITT;
       // På en smal skärm trycks planeterna ut mot sidorna, så att namnen inte krockar.
-      const form = bredd < 480 ? 0.5 : 0.85, ut = function (v) { const c = Math.cos(v); return Math.sign(c) * Math.pow(Math.abs(c), form) * rx; };
-      [1, 0.72, 0.46].forEach(function (d, i) {
-        g.strokeStyle = 'rgba(147,197,253,' + [0.34, 0.15, 0.1][i] + ')'; g.lineWidth = i ? 1 : 1.5;
-        g.setLineDash(i ? [2, 7] : []);
+      const form = bredd < 480 ? 0.5 : 0.85, x = function (v) { const c = Math.cos(v); return Math.sign(c) * Math.pow(Math.abs(c), form) * rx; };
+      // Banan är ljusast närmast läsaren.
+      if (g) {
+        himmel(tid, cx, cy, takt);
+        const banljus = g.createLinearGradient(0, cy - ry, 0, cy + ry);
+        banljus.addColorStop(0, 'rgba(147,197,253,.14)'); banljus.addColorStop(1, 'rgba(191,219,254,.5)');
+        g.strokeStyle = banljus; g.lineWidth = 1.4;
         g.beginPath();
-        for (let v = 0; v < 6.4; v += 0.05) g.lineTo(cx + ut(v) * d, cy - lyft + Math.sin(v) * ry * d);
+        for (let v = 0; v < 6.32; v += 0.05) g.lineTo(cx + x(v), cy + Math.sin(v) * ry);
         g.stroke();
+      }
+
+      const svaj = lugnt ? 0 : Math.sin(tid / 5300) * 0.03;
+      let vantar = false;
+      noder.forEach(function (n, i) {
+        const v = i * steg + vrid + svaj + Math.PI / 2, djup = (Math.sin(v) + 1) / 2;   // 1 = närmast
+        const gunga = lugnt ? 0 : Math.sin(tid / 1100 + i * 1.3) * 2.5, storlek = (0.74 + djup * 0.34) * (i === valt ? 1.12 : 1);
+        n.djup = djup; n.v = v; n.solX = cx; n.solY = cy; n.r = n.radie * storlek;
+        n.x = cx + x(v) + lutX * (djup - 0.4) * 24; n.y = cy + Math.sin(v) * ry + lutY * (djup - 0.4) * 14 + gunga;
+        n.vantar = vantar; vantar = vantar || !evRymd.ytor[n.ton + n.sort];
+        // Ikonen ska ligga mitt på klotet, hur många rader texten under än har.
+        n.el.style.transform = 'translate(-50%,-50%) translate(' + n.x.toFixed(1) + 'px,' + (n.y + n.lyft * storlek).toFixed(1) + 'px) scale(' + storlek.toFixed(3) + ')';
+        const z = Math.round(djup * 20);   // den som är närmast ligger överst, så att den går att trycka på
+        if (n.ordning !== z) { n.ordning = z; n.el.style.zIndex = z; n.el.style.setProperty('--djup', (0.84 + djup * 0.16).toFixed(2)); }
       });
-      g.setLineDash([]);
+      sol.el.style.transform = 'translate(-50%,-50%) translate(' + (cx - bredd / 2).toFixed(1) + 'px,' + (sol.lyft - MITT).toFixed(1) + 'px)';
+      if (!g) { if (!lugnt && syns) bestall(); return; }
 
       noder.forEach(function (n, i) {
-        const v = i * steg + vrid + Math.PI / 2, djup = (Math.sin(v) + 1) / 2;   // 1 = närmast
-        const gunga = lugnt ? 0 : Math.sin((tid || 0) / 1100 + i * 1.3) * 3;
-        const x = cx + ut(v) + lutX * (djup - 0.4) * 30, y = cy + Math.sin(v) * ry + lutY * (djup - 0.4) * 18 + gunga;
-        n.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + ((0.76 + djup * 0.3) * (i === valt ? 1.12 : 1)).toFixed(3) + ')';
-        const z = Math.round(djup * 20);   // den som är närmast ligger överst, så att den går att trycka på
-        if (n.ordning !== z) { n.ordning = z; n.style.zIndex = z; n.style.setProperty('--djup', (0.74 + djup * 0.26).toFixed(2)); }
-        // Ljuset från solen till planeten, med en puls som vandrar utåt.
-        const py = y - lyft, ljus = g.createLinearGradient(cx, cy - lyft, x, py);
-        ljus.addColorStop(0, 'rgba(251,191,36,.75)'); ljus.addColorStop(1, toner[i]);
-        g.globalAlpha = i === valt ? 0.95 : 0.22 + djup * 0.18;
-        g.strokeStyle = ljus; g.lineWidth = i === valt ? 4 : 1.5;
-        g.beginPath(); g.moveTo(cx, cy - lyft); g.lineTo(x, py); g.stroke();
-        if (!lugnt) {
-          const p = ((tid || 0) / (i === valt ? 900 : 2600) + i * 0.37) % 1;
-          g.globalAlpha = Math.sin(Math.PI * p); g.fillStyle = i === valt ? '#fef3c7' : toner[i];
-          g.beginPath(); g.arc(cx + (x - cx) * p, cy - lyft + (py - cy + lyft) * p, i === valt ? 4.5 : 2.4, 0, 2 * Math.PI); g.fill();
+        // Svansen efter planeten i banan.
+        g.strokeStyle = n.ton; g.lineCap = 'butt';
+        for (let k = 0; k < 9; k++) {
+          const a = n.v + 0.06 + k * 0.055;
+          g.globalAlpha = (1 - k / 9) * (0.2 + n.djup * 0.45); g.lineWidth = (1 - k / 9) * 3.4 * (0.5 + n.djup * 0.6);
+          g.beginPath(); g.moveTo(cx + x(a), cy + Math.sin(a) * ry); g.lineTo(cx + x(a + 0.057), cy + Math.sin(a + 0.057) * ry); g.stroke();
+        }
+        // Ljuset från solen till planeten, med en puls som vandrar utåt. Rakt framåt böjs det runt solens namn,
+        // utåt sett från mitten. Sidan byts mjukt, så att strålen inte hoppar när planeten passerar.
+        const dx = n.x - cx, dy = n.y - cy, langd = Math.hypot(dx, dy) || 1, mot = Math.abs(dx) > langd * 0.2 ? Math.sign(dx) : n.mot || 1;
+        n.mot = mot; n.sida = lugnt || n.sida == null ? mot : n.sida + (mot - n.sida) * mjuk;
+        const boj = (0.12 + 0.68 * Math.pow(Math.max(0, dy / langd), 6)) * n.sida;
+        const bx = cx + dx / 2 + dy * boj, by = cy + dy / 2 - dx * boj, ljus = g.createLinearGradient(cx, cy, n.x, n.y);
+        ljus.addColorStop(0, 'rgba(251,191,36,.75)'); ljus.addColorStop(1, n.ton);
+        g.lineCap = 'round'; g.strokeStyle = ljus;
+        g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(bx, by, n.x, n.y);
+        if (i === valt) { g.globalAlpha = 0.28; g.lineWidth = 10; g.stroke(); }
+        g.globalAlpha = i === valt ? 0.95 : 0.2 + n.djup * 0.16; g.lineWidth = i === valt ? 3 : 1.4; g.stroke();
+        if (lugnt) return;
+        const p = (tid / (i === valt ? 1100 : 2800) + i * 0.37) % 1, q = 1 - p, s = i === valt ? 13 : 7;
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * p);
+        g.drawImage(evSken(i === valt ? '#fef3c7' : n.ton), q * q * cx + 2 * q * p * bx + p * p * n.x - s, q * q * cy + 2 * q * p * by + p * p * n.y - s, s * 2, s * 2);
+        g.globalCompositeOperation = 'source-over';
+      });
+      g.globalAlpha = 1;
+
+      const balte = function (fram) {
+        for (let i = 0, antal = bredd < 480 || sparsam ? 46 : stenar.length; i < antal; i++) {
+          const s = stenar[i], v = s.v + (lugnt ? 0 : tid / 60000) + vrid * 0.4, d = (Math.sin(v) + 1) / 2;
+          if (d > 0.5 !== fram) continue;
+          const r = s.r * (0.55 + d * 0.7);
+          g.globalAlpha = 0.25 + d * 0.5; g.fillStyle = i % 3 ? '#b9a993' : '#e8dcc6';
+          g.beginPath(); g.arc(cx + x(v) * s.d, cy + Math.sin(v) * ry * s.d + s.y * (0.4 + d * 0.6), r, 0, 6.283); g.fill();
         }
         g.globalAlpha = 1;
-      });
+      };
+      // Bakifrån och fram: det som är bortom solen, solen, och sedan det som är närmare än den.
+      const ordnade = noder.map(function (n, i) { return i; }).sort(function (a, b) { return noder[a].djup - noder[b].djup; });
+      balte(false);
+      ordnade.forEach(function (i) { if (noder[i].djup < 0.5) planet(noder[i], i, tid); });
+      solen(tid, cx, cy, sol.radie);
+      balte(true);
+      ordnade.forEach(function (i) { if (noder[i].djup >= 0.5) planet(noder[i], i, tid); });
       if (!lugnt && syns) bestall();
     }
     function bestall() { if (!ram) ram = requestAnimationFrame(rita); }
-    function mat() {
-      bredd = el.clientWidth; hojd = el.clientHeight;
-      const skala = Math.min(2, window.devicePixelRatio || 1);
-      duk.width = bredd * skala; duk.height = hojd * skala;
-      g.setTransform(skala, 0, 0, skala, 0, 0);
+    function mat(tvinga) {
+      if (!el.isConnected) return stada();
+      // Först läses allt, sedan skrivs det.
+      noder.concat(sol || []).forEach(function (n) {
+        const i = n.el.firstElementChild;
+        if (!i.offsetWidth) return;
+        n.radie = i.offsetWidth / 2; n.lyft = n.el.offsetHeight / 2 - i.offsetTop - i.offsetHeight / 2;
+      });
+      const b = el.clientWidth, h = el.clientHeight, tathet = Math.min(sparsam ? 1 : 2, window.devicePixelRatio || 1);
+      if (g && (tvinga === true || b !== bredd || h !== hojd || tathet !== skala)) {
+        skala = tathet; bredd = b; hojd = h;
+        duk.width = b * skala; duk.height = h * skala;
+        g.setTransform(skala, 0, 0, skala, 0, 0);
+        if (b) byggHimmel();
+      }
+      bredd = b; hojd = h;
       bestall();
     }
+    /** Sidan har ritats om och den här kartan är borta: lämna tillbaka minnet genast. */
+    function stada() {
+      if (matare) matare.disconnect();
+      if (vaktare) vaktare.disconnect();
+      window.removeEventListener('resize', mat);
+      if (himlen) himlen.width = himlen.height = 0;
+      duk.width = duk.height = 0; bredd = 0; himlen = null;
+    }
 
-    if (window.ResizeObserver) new ResizeObserver(mat).observe(el); else { mat(); window.addEventListener('resize', mat); }
-    if (window.IntersectionObserver) new IntersectionObserver(function (poster) { syns = poster[poster.length - 1].isIntersecting; if (syns) bestall(); }).observe(el);
+    const matare = window.ResizeObserver ? new ResizeObserver(mat) : null;
+    const vaktare = window.IntersectionObserver ? new IntersectionObserver(function (poster) {
+      if (!el.isConnected) return stada();
+      syns = poster[poster.length - 1].isIntersecting;
+      if (syns) bestall();
+    }) : null;
+    if (vaktare) vaktare.observe(el);
 
     // Dra i sidled för att snurra. Ett drag är inget klick, så planeten under fingret väljs inte.
     el.addEventListener('pointerdown', function (e) { if (e.isPrimary) drag = { x: e.clientX, vrid: mal, flyttad: false }; });
@@ -5256,26 +5614,39 @@
       system = min;
       el.classList.toggle('ev-karta-min', min);
       alla.forEach(function (n) { n.hidden = n.classList.contains('ev-nod-min') !== min; });
-      noder = alla.filter(function (n) { return !n.hidden && !n.classList.contains('ev-nod-mitt'); });
-      toner = noder.map(function (n) { return n.style.getPropertyValue('--ton'); });
+      const visas = alla.filter(function (n) { return !n.hidden; }).map(function (n) {
+        return { el: n, ton: n.style.getPropertyValue('--ton').trim(), radie: 30, lyft: MITT };
+      });
+      sol = visas.find(function (n) { return n.el.classList.contains('ev-nod-mitt'); });
+      noder = visas.filter(function (n) { return n !== sol; });
+      noder.forEach(function (n, i) {
+        n.rgb = evRgb(n.ton);
+        n.sort = ['hav', 'berg', 'gas'][i % 3];
+        // Den valda bilens planeter bär en ring, så att de går att skilja från de allmänna.
+        if (min) n.ring = 'rgb(' + n.rgb.map(function (k) { return Math.round(k + (255 - k) * 0.45); }).join(',') + ')';
+      });
       steg = 2 * Math.PI / noder.length;
       el.parentNode.querySelectorAll('.ev-system button').forEach(function (k) { k.setAttribute('aria-pressed', String((k.dataset.hubb === 'Min elbil') === min)); });
       // I vila står planeterna på var sida om solen, inte rakt bakom den.
       mal = steg / 2;
       vrid = mal - 1.6;
+      ut = 0.55;
+      if (matare) { matare.disconnect(); matare.observe(el); visas.forEach(function (n) { matare.observe(n.el); }); }
+      mat(true);
       return true;
     }
+    if (!matare) window.addEventListener('resize', mat);
 
     return function (namn, direkt) {
       const bytt = bytSystem(evArMin(namn));
-      valt = noder.findIndex(function (n) { return n.dataset.vidKanal === namn && !!namn; });
+      valt = noder.findIndex(function (n) { return n.el.dataset.vidKanal === namn && !!namn; });
       if (valt >= 0) {
         // Kortaste vägen runt.
         const mot = -valt * steg;
         mal = mot + Math.round((vrid - mot) / (2 * Math.PI)) * 2 * Math.PI;
         if (direkt) vrid = mal;
       }
-      if (direkt) vrid = mal; else if (!lugnt) fart = bytt ? 0.09 : 0.035;
+      if (direkt) { vrid = mal; ut = 1; } else if (!lugnt) fart = bytt ? 0.09 : 0.035;
       bestall();
     };
   }
