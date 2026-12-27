@@ -1430,6 +1430,33 @@
   //
   // Aliaset gör bara att man HITTAR rätt oavsett vilket namn man känner till: raden visar
   // det andra namnet, och sökningen matchar på båda.
+  // ===== BIL UR LÄNK BÖRJAR — testas av backend/src/test/js/lank-prov.js =====
+  /** Bilnamnet i ord: "MG MG5 Electric" blir mg mg5 electric, "Volkswagen ID.4" blir volkswagen id 4. */
+  function evNamnOrd(namn) {
+    return String(namn || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/mercedes-benz/, "mercedes").replace(/^mg (?=mg)/, "").replace(/^(mgs?\d)/, "mg $1").replace(/-/g, "")
+      .split(/[^a-z0-9+#]+/).filter(Boolean);
+  }
+  /**
+   * Bilen som CarAdvice länkar till (?bil=Tesla Model 3&kwh=55.4&km=430), som index i listan. Märke och
+   * modell måste stämma. Av modellens versioner väljs den vars batteri och räckvidd ligger närmast. -1 = finns inte.
+   */
+  function evBilUrLank(cars, namn, kwh, km) {
+    const ord = evNamnOrd(namn), krav = /^(model|id|ioniq|ds|e|ix|zs|range)$/.test(ord[1] || "") ? 3 : 2;
+    if (ord.length < 2) return -1;
+    const avstand = function (a, b) { return a > 0 && b > 0 ? Math.abs(a - b) / b : 0; };
+    let bast = -1, minst = Infinity;
+    cars.forEach(function (c, i) {
+      const egna = evNamnOrd(c.name);
+      for (let k = 0; k < Math.min(krav, ord.length); k++) if (egna[k] !== ord[k]) return;
+      const olika = ord.filter(function (o) { return egna.indexOf(o) < 0; }).length + egna.filter(function (o) { return ord.indexOf(o) < 0; }).length;
+      const p = avstand(parseFloat(kwh), c.batteryKwh) + avstand(parseFloat(km), c.rangeKm) + olika * .02;
+      if (p < minst) { minst = p; bast = i; }
+    });
+    return bast;
+  }
+  // ===== BIL UR LÄNK SLUTAR =====
+
   const NAMNBYTEN = [
     { ny: "EC40", gammal: "C40 Recharge", gammaltOrd: "C40" },
     { ny: "EX40", gammal: "XC40 Recharge", gammaltOrd: "XC40" }
@@ -1986,6 +2013,11 @@
       });
       if (markesvaljare) markesvaljare.fyll(cars);
       evDataKlar();
+      const lank = new URLSearchParams(location.search);
+      const lankMil = parseInt(lank.get("mil"), 10), milFalt = document.getElementById("ev-daily-mil");
+      if (lankMil >= 50 && lankMil <= 10000 && milFalt) milFalt.value = lankMil;
+      const fran = state.carIndex === null ? evBilUrLank(cars, lank.get("bil"), lank.get("kwh"), lank.get("km")) : -1;
+      if (fran >= 0) { sel.value = String(fran); sel.dispatchEvent(new Event("change", { bubbles: true })); }
     })
     .catch(() => {
       clearTimeout(bilVantetimer);
