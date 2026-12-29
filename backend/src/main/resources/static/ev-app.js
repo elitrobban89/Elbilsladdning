@@ -7137,8 +7137,11 @@
   function hamtaZonsnitt(zon) {
     if (state.elSnitt[zon] || state.elSnittHamtar[zon]) return;
     state.elSnittHamtar[zon] = true;
-    fetch(BILRESA_API + '/api/electricity-price/snitt?zone=' + zon)
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    const las = url => fetch(url + '?zone=' + zon)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    // CarAdvice har snittet färdigt i databasen. Bilresa räknar det på plats och är reserv.
+    las(CARADVICE + '/api/elpris/snitt')
+      .catch(() => las(BILRESA_API + '/api/electricity-price/snitt'))
       .then(d => {
         if (!(d && d.vinter > 0 && d.sommar > 0 && d.snitt > 0)) throw new Error('inget snitt');
         state.elSnitt[zon] = d;

@@ -130,6 +130,20 @@ class GroqServiceHttpTest {
     }
 
     @Test
+    void reservtextenCachasInteUtanAiFragasIgenNarGransenSlappt() throws Exception {
+        status = 429;
+        body = "{\"error\":{\"message\":\"try again in 30s\"}}";
+        service.recommend(CAR, List.of(STATION), null);
+
+        var tid = GroqService.class.getDeclaredField("quotaExceededUntil");
+        tid.setAccessible(true);
+        tid.setLong(service, 0);
+        status = 200;
+        body = ok("REKOMMENDATION: Ta Ionity Arlanda.\\nVISSTE DU ATT: Elmotorer har fa rorliga delar.");
+        assertThat(service.recommend(CAR, List.of(STATION), null).recommendation()).isEqualTo("Ta Ionity Arlanda.");
+    }
+
+    @Test
     void rekommendationTrasigtSvarGerFallbackUtanCachning() {
         status = 200;
         body = "{\"oformodat\":true}";

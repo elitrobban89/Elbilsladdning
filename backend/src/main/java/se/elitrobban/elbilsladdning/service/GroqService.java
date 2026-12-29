@@ -694,9 +694,8 @@ TESTER:
             if (e.getStatusCode().value() == 429) {
                 quotaExceededUntil = System.currentTimeMillis() + parseRetryMs(e.getResponseBodyAsString());
             }
-            GroqResult fallback = buildFallback(car, stations);
-            recommendCache.put(key, new CacheEntry(fallback, System.currentTimeMillis()));
-            return fallback;
+            // Reservtexten cachas inte: AI:n är ofta tillbaka inom en minut, och quotaExceededUntil håller igen till dess
+            return buildFallback(car, stations);
         } catch (Exception e) {
             return buildFallback(car, stations);
         }

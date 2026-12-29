@@ -3,6 +3,8 @@ package se.elitrobban.elbilsladdning.service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import se.elitrobban.elbilsladdning.model.BlocketAnnonser;
+import se.elitrobban.elbilsladdning.repository.BlocketAnnonserRepository;
 import se.elitrobban.elbilsladdning.scraper.BlocketUsedPriceClient;
 
 import java.util.List;
@@ -186,6 +188,57 @@ class ElbilsmarknadServiceTest {
         tjanst.forBil("Volvo EX30 Twin Motor", true);
         assertThat(anrop[0]).isEqualTo(2);
         assertThat(tjanst.cachad("Volvo EX30 Cross Country", true)).isPresent();
+    }
+
+    /** Lagret som en karta: det som sparas med save kommer tillbaka ur findById. */
+    private static BlocketAnnonserRepository lager(java.util.Map<String, BlocketAnnonser> rader) {
+        BlocketAnnonserRepository r = org.mockito.Mockito.mock(BlocketAnnonserRepository.class);
+        org.mockito.Mockito.when(r.findById(org.mockito.ArgumentMatchers.anyString()))
+                .thenAnswer(i -> java.util.Optional.ofNullable(rader.get(i.<String>getArgument(0))));
+        org.mockito.Mockito.when(r.save(org.mockito.ArgumentMatchers.any())).thenAnswer(i -> {
+            BlocketAnnonser a = i.getArgument(0);
+            rader.put(a.getSokord(), a);
+            return a;
+        });
+        return r;
+    }
+
+    private ElbilsmarknadService tjanst(java.util.Map<String, BlocketAnnonser> rader, List<JsonNode> svar, int[] anrop) {
+        ElbilsmarknadService t = new ElbilsmarknadService(new BlocketUsedPriceClient() {
+            @Override
+            public List<JsonNode> elbilsannonser(String sokord, int salesForm) {
+                anrop[0]++;
+                return svar;
+            }
+        });
+        t.lager = lager(rader);
+        return t;
+    }
+
+    @Test
+    void prisernaOverleverAttTjanstenSomnarOchArReservNarBlocketArNere() throws Exception {
+        var rader = new java.util.HashMap<String, BlocketAnnonser>();
+        int[] anrop = {0};
+        List<JsonNode> annonser = List.of(annons("Volvo", "EX30", "El", 340_000, 2024, 100),
+                annons("Volvo", "EX30", "El", 380_000, 2025, null));
+        var fore = tjanst(rader, annonser, anrop).forBil("Volvo EX30 Twin Motor", true);
+        assertThat(fore.orElseThrow().begagnad().antal()).isEqualTo(1);
+
+        // Ny instans med tomt minne: samma svar, inga nya anrop
+        assertThat(tjanst(rader, null, anrop).forBil("Volvo EX30 Twin Motor", true)).isEqualTo(fore);
+        assertThat(anrop[0]).isEqualTo(2);
+
+        // Två dagar gammalt: Blocket frågas, och svarar det inte visas de sparade priserna med sin riktiga tid
+        long tva = System.currentTimeMillis() - 2 * 24 * 60 * 60 * 1000L;
+        rader.computeIfPresent("Volvo EX30", (k, a) -> new BlocketAnnonser(k, a.getJson(), tva));
+        var reserv = tjanst(rader, null, anrop).forBil("Volvo EX30 Twin Motor", true).orElseThrow();
+        assertThat(anrop[0]).isEqualTo(4);
+        assertThat(reserv.begagnad()).isEqualTo(fore.get().begagnad());
+        assertThat(reserv.hamtadMs()).isEqualTo(tva);
+
+        // Över en vecka: hellre inget pris
+        rader.computeIfPresent("Volvo EX30", (k, a) -> new BlocketAnnonser(k, a.getJson(), tva - 6 * 24 * 60 * 60 * 1000L));
+        assertThat(tjanst(rader, null, anrop).forBil("Volvo EX30 Twin Motor", true)).isEmpty();
     }
 
     private List<JsonNode> i3Nya() throws Exception {

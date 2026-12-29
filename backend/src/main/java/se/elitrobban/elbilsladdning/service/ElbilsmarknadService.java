@@ -1,9 +1,14 @@
 package se.elitrobban.elbilsladdning.service;
 
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import se.elitrobban.elbilsladdning.model.BlocketAnnonser;
+import se.elitrobban.elbilsladdning.repository.BlocketAnnonserRepository;
 import se.elitrobban.elbilsladdning.scraper.BlocketUsedPriceClient;
 
 import java.text.Normalizer;
@@ -41,6 +46,8 @@ public class ElbilsmarknadService {
 
     /** Annonspriser rör sig över veckor, inte timmar — ett dygn räcker gott. */
     private static final long CACHE_TTL_MS = 24 * 60 * 60 * 1000L;
+    /** Så gamla priser får visas när Blocket inte svarar. Hämtningstiden följer med i svaret. */
+    private static final long RESERV_MS = 7 * 24 * 60 * 60 * 1000L;
     /** Tak så att cachen inte växer obegränsat; bilistan har runt 520 namn. */
     private static final int CACHE_MAX = 1_000;
 
@@ -74,6 +81,11 @@ public class ElbilsmarknadService {
 
     private final BlocketUsedPriceClient blocket;
     private final Map<String, Annonser> cache = new ConcurrentHashMap<>();
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    /** Annonserna i databasen, som överlever att tjänsten somnar. Valfri: proven skapar tjänsten med {@code new}. */
+    @Autowired(required = false)
+    BlocketAnnonserRepository lager;
 
     public ElbilsmarknadService(BlocketUsedPriceClient blocket) {
         this.blocket = blocket;
@@ -92,11 +104,17 @@ public class ElbilsmarknadService {
         String sokord = sokord(bilnamn);
         List<JsonNode> nya = blocket.elbilsannonser(sokord, BlocketUsedPriceClient.SALES_FORM_NY);
         List<JsonNode> beg = blocket.elbilsannonser(sokord, BlocketUsedPriceClient.SALES_FORM_BEGAGNAD);
-        if (nya == null || beg == null) return Optional.empty();
+        if (nya == null || beg == null) {
+            Annonser gamla = urLagret(sokord);
+            if (gamla == null || System.currentTimeMillis() - gamla.tid() > RESERV_MS) return Optional.empty();
+            log.info("marknad: Blocket svarade inte för \"{}\", visar sparade priser", sokord);
+            return Optional.of(berakna(bilnamn, saljsNy, gamla.nya(), gamla.begagnade(), gamla.tid()));
+        }
 
         Annonser a = new Annonser(nya, beg, System.currentTimeMillis());
         if (cache.size() >= CACHE_MAX) cache.clear();
         cache.put(sokord, a);
+        spara(sokord, a);
         Marknadsbild bild = berakna(bilnamn, saljsNy, a.nya(), a.begagnade(), a.tid());
         log.info("marknad: {} (sök \"{}\") — ny {} st, median {} kr; begagnad {} st, median {} kr",
                 bilnamn, sokord, bild.ny().antal(), bild.ny().medianKr(),
@@ -104,12 +122,64 @@ public class ElbilsmarknadService {
         return Optional.of(bild);
     }
 
-    /** Bara det som redan finns i cachen — för AI-prompten, som inte ska vänta på Blocket i onödan. */
+    /** Bara det som redan finns i minnet eller databasen — för AI-prompten, som inte ska vänta på Blocket i onödan. */
     public Optional<Marknadsbild> cachad(String bilnamn, boolean saljsNy) {
         if (bilnamn == null) return Optional.empty();
-        Annonser a = cache.get(sokord(bilnamn));
-        if (a == null || System.currentTimeMillis() - a.tid() > CACHE_TTL_MS) return Optional.empty();
+        String sokord = sokord(bilnamn);
+        Annonser a = cache.get(sokord);
+        if (!farsk(a)) {
+            a = urLagret(sokord);
+            if (!farsk(a)) return Optional.empty();
+            if (cache.size() >= CACHE_MAX) cache.clear();
+            cache.put(sokord, a);
+        }
         return Optional.of(berakna(bilnamn, saljsNy, a.nya(), a.begagnade(), a.tid()));
+    }
+
+    private static boolean farsk(Annonser a) {
+        return a != null && System.currentTimeMillis() - a.tid() <= CACHE_TTL_MS;
+    }
+
+    /** Ett databasfel får aldrig stoppa prisvisningen, här eller i {@link #spara}. */
+    private Annonser urLagret(String sokord) {
+        if (lager == null) return null;
+        try {
+            BlocketAnnonser rad = lager.findById(sokord).orElse(null);
+            if (rad == null) return null;
+            JsonNode n = mapper.readTree(rad.getJson());
+            List<JsonNode> nya = new ArrayList<>(), beg = new ArrayList<>();
+            n.path("nya").forEach(nya::add);
+            n.path("begagnade").forEach(beg::add);
+            return new Annonser(nya, beg, rad.getHamtadMs());
+        } catch (RuntimeException e) {
+            log.warn("marknad: sparade annonser för \"{}\" kunde inte läsas: {}", sokord, e.getMessage());
+            return null;
+        }
+    }
+
+    private void spara(String sokord, Annonser a) {
+        if (lager == null) return;
+        try {
+            ObjectNode n = mapper.createObjectNode();
+            n.set("nya", bantade(a.nya()));
+            n.set("begagnade", bantade(a.begagnade()));
+            lager.save(new BlocketAnnonser(sokord, mapper.writeValueAsString(n), a.tid()));
+        } catch (RuntimeException e) {
+            log.warn("marknad: annonserna för \"{}\" kunde inte sparas: {}", sokord, e.getMessage());
+        }
+    }
+
+    /** Bara fälten {@link #berakna} läser. Hela annonserna är många gånger större. */
+    private JsonNode bantade(List<JsonNode> annonser) {
+        var ut = mapper.createArrayNode();
+        for (JsonNode a : annonser) {
+            ObjectNode rad = ut.addObject();
+            for (String falt : List.of("make", "model", "fuel", "year", "mileage"))
+                if (a.has(falt)) rad.set(falt, a.get(falt));
+            rad.putObject("price").set("amount", a.path("price").path("amount").isMissingNode()
+                    ? mapper.nullNode() : a.path("price").path("amount"));
+        }
+        return ut;
     }
 
     /**
