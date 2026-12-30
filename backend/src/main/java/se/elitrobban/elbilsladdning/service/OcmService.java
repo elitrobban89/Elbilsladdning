@@ -23,6 +23,11 @@ public class OcmService {
     private String apiKey;
 
     private final RestClient http = HttpTimeouts.restClient();
+    private final ValutaKurser valuta;
+
+    public OcmService(ValutaKurser valuta) {
+        this.valuta = valuta;
+    }
 
     public List<StationDto> findNearby(double lat, double lon, CarSpec car) {
         return findNearby(lat, lon, car, 15);
@@ -221,7 +226,7 @@ public class OcmService {
 
             StationDto dto = new StationDto(name, address, dist, stLat, stLon, maxEffKw, bestStationKw, connLabel, op,
                     cost, null, ocmConnCount, ocmId, landskod(addr));
-            return dto.abroad() ? dto.withUsageCost(UtlandsPris.tillKr(cost, dto.country())) : dto;
+            return dto.abroad() ? dto.withUsageCost(UtlandsPris.tillKr(cost, dto.country(), valuta.kurser())) : dto;
         } catch (Exception e) {
             return null;
         }

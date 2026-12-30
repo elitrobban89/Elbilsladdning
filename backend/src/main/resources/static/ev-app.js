@@ -218,11 +218,9 @@
   /**
    * Växelkurs EUR→SEK för utländska laddpriser.
    *
-   * HÅRDKODAD MED FLIT, men på ETT ställe. En riktig kurstjänst är rätt lösning den dag
-   * priserna ska stämma på kronan; tills dess är det viktiga att talet går att hitta och
-   * ändra på en rad. Uppdaterad 2026-08-18.
+   * Reserv tills dagens kurs från Riksbanken kommit med /api/charging-price (eurSek).
    */
-  const EUR_SEK = 11.5;
+  let EUR_SEK = 11.23;
 
   /**
    * Antaget hemmapris per kWh, för jämförelsen "+X kr jämfört med hemmaladdning".
@@ -2105,7 +2103,7 @@
   // faktaraden jämför. Med position hade svaret handlat om närmaste stolpe i stället.
   fetch(API + "/api/charging-price")
     .then(r => r.json())
-    .then(d => { if (d && d.cheapest && d.priciest) state.laddpriser = d; })
+    .then(d => { if (d && d.eurSek > 0) EUR_SEK = d.eurSek; if (d && d.cheapest && d.priciest) state.laddpriser = d; })
     .catch(() => {})
     .finally(() => renderTipsOnly());
 

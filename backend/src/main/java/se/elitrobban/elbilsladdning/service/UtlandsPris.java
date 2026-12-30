@@ -14,9 +14,6 @@ import java.util.regex.Pattern;
  */
 final class UtlandsPris {
 
-    /** Riksbankens kurser 2026-12-30. Priset skrivs alltid med "~", så en liten kursändring gör inget. */
-    static final double NOK = 1.06, DKK = 1.50, EUR = 11.23;
-
     private static final String TAL = "(\\d+(?:[.,]\\d+)?)";
     private static final Pattern PRIS = Pattern.compile(TAL + "(?:\\s*[-–]\\s*" + TAL + ")?");
     /** Startavgift, minutpris och abonnemang går inte att skriva som ett pris per kWh. */
@@ -25,16 +22,16 @@ final class UtlandsPris {
     private UtlandsPris() {}
 
     /** @return till exempel "~6,25 kr/kWh (5,90 norska kr)", "Gratis", eller tomt när priset inte går att läsa */
-    static String tillKr(String text, String land) {
+    static String tillKr(String text, String land, ValutaKurser.Kurser kurser) {
         String t = text == null ? "" : text.toLowerCase(Locale.ROOT);
         if (ANNAT.matcher(t).find()) return "";
         if (t.contains("free") || t.contains("gratis")) return "Gratis";
 
         double kurs;
         String valuta;
-        if (t.contains("eur") || t.contains("€")) { kurs = EUR; valuta = "euro"; }
-        else if (t.contains("nok") || (t.contains("kr") && "NO".equals(land))) { kurs = NOK; valuta = "norska kr"; }
-        else if (t.contains("dkk") || (t.contains("kr") && "DK".equals(land))) { kurs = DKK; valuta = "danska kr"; }
+        if (t.contains("eur") || t.contains("€")) { kurs = kurser.eur(); valuta = "euro"; }
+        else if (t.contains("nok") || (t.contains("kr") && "NO".equals(land))) { kurs = kurser.nok(); valuta = "norska kr"; }
+        else if (t.contains("dkk") || (t.contains("kr") && "DK".equals(land))) { kurs = kurser.dkk(); valuta = "danska kr"; }
         else return "";
 
         Matcher m = PRIS.matcher(t);

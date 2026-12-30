@@ -23,6 +23,7 @@ import se.elitrobban.elbilsladdning.service.ApiNinjasService;
 import se.elitrobban.elbilsladdning.service.ChargepriceService;
 import se.elitrobban.elbilsladdning.service.GroqService;
 import se.elitrobban.elbilsladdning.service.NobilService;
+import se.elitrobban.elbilsladdning.service.ValutaKurser;
 import se.elitrobban.elbilsladdning.service.OcmService;
 import se.elitrobban.elbilsladdning.service.OperatorPriceService;
 
@@ -80,10 +81,11 @@ public class ChargingController {
     private final OperatorPriceService operatorPrices;
     private final NobilService         nobil;
     private final CarSpecService       carSpecService;
+    private final ValutaKurser         valuta;
 
     public ChargingController(OcmService ocm, GroqService groq, ChargepriceService chargeprice,
                               ApiNinjasService apiNinjas, OperatorPriceService operatorPrices,
-                              NobilService nobil, CarSpecService carSpecService) {
+                              NobilService nobil, CarSpecService carSpecService, ValutaKurser valuta) {
         this.ocm            = ocm;
         this.groq           = groq;
         this.chargeprice    = chargeprice;
@@ -91,6 +93,7 @@ public class ChargingController {
         this.operatorPrices = operatorPrices;
         this.nobil          = nobil;
         this.carSpecService = carSpecService;
+        this.valuta         = valuta;
     }
 
     @GetMapping("/health")
@@ -506,6 +509,9 @@ public class ChargingController {
      * finns och ibland inte är samma sak som ett fält som inte finns.
      */
     private void laggTillYtterligheter(Map<String, Object> out) {
+        ValutaKurser.Kurser kurser = valuta.kurser();   // appen räknar om europriser med samma kurs
+        out.put("eurSek", kurser.eur());
+        out.put("kursDatum", kurser.datum());
         var billig = operatorPrices.billigast();
         var dyr    = operatorPrices.dyrast();
         if (billig == null || dyr == null) return;

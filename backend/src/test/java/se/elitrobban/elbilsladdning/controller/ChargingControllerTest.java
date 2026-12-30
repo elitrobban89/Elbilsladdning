@@ -47,6 +47,12 @@ class ChargingControllerTest {
     @MockitoBean private OperatorPriceService operatorPrices;
     @MockitoBean private NobilService nobil;
     @MockitoBean private CarSpecService carSpecService;
+    @MockitoBean private se.elitrobban.elbilsladdning.service.ValutaKurser valuta;
+
+    @org.junit.jupiter.api.BeforeEach
+    void kurser() {
+        when(valuta.kurser()).thenReturn(new se.elitrobban.elbilsladdning.service.ValutaKurser.Kurser(1.1, 1.6, 11.9, "2027-02-01"));
+    }
 
     // Minst två bilar med räckvidd — kostnadsjämförelsen kräver att det finns "andra" bilar.
     private static final List<CarSpec> CARS = List.of(
@@ -457,6 +463,7 @@ class ChargingControllerTest {
         org.assertj.core.api.Assertions.assertThat(svar).contains("5,90 norska kr").doesNotContain("6,49");
 
         mvc.perform(get("/api/charging-price").header("CF-Connecting-IP", "10.9.9.78").param("lat", "59.91").param("lon", "10.74"))
-           .andExpect(jsonPath("$.station").value("Mer Oslo")).andExpect(jsonPath("$.priceKr").value(6.25));
+           .andExpect(jsonPath("$.station").value("Mer Oslo")).andExpect(jsonPath("$.priceKr").value(6.25))
+           .andExpect(jsonPath("$.eurSek").value(11.9)).andExpect(jsonPath("$.kursDatum").value("2027-02-01"));
     }
 }

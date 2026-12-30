@@ -69,7 +69,11 @@ prov("varEur flaggas sa stationskortet kan visa omraknat pris", () => {
 prov("EUR räknas om med EUR_SEK, inte med ett hårdkodat tal", () => {
   const r = P.tolkaLaddpris("0,45 EUR/kWh");
   lika(r.krPerKwh, 0.45 * P.EUR_SEK, "omräkningen");
-  if (P.EUR_SEK !== 11.5) throw new Error("kursen har ändrats — uppdatera provet medvetet");
+  if (P.EUR_SEK !== 11.23) throw new Error("kursen har ändrats — uppdatera provet medvetet");
+});
+
+prov("dagens eurokurs från servern ersätter reserven", () => {
+  if (!/let EUR_SEK = /.test(kalla) || !/d\.eurSek > 0\) EUR_SEK = d\.eurSek/.test(kalla)) throw new Error("kursen kopplas inte in");
 });
 
 prov("gratis flaggas, oavsett skiftläge och språk", () => {
