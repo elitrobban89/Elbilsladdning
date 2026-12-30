@@ -301,4 +301,15 @@ class RouteServiceTest {
         assertThat(OcmService.landskod(java.util.Map.of("Country", java.util.Map.of("ISOCode", "no")))).isEqualTo("NO");
         assertThat(OcmService.landskod(java.util.Map.of())).isNull();
     }
+
+    @Test
+    void snabbladdareLangreBortGarForeLangsamLaddareVidVagen() {
+        // Hem från Bergen (2026-12-30) blev stoppet 7,4 kW fast det fanns snabbladdare en bit bort
+        when(ocmService.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(stationVid(vag, 235, 7.4)));
+        when(ocmService.findNearby(anyDouble(), anyDouble(), any(), org.mockito.ArgumentMatchers.anyInt()))
+                .thenReturn(List.of(stationVid(vag, 215, 150)));
+        assertThat(service().plan(STHLM_LAT, STHLM_LON, GBG_LAT, GBG_LON, bil(400)).stops().get(0).station().maxEffKw()).isEqualTo(150);
+        when(ocmService.findNearby(anyDouble(), anyDouble(), any(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(List.of());
+        assertThat(service().plan(STHLM_LAT, STHLM_LON, GBG_LAT, GBG_LON, bil(400)).stops().get(0).station().maxEffKw()).isEqualTo(7.4);
+    }
 }

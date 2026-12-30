@@ -30,6 +30,9 @@ public class RouteService {
     /** Så långt bilen når i verkligheten, samma 85 % av WLTP som appen visar. En etapp får aldrig bli längre. */
     static final double REACH_SHARE = 0.85;
 
+    /** Så stark ska laddaren vara för att duga som stopp på vägen, om bilen klarar det. */
+    static final double FAST_KW = 40;
+
     private final OcmService ocmService;
     private final OperatorPriceService operatorPrices;
     private final RoadRouteService roads;
@@ -117,6 +120,9 @@ public class RouteService {
         double earlierKm = Math.max(minKm, targetKm - hopKm * 0.25);
         double[][] searches = {{targetKm, 15}, {targetKm, 40}, {earlierKm, 40}, {targetKm, 80}};
 
+        // En vanlig laddare tar många timmar, så den tas bara när ingen av sökningarna ger en snabbladdare.
+        double fastKw = Math.min(FAST_KW, car.maxDcKw());
+        Candidate slow = null;
         // Mitt i en stad är de 15 närmaste laddarna ofta bara AC, så där söks snabbladdarna för sig först.
         if (inTown) {
             double[] p = road.pointAt(targetKm);
@@ -130,9 +136,11 @@ public class RouteService {
                     ? ocmService.findNearby(p[0], p[1], car)
                     : ocmService.findNearby(p[0], p[1], car, radius);
             Candidate best = best(found, road, minKm, maxKm);
-            if (best != null) return best;
+            if (best == null) continue;
+            if (best.station().maxEffKw() >= fastKw) return best;
+            if (slow == null) slow = best;
         }
-        return null;
+        return slow;
     }
 
     private static Candidate best(List<StationDto> found, RoadRoute road, double minKm, double maxKm) {
