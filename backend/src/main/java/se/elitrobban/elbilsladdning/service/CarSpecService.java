@@ -17,7 +17,7 @@ import java.util.Map;
 public class CarSpecService {
 
     private static final Logger log = LoggerFactory.getLogger(CarSpecService.class);
-    private static final long CACHE_TTL_MS = 2 * 60 * 60 * 1000L;
+    private static final long CACHE_TTL_MS = 10 * 60 * 1000L;   // CarAdvice läser samma tabell direkt, så listorna får inte skilja länge
 
     private final EvSpecRepository evSpecRepo;
     private volatile List<CarSpec> cache;
