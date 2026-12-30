@@ -330,21 +330,27 @@ prov("tipsens scener ritas med riktiga tal, för en snabb och en långsam bil", 
 
 prov("rutan om att byta räknar gränsen, besparingen och återbetalningen", () => {
   const rakna = new Function("const ETS2_KR_PER_LITER = 1.11;\n" + klipp("  function evBytaRakna(") + "\n return evBytaRakna;")();
-  const r = rakna({ liter: 0.6, bensin: 18, kwhMil: 1.8, hemma: 3, publik: 5, mil: 1000, kostnad: 54000 });
-  if (Math.abs(r.gransHemma - 9) > 1e-9 || Math.abs(r.gransPublik - 15) > 1e-9) throw new Error("gräns " + r.gransHemma + " " + r.gransPublik);
-  if (r.spar !== 5400 || r.sparPublik !== 1800 || r.ar !== 10 || r.ets !== 666) throw new Error(JSON.stringify(r));
-  const med = premie => rakna({ liter: 0.6, bensin: 18, kwhMil: 1.8, hemma: 3, mil: 1000, kostnad: 54000, premie }).ar;
+  const r = rakna({ liter: 0.6, bensin: 18, kwhMil: 1.8, el: 3, mil: 1000, kostnad: 54000 });
+  if (Math.abs(r.grans - 9) > 1e-9) throw new Error("gräns " + r.grans);
+  if (r.spar !== 5400 || r.ar !== 10 || r.ets !== 666) throw new Error(JSON.stringify(r));
+  const med = premie => rakna({ liter: 0.6, bensin: 18, kwhMil: 1.8, el: 3, mil: 1000, kostnad: 54000, premie }).ar;
   if (med(46800) !== 7200 / 5400 || med(64800) !== 0) throw new Error("premien dras inte av rätt");
-  if (rakna({ liter: null, kwhMil: 2, hemma: 2 }) !== null) throw new Error("räknade utan förbrukning");
-  const utan = rakna({ liter: 0.6, bensin: null, kwhMil: 2, hemma: 2, publik: null, mil: 1000 });
-  if (utan.spar !== null || utan.gransPublik !== null || utan.ar !== null) throw new Error("gissade utan bensinpris");
-  if (rakna({ liter: 0.3, bensin: 10, kwhMil: 2, hemma: 3, mil: 1000, kostnad: 1000 }).ar !== null) throw new Error("återbetalning fast elen är dyrare");
+  if (rakna({ liter: null, kwhMil: 2, el: 2 }) !== null) throw new Error("räknade utan förbrukning");
+  const utan = rakna({ liter: 0.6, bensin: null, kwhMil: 2, el: 2, mil: 1000 });
+  if (utan.spar !== null || utan.ar !== null) throw new Error("gissade utan bensinpris");
+  if (rakna({ liter: 0.3, bensin: 10, kwhMil: 2, el: 3, mil: 1000, kostnad: 1000 }).ar !== null) throw new Error("återbetalning fast elen är dyrare");
+});
+
+prov("rutan om att byta räknar på publik laddare, aldrig på hemmapriset", () => {
+  const rita = klipp("  function evBytaRita(") + klipp("  function evBytaResa(") + klipp("  function evBytaSkala(");
+  if (!/el = VANLIGT_PUBLIKT_KR/.test(rita) || !/const VANLIGT_PUBLIKT_KR = 5;/.test(kalla)) throw new Error("priset ska vara 5 kr/kWh");
+  if (/laddning hemma|laddar hemma|El hemma|hemmaladdning|kWh hemma/.test(rita)) throw new Error("hemmaladdning nämns i jämförelsen");
 });
 
 prov("0 kr för bytet är ett svar, och premien räknas in i åren", () => {
   const rakna = new Function("const ETS2_KR_PER_LITER = 1.11;\n" + klipp("  function evBytaRakna(") + "\n return evBytaRakna;")();
   const ar = new Function(klipp("  function evBytaAr(") + "\n return evBytaAr;")();
-  const bas = { liter: 0.6, bensin: 18, kwhMil: 1.8, hemma: 3, mil: 1000 };
+  const bas = { liter: 0.6, bensin: 18, kwhMil: 1.8, el: 3, mil: 1000 };
   if (rakna({ ...bas, kostnad: 0 }).ar !== 0 || rakna({ ...bas, kostnad: null }).ar !== null) throw new Error("0 och tomt ska skiljas åt");
   if (ar(5400, 0, 0)[0].kr !== 5400 || ar(5400, 0, 46800)[0].kr !== 52200 || ar(5400, null, 46800)[0].kr !== 5400) throw new Error("startbeloppet");
   const a = ar(5400, 54000, 0), b = ar(5400, 81000, 0);
