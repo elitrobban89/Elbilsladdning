@@ -29,6 +29,11 @@ public record StationDto(
         return country != null && !country.equalsIgnoreCase("SE");
     }
 
+    public StationDto withUsageCost(String cost) {
+        return new StationDto(name, address, distanceKm, lat, lon, maxEffKw, stationKw, connectorType, operator, cost,
+                chargepricePerKwh, connectorCount, ocmId, country);
+    }
+
     public String bestPrice() {
         if (chargepricePerKwh != null && !chargepricePerKwh.isBlank()) return chargepricePerKwh;
         if (usageCost         != null && !usageCost.isBlank())         return usageCost;

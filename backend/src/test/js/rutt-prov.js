@@ -17,7 +17,7 @@ function klipp(start) {
   return kalla.slice(i, kalla.indexOf("\n  }\n", i) + 5);
 }
 const bygg = new Function("state", "elprisKontext", "tolkaLaddpris", "document", "abonnemangFor",
-  klipp("  function evRuttBehov(") + klipp("  function evHemFraga(") + klipp("  function evRuttFraga(") + klipp("  function evStoppPris(") + klipp("  function evRuttSvar(") + klipp("  function evAllaStopp(") + klipp("  function evPlatsnamn(") + klipp("  function buildStationContext(") + klipp("  function evChattFakta(") + klipp("  function evRackvidd(") + klipp("  function verkligaMil(") + klipp("  function evTid(")
+  klipp("  function evRuttBehov(") + klipp("  function evHemFraga(") + klipp("  function evRuttFraga(") + kalla.match(/  function evStoppPris\(.*\n/)[0] + kalla.match(/  function evUtomlands\(.*\n/)[0] + klipp("  function evRuttSvar(") + klipp("  function evAllaStopp(") + klipp("  function evPlatsnamn(") + klipp("  function buildStationContext(") + klipp("  function evChattFakta(") + klipp("  function evRackvidd(") + klipp("  function verkligaMil(") + klipp("  function evTid(")
   + kalla.match(/  const LADDKURVA = .*\n/)[0] + klipp("  function dcLaddtidMin(")
   + "\n return { behov: evRuttBehov, fraga: evRuttFraga, kontext: buildStationContext, fakta: evChattFakta, pris: evStoppPris, svar: evRuttSvar, alla: evAllaStopp, plats: evPlatsnamn };");
 
@@ -69,7 +69,7 @@ prov("enkel resa nämner inte hemvägen", !/Hem:/.test(svar({ returnTrip: null }
 prov("stoppen numreras i en följd dit och hem", a.alla(data).map(s => s.order + (s.hem ? "h" : "")).join() === "1,2h");
 prov("frågan till chatboten har med hemvägen", a.fraga(Object.assign({}, rutt, { returnTrip: hem }), null).includes("ladda 1 gång på hemvägen, men inte om jag laddar fullt på plats"));
 prov("utan retur är frågan som förut", !/hemvägen|undefined/.test(a.fraga(rutt, null)));
-prov("utländska priser säger valutan", a.pris({ usageCost: "5,90 kr/kWh", country: "NO" }).includes("norska kronor") && a.pris({ usageCost: "DKK 4", country: "DK" }) === "DKK 4" && a.pris({ usageCost: "5 kr", country: "SE" }) === "5 kr" && a.pris({ usageCost: "", country: "NO" }) === "");
+prov("laddare utomlands utan pris hänvisar till operatören, svenska lämnas tomma", a.pris({ usageCost: "~6,25 kr/kWh (5,90 norska kr)", country: "NO" }) === "~6,25 kr/kWh (5,90 norska kr)" && /operatörens app/.test(a.pris({ usageCost: "", country: "DK" })) && a.pris({ country: "SE" }) === "" && a.pris({}) === "");
 prov("platsen visas med land utanför Sverige", a.plats({ display_name: "Legoland, Åstvej, Billund", address: { town: "Billund", country: "Danmark", country_code: "dk" } }) === "Legoland, Billund, Danmark" && a.plats({ display_name: "Oslo, Norge", address: { city: "Oslo", country: "Norge", country_code: "no" } }) === "Oslo, Norge" && a.plats({ display_name: "Göteborg, Sverige", address: { country: "Sverige", country_code: "se" } }) === "Göteborg");
 prov("sökningen täcker Sverige, Norge och Danmark", kalla.includes("countrycodes=se,no,dk"));
 

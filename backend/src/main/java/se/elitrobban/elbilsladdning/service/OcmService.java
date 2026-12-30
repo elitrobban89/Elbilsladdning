@@ -219,7 +219,9 @@ public class OcmService {
                 default        -> bestType;
             };
 
-            return new StationDto(name, address, dist, stLat, stLon, maxEffKw, bestStationKw, connLabel, op, cost, null, ocmConnCount, ocmId, landskod(addr));
+            StationDto dto = new StationDto(name, address, dist, stLat, stLon, maxEffKw, bestStationKw, connLabel, op,
+                    cost, null, ocmConnCount, ocmId, landskod(addr));
+            return dto.abroad() ? dto.withUsageCost(UtlandsPris.tillKr(cost, dto.country())) : dto;
         } catch (Exception e) {
             return null;
         }

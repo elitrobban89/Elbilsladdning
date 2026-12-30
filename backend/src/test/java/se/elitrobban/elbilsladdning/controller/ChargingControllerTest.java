@@ -438,4 +438,25 @@ class ChargingControllerTest {
            .andExpect(jsonPath("$.reply").value("Inga meddelanden."));
         org.mockito.Mockito.verify(groq, org.mockito.Mockito.never()).chat(any(), any(), any());
     }
+
+    @Test
+    void laddareUtomlandsFarAldrigSvensktPris() throws Exception {
+        StationDto utan = new StationDto("Recharge Oslo", "", 0.4, 59.91, 10.74, 87, 150, "CCS Combo 2 (DC)", "Recharge", "", null, 4, "1", "NO");
+        StationDto med = new StationDto("Mer Oslo", "", 1.4, 59.92, 10.75, 87, 150, "CCS Combo 2 (DC)", "MER",
+                "~6,25 kr/kWh (5,90 norska kr)", null, 4, "2", "NO");
+        when(carSpecService.getCars()).thenReturn(CARS);
+        when(ocm.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(utan, med));
+        when(ocm.findNearbyDc(anyDouble(), anyDouble(), any())).thenReturn(List.of(utan, med));
+        when(operatorPrices.getApproxPrice(any(), any())).thenReturn("~6,49 kr/kWh");
+        when(operatorPrices.parseKr("~6,25 kr/kWh (5,90 norska kr)")).thenReturn(6.25);
+        when(groq.recommend(any(), any(), any())).thenReturn(new GroqService.GroqResult("x", "y"));
+
+        String svar = mvc.perform(get("/api/stations").header("CF-Connecting-IP", "10.9.9.77")
+                .param("lat", "59.91").param("lon", "10.74").param("carIndex", "0"))
+           .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        org.assertj.core.api.Assertions.assertThat(svar).contains("5,90 norska kr").doesNotContain("6,49");
+
+        mvc.perform(get("/api/charging-price").header("CF-Connecting-IP", "10.9.9.78").param("lat", "59.91").param("lon", "10.74"))
+           .andExpect(jsonPath("$.station").value("Mer Oslo")).andExpect(jsonPath("$.priceKr").value(6.25));
+    }
 }

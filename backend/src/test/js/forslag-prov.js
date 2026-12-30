@@ -55,6 +55,13 @@ prov("laddsidans publika laddare är Kungsmässan, med och utan stationssökning
   app.state.lastData = { kandidater };
   assert.strictEqual(app.evPublikLaddare(bil).namn, "Kungsmässan");
 });
+prov("laddare utomlands: omräknat pris, inget svenskt medlemskap och inget förslag utan pris", () => {
+  const no = (namn, usageCost) => Object.assign(st(namn, "", 1, 150, "0", "Recharge", 4), { chargepricePerKwh: null, usageCost, country: "NO" });
+  const f = app.laddForslag({ kandidater: [no("Recharge Oslo", "~6,25 kr/kWh (5,90 norska kr)"), no("Utan pris", "")] }, { batteryKwh: 60, maxAcKw: 11, maxDcKw: 170 });
+  assert.deepStrictEqual(f.map(x => [x.s.name, x.rad.kr]), [["Recharge Oslo", 6.25]]);
+  assert.match(app.forslagKort(f[0]), /5,90 norska kr/);
+  assert.doesNotMatch(app.forslagKort(f[0]), /Recharge Move/);
+});
 prov("flest laddare vinner bara när priset är nästan lika", () => {
   const car = { batteryKwh: 60, maxAcKw: 11, maxDcKw: 170 };
   const val = kr => app.laddForslag({ kandidater: [st("Liten", "", 1, 22, "4,00", "", 2), st("Stor", "", 1, 22, kr, "", 20)] }, car)[0].s.name;

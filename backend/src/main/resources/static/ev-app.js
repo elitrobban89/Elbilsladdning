@@ -2838,8 +2838,11 @@
     return f ? { namn: f.s.name, km: f.s.distanceKm, kw: Math.round(f.rad.kw), kr: f.rad.kr, antal: f.rad.antal, park: parkeringFor(f.s) } : null;
   }
 
+  function evUtomlands(s) { return !!s.country && s.country !== 'SE'; }
+
   /** Nätverkets abonnemang ur nattrutinens lista, om stationen hör till ett nätverk som har ett. */
   function abonnemangFor(s) {
+    if (evUtomlands(s)) return null;   // medlemspriserna är svenska
     const text = ((s.operator || "") + " " + (s.name || "")).toLowerCase();
     const p = (state.natverkspriser || []).find(x => x && x.abonnemang && x.natverk && text.includes(String(x.natverk).toLowerCase()));
     return p ? p.abonnemang : null;
@@ -3024,7 +3027,8 @@
         : "";
       const displayPrice = (pris.varEur && pris.krPerKwh) ? `${pris.krPerKwh.toFixed(2)} kr/kWh` : rawPrice;
       const priceBadgeCls = isFree ? " free" : "";
-      const priceBadge = rawPrice ? `<div class="ev-price-badge${priceBadgeCls}">${displayPrice}</div>${costHint}${homeHint}` : "";
+      const okantPris  = !rawPrice && evUtomlands(s) ? `<div class="ev-cost-hint">Priset står i operatörens app</div>` : "";
+      const priceBadge = rawPrice ? `<div class="ev-price-badge${priceBadgeCls}">${displayPrice}</div>${costHint}${homeHint}` : okantPris;
       const addr       = s.address ? `<div class="ev-station-addr">${s.address}</div>` : "";
       const opTag      = s.operator && !s.operator.includes("Unknown")
         ? `<span class="ev-operator-tag">${s.operator}</span>` : "";
@@ -3047,7 +3051,7 @@
       const _appEl = document.querySelector('.ev-app') || document.getElementById('ev-output');
       const isMob = (_appEl ? _appEl.offsetWidth : window.innerWidth) <= 600;
       if (isMob) {
-        const priceBadgeMob = rawPrice ? `<span class="ev-price-badge${priceBadgeCls}" style="font-size:.7rem;padding:2px 6px;">${displayPrice}</span>` : "";
+        const priceBadgeMob = rawPrice ? `<span class="ev-price-badge${priceBadgeCls}" style="font-size:.7rem;padding:2px 6px;">${displayPrice}</span>` : okantPris;
         stationsHtml += `
           <div class="ev-station">
             <div class="ev-station-bar ${speedClass}"></div>
@@ -4666,7 +4670,7 @@
         + (dc || !L.nyckel || L.reservFel ? '' : L.reservKlar ? ' Ingen snabbladdare med känt pris hittades inom 15 km.' : ' Söker närmaste snabbladdare …');
     } else {
       not = '📍 ' + esc(dc.name) + ', ' + dc.distanceKm.toFixed(1).replace('.', ',') + ' km bort. ' + (calc.krPerKwh === 0 ? 'Gratis.'
-        : calc.krPerKwh != null ? kr(calc.krPerKwh) + ' kr/kWh' + (calc.prisSnitt ? ' (riksnitt, stationens pris saknas).' : '.') : 'Priset saknas.');
+        : calc.krPerKwh != null ? kr(calc.krPerKwh) + ' kr/kWh' + (calc.prisSnitt ? ' (svenskt snittpris, laddarens pris saknas).' : '.') : 'Priset saknas.');
     }
     const kurva = valt.hemma || valt.id === 'publik' ? null : dcLaddtidMin(bil.batteryKwh, fran, till, bil.maxDcKw, valt.id === 'max' ? null : dc.maxEffKw);
     if (kurva && kurva.over80Min > 0) not += '<br>🐢 Över 80 % går laddningen långsamt: den biten tar ~' + evTid(kurva.over80Min) + '.';
@@ -6913,7 +6917,7 @@
     if (calc) {
       let calcStr = "Laddtidskalkylator: " + calc.carName + " · " + calc.fromPct + "% → " + calc.toPct + "% (" + calc.kwhCharge + " kWh) · " + calc.effKw + " kW toppeffekt · tid " + calc.timeStr + " för just " + calc.fromPct + "→" + calc.toPct + " % (räknat med att effekten sjunker över 80 %"
         + (calc.tidTill80 ? "; till 80 % ~" + calc.tidTill80 : "") + ")";
-      if (calc.cost != null) calcStr += " · kostnad ~" + calc.cost + " kr" + (calc.prisSnitt ? " (räknat på riksgenomsnittet, stationens pris okänt)" : "");
+      if (calc.cost != null) calcStr += " · kostnad ~" + calc.cost + " kr" + (calc.prisSnitt ? " (räknat på svenskt snittpris, laddarens pris okänt)" : "");
       if (calc.rangeAdded) calcStr += " · räckvidd tillkommer ~" + calc.rangeAdded + " km";
       if (calc.stationName) calcStr += " · vid station: " + calc.stationName;
       contextParts.push(calcStr);
@@ -7783,11 +7787,8 @@
     return data.stops.concat(hem.map(function (s) { return Object.assign({}, s, { order: data.stopsNeeded + s.order, hem: true }); }));
   }
 
-  /** Priset på en laddare. I Norge och Danmark står det i landets egen valuta. */
-  function evStoppPris(s) {
-    const pris = s.chargepricePerKwh || s.usageCost || '', land = { NO: 'norska', DK: 'danska' }[s.country];
-    return pris && land && !/NOK|DKK|EUR|€/i.test(pris) ? pris + ' (' + land + ' kronor)' : pris;
-  }
+  /** Priset på en laddare. Servern har redan räknat om norska och danska kronor till svenska. */
+  function evStoppPris(s) { return s.chargepricePerKwh || s.usageCost || (evUtomlands(s) ? 'priset står i operatörens app' : ''); }
 
   /** Svaret först: behöver man ladda på vägen dit, och på vägen hem? */
   function evRuttSvar(data, till) {
@@ -7844,7 +7845,7 @@
       html += '</div>';
     }
     html += '<p class="ev-rutt-not">Räknat med fullt batteri när du kör och efter varje laddstopp, och på räckvidden i verkligheten (85 % av WLTP). På vintern går det åt mer.'
-      + (allaStopp.some(s => s.station.country === 'NO' || s.station.country === 'DK') ? ' Kolla priset i laddoperatörens app för laddare utomlands.' : '') + '</p>';
+      + (allaStopp.some(s => s.station.country === 'NO' || s.station.country === 'DK') ? ' Priser i Norge och Danmark är omräknade till svenska kronor.' : '') + '</p>';
     resultEl.innerHTML = html + '<a class="ev-byta-ga" href="' + esc(evResaLank({ start: sg.display, dest: eg.display, km: displayKm, retur: !!hem })) + '"><span aria-hidden="true">⚖️</span>Vad kostar resan mot bensin?<em aria-hidden="true">→</em></a>';
   }
 

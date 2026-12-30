@@ -286,6 +286,9 @@ public class ChargingController {
         // Step 2: Price enrichment for all 5 stations in parallel
         List<CompletableFuture<StationDto>> priceFutures = top5.stream().map(s ->
             CompletableFuture.supplyAsync(() -> {
+                // Utomlands gäller bara laddplatsens eget pris: källorna nedan har svenska priser
+                if (s.abroad()) return s;
+
                 // 1. Chargeprice (live, OCM-ID first, then network name)
                 String price = chargeprice.getPricePerKwh(s, car);
 
@@ -381,6 +384,7 @@ public class ChargingController {
         for (StationDto s : visade)
             if (s.name().equals(dc.name()) && s.distanceKm() == dc.distanceKm()) return s;
         if (dc.chargepricePerKwh() != null && !dc.chargepricePerKwh().isBlank()) return dc;
+        if (dc.abroad()) return dc;
         String pris = operatorPris.apply(dc.operator(), dc.name());
         if (pris == null) return dc;
         return new StationDto(dc.name(), dc.address(), dc.distanceKm(), dc.lat(), dc.lon(),
@@ -463,7 +467,7 @@ public class ChargingController {
                     .toList();
             for (StationDto s : byDistance) {
                 if (!s.connectorType().contains("DC")) continue;
-                String label = operatorPrices.getApproxPrice(s.operator(), s.name());
+                String label = s.abroad() ? s.bestPrice() : operatorPrices.getApproxPrice(s.operator(), s.name());
                 if (label == null) continue;   // operator not in the price table
                 Double kr = operatorPrices.parseKr(label);
                 if (kr == null) continue;      // free charging — not a trip cost basis
