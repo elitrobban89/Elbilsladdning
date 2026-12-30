@@ -273,9 +273,10 @@
     return null;
   }
 
-  // Vad parkeringen ungefär kostar medan bilen laddar 20→80 %, vid PHUS_KR_PER_TIM. Null utan bil.
+  // Vad parkeringen ungefär kostar medan bilen laddar 20→80 %, vid PHUS_KR_PER_TIM. Null utan bil, och utomlands där taxan inte gäller.
   function parkeringUnderLaddning(s, car) {
     const p = parkeringFor(s);
+    if (s.country && s.country !== 'SE') return null;
     if (!p || !p.avgift || !car?.batteryKwh || !(s.maxEffKw > 0)) return null;
     const isDC = String(s.connectorType || "").includes("DC");
     const kw = isDC ? Math.min(s.maxEffKw, car.maxDcKw || s.maxEffKw) : Math.min(s.maxEffKw, car.maxAcKw || 11);
