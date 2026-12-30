@@ -24,7 +24,7 @@ function klipp(start) {
   if (slut < 0) { console.error("Hittade inte funktionens slut"); process.exit(1); }
   return rader.slice(0, slut + 1).join("\n");
 }
-const block = ["  const ELBILSPREMIE = [[0, 'Ingen premie', '']];\n", klipp("  function buildByta("), klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evPelare("), klipp("  function evDiagram("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function evBil("), klipp("  function buildFunfactHtml(")].join("\n");
+const block = ["  const ELBILSPREMIE = [[0, 'Ingen premie', '']];\n", klipp("  function buildByta("), klipp("  function buildResekostnad("), klipp("  function evNar("), klipp("  function evKortskal("), klipp("  function evNyhetskort("), klipp("  function evVideokort("), klipp("  function evVideor("), klipp("  function evAmnen("), klipp("  function evAmne("), klipp("  function evVagg("), klipp("  function evStaplar("), klipp("  function evPelare("), klipp("  function evDiagram("), klipp("  function evBegrepp("), klipp("  function buildTankaLadda("), klipp("  function buildKwGuide("), klipp("  function buildVideoguide("), klipp("  function evBil("), klipp("  function buildFunfactHtml(")].join("\n");
 
 let fel = 0;
 function prov(namn, fn) {
@@ -372,9 +372,9 @@ prov("laddning på gymmet och jobbet räknar milen, täckningen och kostnaden", 
 prov("menyn skiljer på den egna bilen och det allmänna", () => {
   const h = bygg(tomtState, null), min = new Function(klipp("  function evArMin(") + "\n return evArMin;")();
   const noder = [...h.matchAll(/class="ev-nod([^"]*)" data-vid-kanal="([^"]*)"/g)].map(m => [m[2], m[1].includes("ev-nod-min")]);
-  if (noder.length !== 13) throw new Error(noder.length + " noder");
+  if (noder.length !== 14) throw new Error(noder.length + " noder");
   for (const [kanal, egen] of noder) if (min(kanal) !== egen) throw new Error(kanal + " ligger i fel system");
-  for (const v of ["Min elbil", "Min laddning", "Elpriset", "Min räckvidd", "Planera rutt"]) if (!h.includes('data-verktyg="' + v + '"')) throw new Error(v + " saknar vy");
+  for (const v of ["Min elbil", "Min laddning", "Elpriset", "Min räckvidd", "Planera rutt", "Resekostnad"]) if (!h.includes('data-verktyg="' + v + '"')) throw new Error(v + " saknar vy");
 });
 
 prov("räckvidden: vädret, körsträckan och jämförelsen", () => {

@@ -590,8 +590,20 @@
     ".ev-byta-matare input::-webkit-slider-runnable-track{height:100%;background:none;}.ev-byta-matare input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:100%;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input::-moz-range-track{background:none;}.ev-byta-matare input::-moz-range-thumb{width:40px;height:40px;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input:focus-visible::-webkit-slider-thumb{outline:3px solid #fde68a;}.ev-byta-matare input:focus-visible::-moz-range-thumb{outline:3px solid #fde68a;}" +
     ".ev-byta-snabb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:8px 0 16px;}.ev-byta-snabb span{font-size:12.5px;color:rgba(215,228,255,.9);}.ev-byta-snabb button{min-height:40px;padding:6px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#fff;background:#0a1326;border:1px solid rgba(147,197,253,.4);}.ev-byta-snabb button[aria-pressed='true']{border-color:#fbbf24;background:#5b3a07;}.ev-byta-snabb button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-byta-tips{margin:0 0 14px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;color:#fdf4ff;background:#4a1d5c;border:1px solid #f0abfc;}@media (prefers-reduced-motion:reduce){.ev-resa-p,.ev-resa-glod,.ev-resa-stjarnor circle{animation:none;}}" +
-    ".ev-byta-bilresa{display:flex;align-items:center;gap:12px;margin-top:16px;padding:13px 15px;border-radius:13px;text-decoration:none!important;color:#231500!important;background:linear-gradient(120deg,#fde047,#fbbf24);box-shadow:0 4px 0 #92400e,0 0 20px rgba(250,204,21,.35);}.ev-byta-bilresa:hover{filter:brightness(1.07);}.ev-byta-bilresa:focus-visible{outline:3px solid #fff;outline-offset:3px;}" +
-    ".ev-byta-bilresa i,.ev-byta-bilresa em{font-style:normal;font-size:22px;line-height:1;}.ev-byta-bilresa span{flex:1;min-width:0;}.ev-byta-bilresa b{display:block;font-size:15px;line-height:1.3;}.ev-byta-bilresa small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:#4a2c00;}" +
+    ".ev-byta:not(.ev-plats){container-type:inline-size;padding:20px;}.ev-byta:not(.ev-plats) .ev-byta-rubrik{gap:13px;margin-bottom:18px;font-size:21px;line-height:1.25;}.ev-byta-rubrik small{display:block;margin-top:4px;font-size:13.5px;font-weight:400;line-height:1.4;color:rgba(215,228,255,.85);}.ev-byta:not(.ev-plats) .ev-byta-rubrik i{font-size:27px;}" +
+    ".ev-byta:not(.ev-plats) .ev-byta-in{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}.ev-byta:not(.ev-plats) .ev-byta-premie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;}.ev-byta:not(.ev-plats) .ev-byta-premie>span{grid-column:1/-1;}" +
+    ".ev-byta:not(.ev-plats) .ev-byta-dra{margin-top:20px;padding:16px 14px 4px;border-radius:14px;background:rgba(3,8,22,.45);}.ev-byta:not(.ev-plats) .ev-byta-ut{margin-top:20px;}" +
+    ".ev-byta-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-bottom:20px;}.ev-byta-satt{--f:#86efac;padding:16px;border-radius:14px;background:rgba(134,239,172,.09);border:1px solid rgba(134,239,172,.32);}.ev-byta-satt.publikt{--f:#7dd3fc;background:rgba(125,211,252,.09);border-color:rgba(125,211,252,.32);}.ev-byta-satt.dyr{--f:#fca5a5;background:rgba(252,165,165,.09);border-color:rgba(252,165,165,.32);}" +
+    ".ev-byta-satt em{display:flex;align-items:center;gap:8px;font-style:normal;font-size:14px;font-weight:700;color:#fff;}.ev-byta-satt em i{font-style:normal;font-size:18px;}.ev-byta-satt strong{display:block;margin-top:8px;font-size:30px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--f);}.ev-byta-satt span{display:block;margin:3px 0 12px;font-size:13.5px;color:#eaf1ff;}.ev-byta-satt small{display:block;margin-top:5px;font-size:12.5px;line-height:1.45;color:rgba(215,228,255,.88);}.ev-byta-satt small b{color:#fff;}" +
+    ".ev-byta:not(.ev-plats) .ev-lad-rutor{margin-bottom:20px;}" +
+    ".ev-byta-bilresa{display:block;margin:20px 0 26px;padding:18px;border-radius:16px;text-decoration:none!important;color:#fff!important;background:radial-gradient(120% 140% at 50% 0,#33416f,#141d3a 70%);border:1px solid rgba(253,224,71,.5);transition:border-color .2s;}.ev-byta-bilresa:hover{border-color:#fde047;}.ev-byta-bilresa:focus-visible{outline:3px solid #fde68a;outline-offset:3px;}" +
+    ".ev-byta-mot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center;}.ev-byta-mot svg{display:block;width:84px;max-width:100%;height:auto;margin:0 auto 9px;}.ev-byta-mot .el{color:#4ade80;}.ev-byta-mot .bensin{color:#fb923c;}.ev-byta-mot .bensin svg{transform:scaleX(-1);}.ev-byta-mot b{display:block;font-size:15.5px;line-height:1.3;color:#fff;overflow-wrap:anywhere;}.ev-byta-mot small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:rgba(215,228,255,.88);}.ev-byta-mot>i{font-style:normal;font-size:13.5px;font-weight:700;color:rgba(215,228,255,.88);}" +
+    ".ev-byta-ga{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;box-sizing:border-box;margin-top:16px;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;line-height:1.25;color:#231500;background:linear-gradient(120deg,#fde047,#fbbf24);}.ev-byta-ga em{font-style:normal;font-size:20px;line-height:1;transition:transform .2s;}.ev-byta-bilresa:hover .ev-byta-ga em{transform:translateX(4px);}" +
+    ".elpromo-wrap{display:none!important;}a.ev-byta-ga{color:#231500!important;text-decoration:none!important;}button.ev-byta-ga{width:100%;border:0;font-family:inherit;cursor:pointer;}.ev-byta-ga:focus-visible{outline:3px solid #fff;outline-offset:3px;}" +
+    ".ev-resekostnad{container-type:inline-size;}.ev-resa-form,.ev-resa-ar{margin-top:16px;padding:18px;border-radius:16px;text-align:left;background:rgba(255,255,255,.05);}.ev-resa-form>strong,.ev-resa-ar>strong{display:block;margin-bottom:14px;font-size:17px;color:#fff;}.ev-resa-ar .ev-byta-bilresa{margin:0;}.ev-resa-retur{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px;margin-top:8px;font-size:14px;color:#eaf1ff;cursor:pointer;}.ev-resa-retur input{width:20px;height:20px;margin:0;accent-color:#fbbf24;}.ev-resa-form .ev-byta-ga{margin-top:6px;}" +
+    ".ev-byta-del{display:block;margin-bottom:11px;font-size:17px;color:#fff;}.ev-byta-fakta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.ev-byta-fakta section{padding:16px;border-radius:14px;background:rgba(255,255,255,.05);}.ev-byta-fakta .bred{grid-column:1/-1;}.ev-byta-fakta h4{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:0;font-size:15px;font-weight:700;line-height:1.3;color:#fff;}.ev-byta-fakta h4 i{font-style:normal;font-size:19px;}" +
+    ".ev-byta-siffror{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:11px;}.ev-byta-siffror span{font-size:12.5px;line-height:1.35;color:rgba(215,228,255,.88);}.ev-byta-siffror b{display:block;font-size:19px;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap;}.ev-byta-fakta p,.ev-byta-fakta li{margin:0;font-size:13px;line-height:1.55;color:rgba(225,235,255,.92);}.ev-byta-fakta ul{margin:0;padding:0 0 0 17px;list-style:disc;}.ev-byta-fakta li+li{margin-top:5px;}.ev-byta-fakta a{display:inline-block;padding:10px 0 2px;font-size:13.5px;font-weight:700;color:#93c5fd;}.ev-byta:not(.ev-plats) .ev-byta-liten{margin-top:14px;}" +
+    "@container (max-width:520px){.ev-byta-fakta{grid-template-columns:minmax(0,1fr);}}@container (max-width:430px){.ev-byta:not(.ev-plats) .ev-byta-in,.ev-byta:not(.ev-plats) .ev-byta-premie{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.ev-byta:not(.ev-plats) .ev-byta-in label:last-child,.ev-byta:not(.ev-plats) .ev-byta-premie button:first-of-type{grid-column:1/-1;}.ev-byta:not(.ev-plats) .ev-byta-falt{padding:0 9px;gap:4px;}.ev-byta-siffror{gap:10px 14px;}.ev-byta-siffror b{font-size:17px;}.ev-byta-dom{border-radius:14px;}.ev-byta-snabb span{flex:1 0 100%;text-align:center;}.ev-byta-snabb button{padding:6px 9px;font-size:12px;}.ev-byta-mot svg{width:64px;}.ev-byta-mot b{font-size:14px;}}@media (max-width:640px){.ev-byta:not(.ev-plats){padding:16px 13px;}.ev-byta:not(.ev-plats) .ev-byta-rubrik{font-size:19px;}}@media (prefers-reduced-motion:reduce){.ev-byta-bilresa,.ev-byta-ga em{transition:none;}}" +
     ".ev-byta-not{margin:13px 0 0;font-size:13px;line-height:1.55;color:rgba(220,232,255,.92);}.ev-byta-not a{color:#93c5fd;}.ev-byta-liten{margin-top:8px;font-size:12px;color:rgba(205,222,255,.78);}" +
     ".ev-plats-val{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}.ev-plats-val button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:13px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(180deg,#1a2b50,#0f1b36);border:1px solid rgba(147,197,253,.3);box-shadow:0 4px 0 #070e1e;}" +
     ".ev-plats-val i{font-style:normal;font-size:28px;line-height:1.1;}.ev-plats-val button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(34,197,94,.35);border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0d3a20);}.ev-plats-val button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
@@ -821,7 +833,7 @@
     ".ev-system button:hover{border-color:#fde68a;}.ev-system button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-system button[aria-pressed='true']{transform:translateY(4px);box-shadow:0 1px 0 #070e1e,0 0 20px rgba(251,191,36,.28);border-color:#fbbf24;background:linear-gradient(180deg,#5b3d0a,#2c1f0a);}" +
     ".ev-system button[data-hubb='Min elbil'][aria-pressed='true']{border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0b2f1b);box-shadow:0 1px 0 #070e1e,0 0 20px rgba(34,197,94,.35);}" +
-    ".ev-min-kort{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:6px;}" +
+    ".ev-min-kort{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:6px;}" +
     ".ev-min-kort button{display:flex;flex-direction:column;gap:5px;min-width:0;padding:13px;font:inherit;text-align:left;color:#e6eeff;cursor:pointer;border-radius:13px;background:linear-gradient(165deg,color-mix(in srgb,var(--ton) 22%,#12203c),#0c162b 70%);"
       + "border:1px solid color-mix(in srgb,var(--ton) 42%,transparent);box-shadow:0 6px 0 #060d1d;transition:transform .14s,box-shadow .14s;}" +
     ".ev-min-kort button:hover,.ev-min-kort button:focus-visible{transform:translateY(-3px);box-shadow:0 9px 0 #060d1d,0 0 22px color-mix(in srgb,var(--ton) 40%,transparent);outline:none;border-color:var(--ton);}" +
@@ -831,7 +843,7 @@
     ".ev-rv-vader{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px;}.ev-rv-vader i{font-style:normal;}" +
     ".ev-rv-vader button{padding:10px 6px;font:inherit;font-size:13px;font-weight:600;color:#e6eeff;cursor:pointer;border-radius:11px;background:linear-gradient(180deg,#1b2b4c,#13203b);border:1px solid rgba(147,197,253,.2);box-shadow:0 4px 0 #070e1e;}.ev-rv-vader button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-rv-vader button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(56,189,248,.35);border-color:#38bdf8;background:linear-gradient(180deg,#0c4a6e,#082f49);}" +
-    "@media (max-width:640px){#ev-rv-svar .ev-lad-rutor{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}#ev-rv-svar strong{font-size:min(16px,3.6vw);}.ev-rv-vader button{font-size:12px;}.ev-min-kort{grid-template-columns:1fr 1fr;gap:10px;}.ev-min-kort button{padding:11px;}.ev-min-kort strong{font-size:18px;}.ev-system{gap:9px;}.ev-system button{padding:9px 10px;gap:8px;}.ev-system strong{font-size:13.5px;}.ev-system small{font-size:11px;}.ev-system button>i{width:32px;height:32px;font-size:16px;}}" +
+    "@media (max-width:640px){#ev-rv-svar .ev-lad-rutor{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}#ev-rv-svar strong{font-size:min(16px,3.6vw);}.ev-rv-vader button{font-size:12px;}.ev-min-kort{grid-template-columns:1fr 1fr;gap:10px;}.ev-min-kort button:last-child{grid-column:1/-1;}.ev-min-kort button{padding:11px;}.ev-min-kort strong{font-size:18px;}.ev-system{gap:9px;}.ev-system button{padding:9px 10px;gap:8px;}.ev-system strong{font-size:13.5px;}.ev-system small{font-size:11px;}.ev-system button>i{width:32px;height:32px;font-size:16px;}}" +
     ".ev-karta:active{cursor:grabbing;}.ev-karta canvas{position:absolute;inset:0;width:100%;height:100%;}" +
     ".ev-nod{position:absolute;left:0;top:0;width:116px;font:inherit;color:#eef4ff;background:none;border:0;padding:0;cursor:pointer;text-align:center;opacity:var(--djup,1);will-change:transform;}" +
     // Planeten: ljus sida mot solen, skugga på andra sidan och en atmosfär i ämnets färg.
@@ -3641,15 +3653,23 @@
   /** Bensinpriset: det man skrivit själv, annars dagens snittpris från Bilresa. Null tills det hämtats. */
   function evBensinpris() { const v = evBytaVal(); return v.bensin > 0 ? v.bensin : state.bensinpris || null; }
 
+  const EV_BYTA_BIL = '<svg viewBox="0 0 64 30" aria-hidden="true"><path d="M4 23v-6q1-4 8-5l9-8q2-2 5-2h13q4 0 7 3l7 7q8 1 8 6v5z" fill="currentColor"/><path d="M19 12l6-6q1-1 3-1h3v7zM34 5h5q2 0 4 2l5 5H34z" fill="#0b1426"/><circle cx="17" cy="23" r="5.5" fill="#0b1426" stroke="#e2e8f0" stroke-width="2"/><circle cx="48" cy="23" r="5.5" fill="#0b1426" stroke="#e2e8f0" stroke-width="2"/></svg>';
   // ===== LÄNK TILL BILRESA BÖRJAR =====
   /**
    * Direktlänk till bränslekostnadssidan (2026-12-30, på användarens begäran): vad man sparar per år med
    * elbilen mot en Skoda Kamiq 1.0 TSI 110 hk DSG, 2021 års modell. Utan vald bil gäller MG5 Long Range.
    * Kalkylatorn räknar på sin egen förbrukning för bilen och tar motkwh bara när den inte har bilen.
+   *
+   * @param resa {start, dest, km, retur}: då gäller länken en resa i stället för ett år
    */
-  function evBilresaLank(bil, kwhMil, mil, bensin) {
+  function evBilresaLank(bil, kwhMil, mil, bensin, resa) {
     const p = new URLSearchParams();
-    p.set('ar', String(mil >= 50 && mil <= 20000 ? Math.round(mil) : 1500));
+    if (resa) {
+      p.set('start', resa.start);
+      p.set('dest', resa.dest);
+      if (resa.km > 0) p.set('mil', String(Math.round(resa.km) / 10));
+      if (resa.retur) p.set('retur', '1');
+    } else p.set('ar', String(mil >= 50 && mil <= 20000 ? Math.round(mil) : 1500));
     p.set('mode', 'bensin');
     p.set('bil', 'Skoda Kamiq 1.0 TSI 110 hk DSG');
     if (bensin > 0) p.set('pris', bensin.toFixed(2));
@@ -3659,18 +3679,52 @@
   }
   // ===== LÄNK TILL BILRESA SLUTAR =====
 
+  /** Samma länk för en resa, med den valda bilen och dagens bensinpris. */
+  function evResaLank(resa) {
+    const bil = evBil(), mil = bil ? verkligaMil(bil.rangeKm) : null;
+    return evBilresaLank(bil, mil ? bil.batteryKwh / mil : null, null, evBensinpris(), resa);
+  }
+
+  /**
+   * "Resekostnad" (2026-12-30): bränslekostnadssidan som en egen planet i den valda bilens system, i stället
+   * för reklamrutan som låg längst ner på WordPress-sidan. En resa eller ett helt år, elbilen mot en bensinbil.
+   */
+  function buildResekostnad(bil) {
+    const v = state.resa = state.resa || {}, namn = esc(bil ? bil.name : 'MG5 Long Range');
+    const falt = function (id, etikett, varde, ex) {
+      return '<label><span>' + etikett + '</span><span class="ev-byta-falt"><input type="text" required maxlength="80" autocomplete="off" data-resa="' + id + '" value="' + esc(varde || '') + '" placeholder="' + ex + '"></span></label>';
+    };
+    return '<div class="ev-lad ev-resekostnad" data-verktyg="Resekostnad" hidden>'
+      + '<div class="ev-lad-huvud"><strong>Vad kostar det att köra ' + namn + '?</strong><span>Jämför elen med bensinen, för en resa eller ett helt år.' + (bil ? '' : ' Välj en elbil överst på sidan för att räkna på en annan.') + '</span></div>'
+      + '<form class="ev-resa-form"><strong>🧭 En resa</strong><div class="ev-byta-in">' + falt('start', 'Från', v.start == null ? state.city : v.start, 't.ex. Kungsbacka') + falt('dest', 'Till', v.dest, 't.ex. Stockholm') + '</div>'
+      + '<label class="ev-resa-retur"><input type="checkbox" data-resa="retur"' + (v.retur ? ' checked' : '') + '>Tur och retur</label>'
+      + '<button type="submit" class="ev-byta-ga">Räkna ut resan<em aria-hidden="true">→</em></button></form>'
+      + '<div class="ev-resa-ar"><strong>📅 Ett helt år</strong><a class="ev-byta-bilresa" href="https://elitrobban.se/branslekostnad-berakning/"></a></div></div>';
+  }
+  document.addEventListener('input', function (e) {
+    const id = e.target && e.target.dataset && e.target.dataset.resa;
+    if (id) (state.resa = state.resa || {})[id] = id === 'retur' ? e.target.checked : e.target.value;
+  });
+  document.addEventListener('submit', function (e) {
+    if (!e.target.matches || !e.target.matches('.ev-resa-form')) return;
+    e.preventDefault();
+    const hamta = function (id) { return e.target.querySelector('[data-resa="' + id + '"]'); };
+    const start = hamta('start').value.trim(), dest = hamta('dest').value.trim();
+    if (start && dest) location.href = evResaLank({ start: start, dest: dest, retur: hamta('retur').checked });
+  });
+
   /** Rutan finns på laddsidan och i det allmänna; evBytaRita fyller i alla som syns. */
   function buildByta() {
     const falt = function (id, etikett, enhet, ex) {
       return '<label><span>' + etikett + '</span><span class="ev-byta-falt"><input type="text" inputmode="decimal" autocomplete="off" data-byta="' + id + '" placeholder="' + ex + '"><em>' + enhet + '</em></span></label>';
     };
-    return '<div class="ev-byta"><strong class="ev-byta-rubrik"><i aria-hidden="true">🔁</i>När lönar det sig att byta till elbil?</strong>'
-      + '<div class="ev-byta-in">' + falt('liter', 'Bilen du har i dag drar', 'liter per mil', '0,6') + falt('bensin', 'Bensinpris', 'kr per liter', 'hämtas') + falt('kostnad', 'Vad bytet kostar dig', 'kr', 'valfritt') + '</div>'
+    return '<div class="ev-byta"><strong class="ev-byta-rubrik"><i aria-hidden="true">🔁</i><span>När lönar det sig att byta till elbil?<small>Fyll i din bil, så ser du vad du sparar på drivmedlet</small></span></strong>'
+      + '<div class="ev-byta-in">' + falt('liter', 'Din bil drar', 'l/mil', '0,6') + falt('bensin', 'Bensinpris', 'kr/l', 'hämtas') + falt('kostnad', 'Vad bytet kostar dig', 'kr', 'valfritt') + '</div>'
       + '<div class="ev-byta-premie" role="group" aria-label="Elbilspremie"><span>🎁 <b>Elbilspremie från staten.</b> Räknas in när du väljer den</span>' + ELBILSPREMIE.map(function (p) {
         return '<button type="button" data-byta-premie="' + p[0] + '" aria-pressed="false"><b>' + p[1] + '</b>' + (p[2] ? '<small>' + p[2] + '</small>' : '') + '</button>'; }).join('') + '</div>'
       + '<div class="ev-byta-dra" hidden><p class="ev-byta-dom" aria-live="polite"></p><div class="ev-byta-matare"><div class="ev-byta-bild"></div><input type="range" min="0" max="30" step="0.1" data-byta-dra aria-label="Bensinpris i kronor per liter"></div>'
       + '<div class="ev-byta-snabb" role="group" aria-label="Prova ett bensinpris"><span>👆 Dra i pricken, eller prova</span><button type="button" data-byta-pris="i dag">I dag</button><button type="button" data-byta-pris="2028">Med EU-avgiften 2028</button><button type="button" data-byta-pris="25">25 kr</button></div></div>'
-      + '<div class="ev-byta-ut"></div><a class="ev-byta-bilresa" href="https://elitrobban.se/branslekostnad-berakning/"></a></div>';
+      + '<div class="ev-byta-ut"></div><a class="ev-byta-bilresa" href="https://elitrobban.se/branslekostnad-berakning/"></a><div class="ev-byta-info"></div></div>';
   }
 
   /** Skalan i rutan: från vilket bensinpris elen är billigare, och var priset ligger i dag. */
@@ -3741,25 +3795,43 @@
       return { kr: h, spar: x ? x.spar : null };
     };
     const vinter = s ? arstid(s.vinter) : null, sommar = s ? arstid(s.sommar) : null, helar = s ? arstid(s.snitt) : null;
-    let ut = '<p class="ev-byta-not">Skriv hur mycket bilen du har drar, så räknas det ut.</p>';
+    let ut = '<p class="ev-byta-not">Skriv hur mycket bilen du har drar, så räknas det ut.</p>', info = '';
     if (r) {
       const ja = r.spar > 0;
-      ut = '<p class="ev-byta-svar">Laddar du hemma är elen billigare så fort bensinen kostar över <b>' + kr(r.gransHemma) + ' kr</b> litern.'
-        + (r.gransPublik ? ' Laddar du bara publikt' + (ac ? ' (' + esc(ac.namn) + ', ' + kr(ac.kr) + ' kr/kWh)' : '') + ' går gränsen vid <b>' + kr(r.gransPublik) + ' kr</b>.' : '') + '</p>'
-        + (r.spar != null ? evBytaResa(r, v) : '')
+      // Ett kort per sätt att ladda: vad man sparar per år, och från vilket bensinpris elen är billigare.
+      const satt = function (klass, ikon, rubrik, spar, grans, pris) {
+        return '<div class="ev-byta-satt ' + klass + (spar < 0 ? ' dyr' : '') + '"><em><i aria-hidden="true">' + ikon + '</i>' + rubrik + '</em>'
+          + (spar != null ? '<strong>' + tal(Math.abs(spar)) + ' kr</strong><span>' + (spar >= 0 ? 'billigare' : 'dyrare') + ' per år än bensin</span>' : '')
+          + '<small>Elen är billigare när bensinen kostar över <b>' + kr(grans) + ' kr</b> litern</small><small>' + pris + '</small></div>';
+      };
+      const extra = (v.premie ? del(tal(v.premie) + ' kr', 'i elbilspremie, om du uppfyller villkoren', '#f0abfc') : '')
+        + (r.ar != null ? (r.ar === 0 ? del('Direkt', v.kostnad === 0 ? 'bytet kostar inget' : 'premien täcker vad bytet kostar', '#fde047') : del(r.ar > 50 ? 'över 50 år' : tal(r.ar, 1) + ' år', 'tills bytet betalat sig på drivmedlet' + (v.premie ? ', med premien avdragen' : ''), '#fde047')) : '');
+      ut = '<div class="ev-byta-par">' + satt('hemma', '🏠', 'Ladda hemma', r.spar, r.gransHemma, kr(hemma) + ' kr/kWh' + (L.eget != null ? ', ditt eget elpris' : L.hemma != null ? ', elpriset just nu' : ', ungefärligt pris'))
+        + (r.gransPublik ? satt('publikt', '🔌', 'Bara publik laddning', r.sparPublik, r.gransPublik, kr(publik) + ' kr/kWh' + (ac ? ', ' + esc(ac.namn) : '')) : '') + '</div>'
+        + (r.spar != null && extra ? '<div class="ev-lad-rutor">' + extra + '</div>' : '')
         + (v.premie && v.kostnad == null ? '<p class="ev-byta-tips">🎁 Premien är vald men inte avdragen än. Skriv <b>vad bytet kostar dig</b>, så räknas den in. Kostar det inget skriver du 0.</p>' : '')
-        + (r.spar != null ? '<div class="ev-lad-rutor">' + del((ja ? '' : '−') + tal(Math.abs(r.spar)) + ' kr', (ja ? 'billigare' : 'dyrare') + ' per år med laddning hemma' + (L.eget == null && L.hemma != null ? ', med elpriset just nu' : ''), ja ? '#86efac' : '#fca5a5')
-          + (r.sparPublik != null ? del((r.sparPublik >= 0 ? '' : '−') + tal(Math.abs(r.sparPublik)) + ' kr', (r.sparPublik >= 0 ? 'billigare' : 'dyrare') + ' per år med bara publik laddning', r.sparPublik >= 0 ? '#7dd3fc' : '#fca5a5') : '')
-          + (v.premie ? del(tal(v.premie) + ' kr', 'i elbilspremie, om du uppfyller villkoren', '#f0abfc') : '')
-          + (r.ar != null ? (r.ar === 0 ? del('Direkt', v.kostnad === 0 ? 'bytet kostar inget' : 'premien täcker vad bytet kostar', '#fde047') : del(r.ar > 50 ? 'över 50 år' : tal(r.ar, 1) + ' år', 'tills bytet betalat sig på drivmedlet' + (v.premie ? ', med premien avdragen' : ''), '#fde047')) : '') + '</div>' : '')
-        + (s ? '<p class="ev-byta-not">🌦️ <b>Elpriset varierar över året.</b> I ' + L.zon + ' kostade elen hemma i snitt <b>' + kr(vinter.kr) + ' kr</b> per kWh på vinterhalvåret och <b>' + kr(sommar.kr) + ' kr</b> på sommarhalvåret, allt inräknat. Just nu är det ' + kr(hemma) + ' kr.'
-          + (helar.spar != null ? ' Med snittet för hela året blir laddning hemma ungefär ' + tal(Math.abs(helar.spar)) + ' kr ' + (helar.spar >= 0 ? 'billigare' : 'dyrare') + ' än bensin.' : '') + '</p>' : '')
-        + '<p class="ev-byta-not">💶 <b>Elbilspremien</b> är för hushåll på landsbygden med inkomst under 80 % av medelinkomsten: 1 300 kr i månaden i 36 månader. Är inkomsten under 50 % får man 18 000 kr extra. Bilen får vara ny eller begagnad och kosta 64 800 till 450 000 kr, och ingen i hushållet får ha haft elbil eller laddhybrid det senaste året. Beloppen gäller ansökan före 1 juli 2028. <a href="https://www.naturvardsverket.se/elbilspremien" target="_blank" rel="noopener">Testa om du kan söka</a></p>'
-        + '<p class="ev-byta-not">🇪🇺 <b>ETS2 från 2028:</b> bensin och diesel får en ny utsläppsavgift i EU. Den kan göra bensinen drygt 1 kr dyrare per liter'
-        + (r.ets ? ', ungefär ' + tal(r.ets) + ' kr mer om året för dig' : '') + '. Marknaden avgör priset, så det kan bli både mer och mindre. <a href="' + ETS2_KALLA + '" target="_blank" rel="noopener">Naturvårdsverket</a></p>'
-        + '<p class="ev-byta-not ev-byta-liten">Räknat på ' + tal(milAr) + ' mil om året, ' + kr(hemma) + ' kr/kWh hemma (' + (L.eget != null ? 'ditt eget elpris' : L.hemma != null ? 'priset just nu i ' + L.zon + ' med skatt, elnät och moms' : 'ungefärligt pris') + ') och ' + tal(kwhMil, 1) + ' kWh per mil (' + (bil ? esc(bil.name) : 'en vanlig elbil, välj bil överst för att räkna på en viss') + '). Bara drivmedlet: skatt, försäkring, service och laddbox är inte med.</p>';
+        + (r.spar != null ? evBytaResa(r, v) : '');
+      const fakta = function (klass, ikon, rubrik, siffror, text) {
+        return '<section class="' + klass + '"><h4><i aria-hidden="true">' + ikon + '</i>' + rubrik + '</h4>'
+          + (siffror.length ? '<div class="ev-byta-siffror">' + siffror.map(function (x) { return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') + '</div>' : '') + text + '</section>';
+      };
+      info = '<strong class="ev-byta-del">Bra att veta</strong><div class="ev-byta-fakta">'
+        + (s ? fakta('bred', '🌦️', 'Elpriset varierar över året', [[kr(vinter.kr) + ' kr', 'vinterhalvåret'], [kr(sommar.kr) + ' kr', 'sommarhalvåret'], [kr(hemma) + ' kr', 'just nu']],
+          '<p>Snittpris per kWh hemma i ' + L.zon + ', allt inräknat.' + (helar.spar != null ? ' Med snittet för hela året blir laddning hemma ungefär <b>' + tal(Math.abs(helar.spar)) + ' kr ' + (helar.spar >= 0 ? 'billigare' : 'dyrare') + '</b> än bensin.' : '') + '</p>') : '')
+        + fakta('', '🎁', 'Elbilspremien', [['1 300 kr', 'i månaden i 36 månader'], ['+18 000 kr', 'vid inkomst under 50 %']],
+          '<ul><li>För hushåll på landsbygden med inkomst under 80 % av medelinkomsten</li><li>Bilen får vara ny eller begagnad och kosta 64 800 till 450 000 kr</li><li>Ingen i hushållet får ha haft elbil eller laddhybrid det senaste året</li><li>Beloppen gäller ansökan före 1 juli 2028</li></ul>'
+          + '<a href="https://www.naturvardsverket.se/elbilspremien" target="_blank" rel="noopener">Testa om du kan söka</a>')
+        + fakta('', '⛽', 'Bensinen från 2028', [['+1 kr', 'per liter, drygt']].concat(r.ets ? [['+' + tal(r.ets) + ' kr', 'om året för dig, ungefär']] : []),
+          '<p>Bensin och diesel får en ny utsläppsavgift i EU, ETS2. Marknaden avgör priset, så det kan bli både mer och mindre.</p><a href="' + ETS2_KALLA + '" target="_blank" rel="noopener">Läs mer hos Naturvårdsverket</a>')
+        + '</div><p class="ev-byta-not ev-byta-liten">Räknat på ' + tal(milAr) + ' mil om året, ' + kr(hemma) + ' kr/kWh hemma (' + (L.eget != null ? 'ditt eget elpris' : L.hemma != null ? 'priset just nu i ' + L.zon + ' med skatt, elnät och moms' : 'ungefärligt pris') + ') och ' + tal(kwhMil, 1) + ' kWh per mil (' + (bil ? esc(bil.name) : 'en vanlig elbil, välj bil överst för att räkna på en viss') + '). Bara drivmedlet: skatt, försäkring, service och laddbox är inte med.</p>';
     }
     const idag = state.bensinpris || null, hem = r && bensin >= r.gransHemma, pub = r && r.gransPublik && bensin >= r.gransPublik;
+    document.querySelectorAll('.ev-byta-bilresa').forEach(function (lank) {
+      lank.href = evBilresaLank(bil, kwhMil, milAr, bensin);
+      evFyll(lank, '<span class="ev-byta-mot"><span class="el">' + EV_BYTA_BIL + '<b>' + esc(bil ? bil.name : 'MG5 Long Range') + '</b><small>elbil' + (bil ? '' : ', som exempel') + '</small></span>'
+        + '<i>mot</i><span class="bensin">' + EV_BYTA_BIL + '<b>Skoda Kamiq</b><small>bensin, automat, 110 hk, 2021</small></span></span>'
+        + '<span class="ev-byta-ga">Se vad du sparar per år<em aria-hidden="true">→</em></span>');
+    });
     rutor.forEach(function (ruta) {
       const dra = ruta.querySelector('.ev-byta-dra'), reglage = dra && dra.querySelector('input');
       if (dra) {
@@ -3784,14 +3856,9 @@
         const x = i.dataset.byta === 'bensin' ? bensin : v[i.dataset.byta];
         i.value = x > 0 || x === 0 && i.dataset.byta === 'kostnad' ? (i.dataset.byta === 'bensin' ? kr(x) : String(x).replace('.', ',')) : '';
       });
-      const lank = ruta.querySelector('.ev-byta-bilresa');
-      if (lank) {
-        lank.href = evBilresaLank(bil, kwhMil, milAr, bensin);
-        evFyll(lank, '<i aria-hidden="true">⚖️</i><span><b>Se vad du sparar per år med ' + esc(bil ? bil.name : 'MG5 Long Range') + '</b>'
-          + '<small>Jämförs med en Skoda Kamiq bensin, automat, 110 hk från 2021</small></span><em aria-hidden="true">→</em>');
-      }
       const utdata = ruta.querySelector('.ev-byta-ut');
       evFyll(utdata, ut);
+      evFyll(ruta.querySelector('.ev-byta-info'), info);
       // Rutan ritas om medan man drar: då ska staplarna inte växa om och bilen inte börja från början.
       ruta.querySelectorAll('.ev-byta-dra svg,.ev-resa svg').forEach(function (g) { if (g.setCurrentTime) g.setCurrentTime(performance.now() / 1000); });
       if (r && r.spar != null) setTimeout(function () { utdata.classList.add('ev-sedd'); }, 1300);
@@ -4038,7 +4105,7 @@
     return '<div class="ev-lad" data-verktyg="Min elbil" hidden>'
       + '<div class="ev-lad-huvud"><strong>Så blir livet med ' + esc(bil.name) + '</strong><span>Allt här är räknat på bilen du valt, din körsträcka och din elzon. Välj vad du vill göra.</span></div>'
       + '<div class="ev-min-kort">' + kort('Min laddning', '⚡', '#22c55e', 'Laddning', 'laddning') + kort('Min räckvidd', '🔋', '#38bdf8', 'Räckvidd & batteri', 'rackvidd')
-      + kort('Elpriset', '💡', '#facc15', 'Elpriset', 'elpris') + kort('Planera rutt', '🗺️', '#60a5fa', 'Planera rutt', 'rutt') + '</div>'
+      + kort('Elpriset', '💡', '#facc15', 'Elpriset', 'elpris') + kort('Planera rutt', '🗺️', '#60a5fa', 'Planera rutt', 'rutt') + kort('Resekostnad', '⚖️', '#fb923c', 'Resa & årskostnad', 'resa') + '</div>'
       + (om.length || nytt.length ? '<div class="ev-lad-mellan">Skrivet om ' + esc(linje) + '</div><div class="ev-lad-om">'
         + om.map(function (f) { return '<div><i aria-hidden="true">' + f.icon + '</i><span>' + f.text + '</span></div>'; }).join('')
         + nytt.map(function (n) {
@@ -4109,6 +4176,8 @@
     $('ev-min-elpris-text').textContent = L.eget != null ? 'per kWh, ditt eget elpris' : 'per kWh hemma i ' + L.zon + ' just nu';
     $('ev-min-rutt').textContent = 'Vart ska du?';
     $('ev-min-rutt-text').textContent = 'Laddstopp för bilen, och laddare nära dig';
+    $('ev-min-resa').textContent = 'El mot bensin';
+    $('ev-min-resa-text').textContent = 'Vad en resa eller ett år kostar';
     $('ev-nod-laddning').textContent = '~' + tid;
     if (!r) return;
     $('ev-nod-rackvidd').textContent = '~' + r.full + ' mil';
@@ -4949,9 +5018,10 @@
         + nod('Elpriset', '💡', 'Elpriset', '<em id="ev-nod-elpris">i din elzon</em>', '#facc15', ' ev-nod-min')
         + nod('Min räckvidd', '🔋', 'Räckvidd & batteri', '<em id="ev-nod-rackvidd">så långt kommer du</em>', '#38bdf8', ' ev-nod-min')
         + nod('Planera rutt', '🗺️', 'Planera rutt', 'med laddstopp', '#60a5fa', ' ev-nod-min')
+        + nod('Resekostnad', '⚖️', 'Resa & årskostnad', 'el mot bensin', '#fb923c', ' ev-nod-min')
         + nod('', '🌍', 'Allt om elbil', summa, '#fbbf24', ' ev-nod-mitt')
         + EV_AMNEN.map(a => nod(a.namn, a.ikon, a.namn, antal[a.namn], a.ton, '')).join('') + '</div>'
-        + (bil ? buildMinElbil(bil, bilFakta, facts, press) + buildLaddning(bil) + buildRackvidd(bil) : ['Min elbil', 'Min laddning', 'Min räckvidd'].map(utanBil).join(''))
+        + (bil ? buildMinElbil(bil, bilFakta, facts, press) + buildLaddning(bil) + buildRackvidd(bil) : ['Min elbil', 'Min laddning', 'Min räckvidd'].map(utanBil).join('')) + buildResekostnad(bil)
         + '<div class="ev-elpris-remsa" id="ev-elpris-remsa" data-verktyg="Elpriset" hidden></div><div id="ev-rutt-plats" data-verktyg="Planera rutt" hidden></div>'
         + '<div class="ev-vid-scen" tabindex="0" role="region" aria-label="Allt om det valda ämnet"><div class="ev-vid-grid">'
         + (((state.basta || {}).bilar || []).length ? rubrik({ namn: '', ton: '#fbbf24' }, '🏆 Bästa elbilarna just nu', ALLT, '<button type="button" data-flik-till="basta">Se listan</button>') : '')
@@ -7531,7 +7601,7 @@
 
   /** Körs när man väljer i ämneskartan, och när sidan ritats om. */
   /** Kanalerna i "Min elbil". Resten av menyn är allmän. */
-  function evArMin(kanal) { return ['Min elbil', 'Min laddning', 'Min räckvidd', 'Elpriset', 'Planera rutt'].indexOf(kanal) >= 0; }
+  function evArMin(kanal) { return ['Min elbil', 'Min laddning', 'Min räckvidd', 'Elpriset', 'Planera rutt', 'Resekostnad'].indexOf(kanal) >= 0; }
 
   function evVerktygByts(kanal) {
     if (kanal === 'Elpriset') evElprisRemsa();
@@ -7678,12 +7748,13 @@
     const driveStr    = osrm?.durationMin
       ? ` · ~${Math.floor(osrm.durationMin / 60)} tim ${osrm.durationMin % 60} min`
       : '';
+    const kostnad = '<a class="ev-byta-ga" href="' + esc(evResaLank({ start: sg.display, dest: eg.display, km: displayKm })) + '"><span aria-hidden="true">⚖️</span>Vad kostar resan mot bensin?<em aria-hidden="true">→</em></a>';
 
     if (stopsNeeded === 0) {
       state.lastRoute = { destination: eg.display, startDisplay: sg.display, distanceKm: displayKm, durationMin: osrm?.durationMin ?? null, carName, stops: [], stopsNeeded: 0 };
       resultEl.innerHTML = `<div style="color:#86efac;font-size:.85rem;padding:10px 14px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:10px;margin-top:10px;">
         ✅ ${carName} klarar ${displayKm} km utan laddning!${driveStr ? ' Körtid' + driveStr + '.' : ''}
-      </div>`;
+      </div>` + kostnad;
       return;
     }
     if (!stops.length) {
@@ -7729,7 +7800,7 @@
 
     html += line();
     html += `<div class="ev-route-stop">${dot('end','B')}<div class="ev-route-info"><div class="ev-route-name">${eg.display}</div><div class="ev-route-meta">Destination · ${displayKm} km</div></div></div>`;
-    html += '</div>';
+    html += '</div>' + kostnad;
     resultEl.innerHTML = html;
   }
 

@@ -35,6 +35,7 @@ const las = (u) => Object.fromEntries(new URLSearchParams(u.split("#bc=")[1]));
 const KAMIQ = "Skoda Kamiq 1.0 TSI 110 hk DSG";
 for (const [vad, fick, vill] of [
   ["vald bil", las(evBilresaLank({ name: "Tesla Model 3" }, 1.7, 1200, 18.34)), { ar: "1200", mode: "bensin", bil: KAMIQ, pris: "18.34", mot: "Tesla Model 3", motkwh: "1.70" }],
+  ["en resa", las(evBilresaLank({ name: "Tesla Model 3" }, 1.7, null, 18.34, { start: "Kungsbacka", dest: "Malmö", km: 251.6, retur: true })), { start: "Kungsbacka", dest: "Malmö", mil: "25.2", retur: "1", mode: "bensin", bil: KAMIQ, pris: "18.34", mot: "Tesla Model 3", motkwh: "1.70" }],
   ["ingen bil, inget pris", las(evBilresaLank(null, 2, 0, null)), { ar: "1500", mode: "bensin", bil: KAMIQ, mot: "MG5 Long Range", motkwh: "1.68" }],
 ]) {
   try { assert.deepStrictEqual(fick, vill); console.log("  ok    länk till Bilresa: " + vad); } catch (e) { fel++; console.log("  FEL   länk till Bilresa: " + vad + " " + JSON.stringify(fick)); }
