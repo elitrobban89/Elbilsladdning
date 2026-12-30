@@ -36,21 +36,12 @@ function klipp(fran, till, vad) {
 
 const block =
   klipp("  const NAMNBYTEN = [", "  function namnbyteFor(", "NAMNBYTEN") +
-  klipp("  // ── Modellinjer: samma bilmodell i en grupp", "  // Emblemet är märkets initialer", "grupperingsblocket");
+  klipp("  // ── Modellinjer: samma bilmodell i en grupp", "  // Emblemet är märkets initialer", "grupperingsblocket") +
+  klipp("  function markeAv(", "  // ── Volvos namnbyten", "markeAv och modellAv");
 
-const { grupperaModeller, linjeAv, markeAv } = new Function(
+const { grupperaModeller, linjeAv, markeAv, modellAv } = new Function(
   block + `
-  // markeAv klipps inte ut utan speglas här: provet behöver bara märkesdelen, och den är
-  // tre rader. Ändras den i appen fälls provet av DS-fallet nedan.
-  function markeAv(n) {
-    const t = (n || "").trim();
-    if (/^DS\\s+Automobiles\\b/i.test(t)) return "DS Automobiles";
-    const f = t.split(/\\s+/)[0] || "";
-    if (/^MG\\d/i.test(f)) return "MG";
-    if (f.toLowerCase() === "firefly") return "Firefly";
-    return f;
-  }
-  return { grupperaModeller: grupperaModeller, linjeAv: linjeAv, markeAv: markeAv };`)();
+  return { grupperaModeller: grupperaModeller, linjeAv: linjeAv, markeAv: markeAv, modellAv: modellAv };`)();
 
 let fel = 0;
 function prov(namn, fn) {
@@ -136,6 +127,16 @@ prov("ID. Buzz och ID.Buzz är samma bil trots mellanslaget", () => {
   const g = grupper(["Volkswagen ID.Buzz", "Volkswagen ID. Buzz LWB Pro 4MOTION",
                      "Volkswagen ID. Buzz NWB Pro 4MOTION"]);
   if (g.length !== 1) throw new Error("blev " + g.length + " grupper, väntade 1");
+});
+
+prov("ett märke står en gång även när källorna stavar det olika", () => {
+  for (const [namn, marke, modell] of [
+    ["Mercedes EQB", "Mercedes-Benz", "EQB"], ["Mercedes-Benz EQA 300 4MATIC", "Mercedes-Benz", "EQA 300 4MATIC"],
+    ["Skoda Citigo iV", "Škoda", "Citigo iV"], ["Cupra Born", "CUPRA", "Born"], ["Xpeng G6", "XPENG", "G6"],
+    ["DS 3 Crossback E-Tense", "DS Automobiles", "DS 3 Crossback E-Tense"], ["MG4 Trophy", "MG", "MG4 Trophy"], ["Kia EV6", "Kia", "EV6"]]) {
+    const m = markeAv(namn);
+    if (m !== marke || modellAv(namn, m) !== modell) throw new Error(namn + " blev " + m + " | " + modellAv(namn, m));
+  }
 });
 
 prov("DS Automobiles är märket — modellerna heter DS 3, N°4, N°7 och N°8", () => {

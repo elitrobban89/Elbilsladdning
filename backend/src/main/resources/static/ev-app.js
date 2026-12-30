@@ -1426,15 +1426,15 @@
     // en enda linje som hette "Automobiles", och då syntes felet.
     if (/^DS\s+Automobiles\b/i.test(n)) return "DS Automobiles";
     if (/^MG\d/i.test(forsta)) return "MG";
-    if (forsta.toLowerCase() === "firefly") return "Firefly";
-    return forsta;
+    // Källorna stavar samma märke olika: "Mercedes EQB" och "Mercedes-Benz EQA 300".
+    return { firefly: "Firefly", mercedes: "Mercedes-Benz", skoda: "Škoda", cupra: "CUPRA", xpeng: "XPENG", ds: "DS Automobiles" }[forsta.toLowerCase()] || forsta;
   }
 
   // Modellnamnet utan märkesprefix — men BARA när prefixet faktiskt står där. "MG4 Trophy"
   // hör till märket MG utan att börja på "MG ", och att korta den till "4 Trophy" hade
   // gjort raden obegriplig.
   function modellAv(namn, marke) {
-    const n = (namn || "").trim();
+    const n = (namn || "").trim().replace(/^Mercedes (?=\S)/i, "Mercedes-Benz ").replace(/^Skoda /i, "Škoda ");
     return n.toLowerCase().startsWith(marke.toLowerCase() + " ") ? n.slice(marke.length + 1) : n;
   }
 
