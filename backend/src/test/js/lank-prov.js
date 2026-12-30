@@ -27,4 +27,16 @@ for (const [namn, kwh, km, vill] of PROV) {
   const i = evBilUrLank(CARS, namn, kwh, km), fick = i < 0 ? null : CARS[i].name;
   try { assert.strictEqual(fick, vill); console.log("  ok    " + namn + " -> " + fick); } catch (e) { fel++; console.log("  FEL   " + namn + ": fick " + fick + ", ville ha " + vill); }
 }
+
+// Länken vidare till bränslekostnadssidan: vald elbil mot Kamiq, och MG5 när ingen bil är vald
+const ut = APP.slice(APP.indexOf("// ===== LÄNK TILL BILRESA BÖRJAR"), APP.indexOf("// ===== LÄNK TILL BILRESA SLUTAR"));
+const evBilresaLank = new Function(ut + "\nreturn evBilresaLank;")();
+const las = (u) => Object.fromEntries(new URLSearchParams(u.split("#bc=")[1]));
+const KAMIQ = "Skoda Kamiq 1.0 TSI 110 hk DSG";
+for (const [vad, fick, vill] of [
+  ["vald bil", las(evBilresaLank({ name: "Tesla Model 3" }, 1.7, 1200, 18.34)), { ar: "1200", mode: "bensin", bil: KAMIQ, pris: "18.34", mot: "Tesla Model 3", motkwh: "1.70" }],
+  ["ingen bil, inget pris", las(evBilresaLank(null, 2, 0, null)), { ar: "1500", mode: "bensin", bil: KAMIQ, mot: "MG5 Long Range", motkwh: "1.68" }],
+]) {
+  try { assert.deepStrictEqual(fick, vill); console.log("  ok    länk till Bilresa: " + vad); } catch (e) { fel++; console.log("  FEL   länk till Bilresa: " + vad + " " + JSON.stringify(fick)); }
+}
 process.exit(fel ? 1 : 0);

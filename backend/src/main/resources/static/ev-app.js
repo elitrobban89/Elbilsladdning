@@ -590,6 +590,8 @@
     ".ev-byta-matare input::-webkit-slider-runnable-track{height:100%;background:none;}.ev-byta-matare input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:100%;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input::-moz-range-track{background:none;}.ev-byta-matare input::-moz-range-thumb{width:40px;height:40px;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input:focus-visible::-webkit-slider-thumb{outline:3px solid #fde68a;}.ev-byta-matare input:focus-visible::-moz-range-thumb{outline:3px solid #fde68a;}" +
     ".ev-byta-snabb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:8px 0 16px;}.ev-byta-snabb span{font-size:12.5px;color:rgba(215,228,255,.9);}.ev-byta-snabb button{min-height:40px;padding:6px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#fff;background:#0a1326;border:1px solid rgba(147,197,253,.4);}.ev-byta-snabb button[aria-pressed='true']{border-color:#fbbf24;background:#5b3a07;}.ev-byta-snabb button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-byta-tips{margin:0 0 14px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;color:#fdf4ff;background:#4a1d5c;border:1px solid #f0abfc;}@media (prefers-reduced-motion:reduce){.ev-resa-p,.ev-resa-glod,.ev-resa-stjarnor circle{animation:none;}}" +
+    ".ev-byta-bilresa{display:flex;align-items:center;gap:12px;margin-top:16px;padding:13px 15px;border-radius:13px;text-decoration:none!important;color:#231500!important;background:linear-gradient(120deg,#fde047,#fbbf24);box-shadow:0 4px 0 #92400e,0 0 20px rgba(250,204,21,.35);}.ev-byta-bilresa:hover{filter:brightness(1.07);}.ev-byta-bilresa:focus-visible{outline:3px solid #fff;outline-offset:3px;}" +
+    ".ev-byta-bilresa i,.ev-byta-bilresa em{font-style:normal;font-size:22px;line-height:1;}.ev-byta-bilresa span{flex:1;min-width:0;}.ev-byta-bilresa b{display:block;font-size:15px;line-height:1.3;}.ev-byta-bilresa small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:#4a2c00;}" +
     ".ev-byta-not{margin:13px 0 0;font-size:13px;line-height:1.55;color:rgba(220,232,255,.92);}.ev-byta-not a{color:#93c5fd;}.ev-byta-liten{margin-top:8px;font-size:12px;color:rgba(205,222,255,.78);}" +
     ".ev-plats-val{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}.ev-plats-val button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:13px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(180deg,#1a2b50,#0f1b36);border:1px solid rgba(147,197,253,.3);box-shadow:0 4px 0 #070e1e;}" +
     ".ev-plats-val i{font-style:normal;font-size:28px;line-height:1.1;}.ev-plats-val button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(34,197,94,.35);border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0d3a20);}.ev-plats-val button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
@@ -3639,6 +3641,24 @@
   /** Bensinpriset: det man skrivit själv, annars dagens snittpris från Bilresa. Null tills det hämtats. */
   function evBensinpris() { const v = evBytaVal(); return v.bensin > 0 ? v.bensin : state.bensinpris || null; }
 
+  // ===== LÄNK TILL BILRESA BÖRJAR =====
+  /**
+   * Direktlänk till bränslekostnadssidan (2026-12-30, på användarens begäran): vad man sparar per år med
+   * elbilen mot en Skoda Kamiq 1.0 TSI 110 hk DSG, 2021 års modell. Utan vald bil gäller MG5 Long Range.
+   * Kalkylatorn räknar på sin egen förbrukning för bilen och tar motkwh bara när den inte har bilen.
+   */
+  function evBilresaLank(bil, kwhMil, mil, bensin) {
+    const p = new URLSearchParams();
+    p.set('ar', String(mil >= 50 && mil <= 20000 ? Math.round(mil) : 1500));
+    p.set('mode', 'bensin');
+    p.set('bil', 'Skoda Kamiq 1.0 TSI 110 hk DSG');
+    if (bensin > 0) p.set('pris', bensin.toFixed(2));
+    p.set('mot', bil ? bil.name : 'MG5 Long Range');
+    p.set('motkwh', (bil && kwhMil > 0 ? kwhMil : 1.68).toFixed(2));
+    return 'https://elitrobban.se/branslekostnad-berakning/#bc=' + p.toString();
+  }
+  // ===== LÄNK TILL BILRESA SLUTAR =====
+
   /** Rutan finns på laddsidan och i det allmänna; evBytaRita fyller i alla som syns. */
   function buildByta() {
     const falt = function (id, etikett, enhet, ex) {
@@ -3650,7 +3670,7 @@
         return '<button type="button" data-byta-premie="' + p[0] + '" aria-pressed="false"><b>' + p[1] + '</b>' + (p[2] ? '<small>' + p[2] + '</small>' : '') + '</button>'; }).join('') + '</div>'
       + '<div class="ev-byta-dra" hidden><p class="ev-byta-dom" aria-live="polite"></p><div class="ev-byta-matare"><div class="ev-byta-bild"></div><input type="range" min="0" max="30" step="0.1" data-byta-dra aria-label="Bensinpris i kronor per liter"></div>'
       + '<div class="ev-byta-snabb" role="group" aria-label="Prova ett bensinpris"><span>👆 Dra i pricken, eller prova</span><button type="button" data-byta-pris="i dag">I dag</button><button type="button" data-byta-pris="2028">Med EU-avgiften 2028</button><button type="button" data-byta-pris="25">25 kr</button></div></div>'
-      + '<div class="ev-byta-ut"></div></div>';
+      + '<div class="ev-byta-ut"></div><a class="ev-byta-bilresa" href="https://elitrobban.se/branslekostnad-berakning/"></a></div>';
   }
 
   /** Skalan i rutan: från vilket bensinpris elen är billigare, och var priset ligger i dag. */
@@ -3764,6 +3784,12 @@
         const x = i.dataset.byta === 'bensin' ? bensin : v[i.dataset.byta];
         i.value = x > 0 || x === 0 && i.dataset.byta === 'kostnad' ? (i.dataset.byta === 'bensin' ? kr(x) : String(x).replace('.', ',')) : '';
       });
+      const lank = ruta.querySelector('.ev-byta-bilresa');
+      if (lank) {
+        lank.href = evBilresaLank(bil, kwhMil, milAr, bensin);
+        evFyll(lank, '<i aria-hidden="true">⚖️</i><span><b>Se vad du sparar per år med ' + esc(bil ? bil.name : 'MG5 Long Range') + '</b>'
+          + '<small>Jämförs med en Skoda Kamiq bensin, automat, 110 hk från 2021</small></span><em aria-hidden="true">→</em>');
+      }
       const utdata = ruta.querySelector('.ev-byta-ut');
       evFyll(utdata, ut);
       // Rutan ritas om medan man drar: då ska staplarna inte växa om och bilen inte börja från början.
