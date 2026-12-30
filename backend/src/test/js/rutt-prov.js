@@ -17,9 +17,9 @@ function klipp(start) {
   return kalla.slice(i, kalla.indexOf("\n  }\n", i) + 5);
 }
 const bygg = new Function("state", "elprisKontext", "tolkaLaddpris", "document", "abonnemangFor",
-  klipp("  function evRuttBehov(") + klipp("  function evRuttFraga(") + klipp("  function buildStationContext(") + klipp("  function evChattFakta(") + klipp("  function evRackvidd(") + klipp("  function verkligaMil(") + klipp("  function evTid(")
+  klipp("  function evRuttBehov(") + klipp("  function evHemFraga(") + klipp("  function evRuttFraga(") + klipp("  function evStoppPris(") + klipp("  function evRuttSvar(") + klipp("  function evAllaStopp(") + klipp("  function evPlatsnamn(") + klipp("  function buildStationContext(") + klipp("  function evChattFakta(") + klipp("  function evRackvidd(") + klipp("  function verkligaMil(") + klipp("  function evTid(")
   + kalla.match(/  const LADDKURVA = .*\n/)[0] + klipp("  function dcLaddtidMin(")
-  + "\n return { behov: evRuttBehov, fraga: evRuttFraga, kontext: buildStationContext, fakta: evChattFakta };");
+  + "\n return { behov: evRuttBehov, fraga: evRuttFraga, kontext: buildStationContext, fakta: evChattFakta, pris: evStoppPris, svar: evRuttSvar, alla: evAllaStopp, plats: evPlatsnamn };");
 
 const c40 = { name: "Volvo C40 Single Motor", batteryKwh: 69, rangeKm: 480, maxDcKw: 180, maxAcKw: 11, priceKr: 500000 };
 const mg = { name: "MG ZS EV Long Range", batteryKwh: 72.6, rangeKm: 440, maxDcKw: 92, maxAcKw: 11, priceKr: 400000 };
@@ -58,6 +58,20 @@ prov("inga laddare och ingen bil ger inga rader", a.fakta(null, null, 0).length 
 prov("bil utan räckvidd ger inga påhittade tal", !/NaN|undefined|Infinity|null/.test(a.fakta({ name: "X", batteryKwh: 50 }, lad, 0).join()));
 prov("en viss laddplats har sin egen kostnad och tid", f.includes("Kungsmässan, vanlig laddare 22 kW, 5,00 kr/kWh, 20 till 80 % kostar 183 kr och tar 3 tim 20 min"));
 prov("raderna följer med i kontexten", a.kontext().includes("FÄRDIGA SVAR"));
+
+// Tur och retur, och platser i Norge och Danmark (2026-12-30).
+const hem = { totalDistanceKm: 322, stopsNeeded: 1, stops: [{ order: 1, distanceFromStartKm: 0.3, station: { name: "Oslo", country: "NO" } }], arrivalPct: 40, fullChargeEnough: true };
+const data = { stopsNeeded: 1, stops: [Object.assign({ order: 1 }, stopp)], arrivalPct: 52, returnTrip: hem };
+const svar = (d) => a.svar(Object.assign({}, data, d), "Oslo, Norge");
+prov("svaret säger om man behöver ladda hem, och att laddning på plats räcker", /Dit: ladda en gång[\s\S]*52 % kvar[\s\S]*Hem: ladda en gång[\s\S]*redan vid Oslo, Norge[\s\S]*laddar? fullt medan du är där/.test(svar({})));
+prov("hem utan laddning säger hur mycket som är kvar", /Hem: du behöver inte ladda<\/strong>Du är hemma med ungefär 40 % kvar/.test(svar({ returnTrip: Object.assign({}, hem, { stopsNeeded: 0, stops: [] }) })));
+prov("enkel resa nämner inte hemvägen", !/Hem:/.test(svar({ returnTrip: null })));
+prov("stoppen numreras i en följd dit och hem", a.alla(data).map(s => s.order + (s.hem ? "h" : "")).join() === "1,2h");
+prov("frågan till chatboten har med hemvägen", a.fraga(Object.assign({}, rutt, { returnTrip: hem }), null).includes("ladda 1 gång på hemvägen, men inte om jag laddar fullt på plats"));
+prov("utan retur är frågan som förut", !/hemvägen|undefined/.test(a.fraga(rutt, null)));
+prov("utländska priser säger valutan", a.pris({ usageCost: "5,90 kr/kWh", country: "NO" }).includes("norska kronor") && a.pris({ usageCost: "DKK 4", country: "DK" }) === "DKK 4" && a.pris({ usageCost: "5 kr", country: "SE" }) === "5 kr" && a.pris({ usageCost: "", country: "NO" }) === "");
+prov("platsen visas med land utanför Sverige", a.plats({ display_name: "Legoland, Åstvej, Billund", address: { town: "Billund", country: "Danmark", country_code: "dk" } }) === "Legoland, Billund, Danmark" && a.plats({ display_name: "Oslo, Norge", address: { city: "Oslo", country: "Norge", country_code: "no" } }) === "Oslo, Norge" && a.plats({ display_name: "Göteborg, Sverige", address: { country: "Sverige", country_code: "se" } }) === "Göteborg");
+prov("sökningen täcker Sverige, Norge och Danmark", kalla.includes("countrycodes=se,no,dk"));
 
 console.log(fel === 0 ? "\nAlla prov gröna" : "\n" + fel + " fel");
 process.exit(fel ? 1 : 0);

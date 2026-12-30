@@ -473,6 +473,8 @@
       ".ev-route-line{width:2px;background:rgba(59,130,246,.25);margin:0 13px;flex-shrink:0;align-self:stretch;min-height:12px;}" +
       ".ev-route-info{flex:1;min-width:0;}" +
       ".ev-route-name{font-size:.88rem;font-weight:700;color:#f0f4ff;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}" +
+      ".ev-rutt-svar{display:grid;gap:8px;margin:14px 0 18px;}.ev-rutt-svar>div{padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;color:#eaf1ff;background:rgba(34,197,94,.09);border:1px solid rgba(34,197,94,.3);}.ev-rutt-svar>.ladda{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.35);}.ev-rutt-svar strong{display:block;font-size:15px;color:#fff;}" +
+      ".ev-rutt-not{font-size:12.5px;line-height:1.5;color:rgba(215,228,255,.72);margin:4px 0 12px;}#ev-route-result .ev-route-name{white-space:normal;}#ev-route-result .ev-route-meta{font-size:12.5px;color:rgba(215,228,255,.75);}" +
       ".ev-route-meta{font-size:.75rem;color:rgba(200,215,255,.55);}" +
       "@media(max-width:500px){" +
       ".ev-station-body{padding:10px 10px!important;gap:0 8px!important;grid-template-columns:auto 1fr!important;}" +
@@ -6944,8 +6946,17 @@
         contextParts.push("Antal laddningsstopp längs rutten: " + r.stopsNeeded);
         r.stops.forEach(function(stop, i) {
           const s = stop.station;
-          const price = s.chargepricePerKwh || s.usageCost || "okänt pris";
+          const price = evStoppPris(s) || "okänt pris";
           contextParts.push("Stopp " + (i+1) + ": " + s.name + " · " + Math.round(s.maxEffKw) + " kW " + s.connectorType + " · " + price + " · " + stop.distanceFromStartKm + " km från start");
+        });
+      }
+      const h = r.returnTrip;
+      if (h) {
+        contextParts.push("TUR OCH RETUR. Framme med ~" + r.arrivalPct + " % kvar. Hemvägen " + Math.round(h.totalDistanceKm) + " km: "
+          + (h.stopsNeeded ? h.stopsNeeded + " laddningsstopp. " + (h.fullChargeEnough ? "Laddar man fullt vid destinationen behövs inget stopp på hemvägen." : "Även med fullt batteri från destinationen behövs laddning på vägen.") : "klaras utan laddning, hemma med ~" + h.arrivalPct + " % kvar."));
+        h.stops.forEach(function (stop, i) {
+          const s = stop.station;
+          contextParts.push("Hemvägen stopp " + (i + 1) + ": " + s.name + " · " + Math.round(s.maxEffKw) + " kW " + s.connectorType + " · " + (evStoppPris(s) || "okänt pris") + " · " + stop.distanceFromStartKm + " km från " + r.destination);
         });
       }
     }
@@ -7593,10 +7604,12 @@
     panel.className = 'ev-route-panel';
     panel.innerHTML = '<div class="ev-lad-huvud"><strong>Planera rutt med laddstopp</strong><span id="ev-route-bil"></span></div>'
       + '<div class="ev-route-vag"><i class="ev-route-dot start">A</i><span id="ev-route-start-label">Din position (GPS)</span>'
-      + '<i class="ev-route-dot end">B</i><input class="ev-route-input" id="ev-route-end" type="text" placeholder="Destination, t.ex. Göteborg" aria-label="Destination">'
-      + '<button type="button" class="ev-route-btn" id="ev-route-go">Sök</button></div><div id="ev-route-result" aria-live="polite"></div><div id="ev-route-karta"></div>'
+      + '<i class="ev-route-dot end">B</i><input class="ev-route-input" id="ev-route-end" type="text" placeholder="T.ex. Göteborg, Oslo eller Legoland" aria-label="Destination i Sverige, Norge eller Danmark">'
+      + '<button type="button" class="ev-route-btn" id="ev-route-go">Sök</button></div>'
+      + '<label class="ev-resa-retur"><input type="checkbox" id="ev-route-retur" checked>Tur och retur</label><div id="ev-route-result" aria-live="polite"></div><div id="ev-route-karta"></div>'
       + '<div class="ev-nara"><div class="ev-lad-fraga">Laddstationer nära dig</div><div id="ev-nara-val"></div><div id="ev-nara-ut"></div></div>';
     panel.querySelector('#ev-route-go').addEventListener('click', planRoute);
+    panel.querySelector('#ev-route-retur').addEventListener('change', function () { if (state.ruttKarta) planRoute(); });
     panel.querySelector('#ev-route-end').addEventListener('keydown', function (e) { if (e.key === 'Enter') planRoute(); });
     return panel;
   }
@@ -7634,14 +7647,23 @@
     state.ruttpanel.querySelector('#ev-route-result').textContent = 'Du har bytt bil. Sök igen, så räknas laddstoppen om.';
   }
 
+  /** En ort eller sevärdhet i Sverige, Norge eller Danmark (bara Sverige till 2026-12-30, så Oslo gav en gata). */
   async function geocodeCity(city) {
     const r = await fetch(
-      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1&countrycodes=se`,
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1&addressdetails=1&accept-language=sv&countrycodes=se,no,dk`,
       { headers: { 'User-Agent': 'EV-Laddning-App/1.0' } }
     );
     const d = await r.json();
-    if (!d.length) throw new Error(`Kunde inte hitta "${city}"`);
-    return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon), display: d[0].display_name.split(',')[0] };
+    if (!d.length) throw new Error(`Kunde inte hitta "${city}" i Sverige, Norge eller Danmark`);
+    return { lat: parseFloat(d[0].lat), lon: parseFloat(d[0].lon), display: evPlatsnamn(d[0]) };
+  }
+
+  /** "Göteborg", "Oslo, Norge" eller "Legoland, Billund, Danmark": landet syns så fort det inte är Sverige. */
+  function evPlatsnamn(traff) {
+    const namn = traff.display_name.split(',')[0].trim(), a = traff.address || {};
+    if (!a.country || a.country_code === 'se') return namn;
+    const ort = a.city || a.town || a.village || '';
+    return [namn].concat(ort && ort !== namn ? [ort] : [], a.country).join(', ');
   }
 
   async function getOsrmRoute(startLat, startLon, endLat, endLon) {
@@ -7680,7 +7702,7 @@
     try {
       const eg = await geocodeCity(endCity);
       const sg  = { lat: state.lat, lon: state.lon, display: state.city || 'Din position' };
-      const stopsUrl = `${API}/api/route-stations?startLat=${sg.lat}&startLon=${sg.lon}&endLat=${eg.lat}&endLon=${eg.lon}&carIndex=${state.carIndex}`;
+      const stopsUrl = `${API}/api/route-stations?startLat=${sg.lat}&startLon=${sg.lon}&endLat=${eg.lat}&endLon=${eg.lon}&carIndex=${state.carIndex}${document.getElementById('ev-route-retur').checked ? '&returnTrip=true' : ''}`;
 
       // Fetch OSRM route + charging stops in parallel
       const [osrm, resp] = await Promise.all([
@@ -7691,10 +7713,10 @@
       const data = await resp.json();
       renderRouteResult(data, sg, eg, osrm);
       if (state.lastRoute) triggerRouteProactiveMessage();
-      state.ruttKarta = [sg, data.stops, eg, osrm?.coordinates];
+      state.ruttKarta = [sg, evAllaStopp(data), eg, osrm?.coordinates];
       evVisaKarta();
     } catch (e) {
-      resultEl.innerHTML = `<p style="color:#ef4444;font-size:.82rem;margin:8px 0">Fel: ${e.message}</p>`;
+      resultEl.innerHTML = `<p style="color:#ef4444;font-size:.82rem;margin:8px 0">Fel: ${esc(e.message)}</p>`;
     } finally {
       btn.disabled = false; btn.textContent = 'Sök';
     }
@@ -7742,80 +7764,88 @@
       iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -15]
     });
 
-    evMapMarkers.push(L.marker([sg.lat, sg.lon], { icon: makeIcon('#22c55e', 'A') }).addTo(evMap).bindPopup(`<b>Start</b><br>${sg.display}`));
+    evMapMarkers.push(L.marker([sg.lat, sg.lon], { icon: makeIcon('#22c55e', 'A') }).addTo(evMap).bindPopup(`<b>Start</b><br>${esc(sg.display)}`));
     stops.forEach(stop => {
       const s = stop.station;
       const kw = Math.round(s.maxEffKw);
-      evMapMarkers.push(L.marker([s.lat, s.lon], { icon: makeIcon('#f59e0b', stop.order) })
+      evMapMarkers.push(L.marker([s.lat, s.lon], { icon: makeIcon('#f59e0b', stops.filter(o => o.station.lat === s.lat && o.station.lon === s.lon).map(o => o.order).join('+')) })
         .addTo(evMap)
-        .bindPopup(`<b>${s.name}</b><br>⚡ ${kw} kW · ${s.connectorType}<br>📍 ${stop.distanceFromStartKm} km från start`));
+        .bindPopup(`<b>${esc(s.name)}</b><br>⚡ ${kw} kW · ${s.connectorType}<br>📍 ${stop.hem ? "Hemvägen, " : ""}${stop.distanceFromStartKm} km från ${stop.hem ? esc(eg.display) : "start"}`));
     });
-    evMapMarkers.push(L.marker([eg.lat, eg.lon], { icon: makeIcon('#ef4444', 'B') }).addTo(evMap).bindPopup(`<b>Destination</b><br>${eg.display}`));
+    evMapMarkers.push(L.marker([eg.lat, eg.lon], { icon: makeIcon('#ef4444', 'B'), zIndexOffset: 1000 }).addTo(evMap).bindPopup(`<b>Destination</b><br>${esc(eg.display)}`));
 
     setTimeout(() => evMap && evMap.invalidateSize(), 100);
   }
 
+  /** Stoppen dit och hem i en följd. Hemvägens stopp får numren efter dem på vägen dit. */
+  function evAllaStopp(data) {
+    const hem = data.returnTrip ? data.returnTrip.stops : [];
+    return data.stops.concat(hem.map(function (s) { return Object.assign({}, s, { order: data.stopsNeeded + s.order, hem: true }); }));
+  }
+
+  /** Priset på en laddare. I Norge och Danmark står det i landets egen valuta. */
+  function evStoppPris(s) {
+    const pris = s.chargepricePerKwh || s.usageCost || '', land = { NO: 'norska', DK: 'danska' }[s.country];
+    return pris && land && !/NOK|DKK|EUR|€/i.test(pris) ? pris + ' (' + land + ' kronor)' : pris;
+  }
+
+  /** Svaret först: behöver man ladda på vägen dit, och på vägen hem? */
+  function evRuttSvar(data, till) {
+    const ggr = function (n) { return n === 1 ? 'en gång' : n + ' gånger'; };
+    const ruta = function (ladda, rubrik, text) { return '<div class="' + (ladda ? 'ladda' : 'klar') + '"><strong>' + (ladda ? '⚡ ' : '✅ ') + rubrik + '</strong>' + text + '</div>'; };
+    const h = data.returnTrip, kvar = data.arrivalPct;
+    let ut = ruta(data.stopsNeeded, data.stopsNeeded ? 'Dit: ladda ' + ggr(data.stopsNeeded) : 'Dit: du behöver inte ladda',
+      kvar == null ? '' : 'Du kommer fram med ungefär ' + kvar + ' % kvar.');
+    if (h) {
+      let text = 'Du är hemma med ungefär ' + h.arrivalPct + ' % kvar.';
+      if (h.stopsNeeded) {
+        const forsta = h.stops.length && h.stops[0].order === 1 ? h.stops[0].distanceFromStartKm : null;
+        text = (forsta == null ? '' : forsta < 10 ? 'Ladda redan vid ' + till + ', innan du kör hem. ' : 'Första laddstoppet ligger ' + Math.round(forsta) + ' km från ' + till + '. ')
+          + (h.fullChargeEnough ? 'Kan du ladda fullt medan du är där behöver du inte stanna på vägen.' : 'Även med fullt batteri därifrån behöver du ladda på vägen.');
+      }
+      ut += ruta(h.stopsNeeded, h.stopsNeeded ? 'Hem: ladda ' + ggr(h.stopsNeeded) : 'Hem: du behöver inte ladda', text);
+    }
+    return '<div class="ev-rutt-svar">' + ut + '</div>';
+  }
+
   function renderRouteResult(data, sg, eg, osrm) {
     const resultEl = document.getElementById('ev-route-result');
-    const { totalDistanceKm, stopsNeeded, carName, stops } = data;
-    const displayKm   = osrm?.distanceKm ?? Math.round(totalDistanceKm);
+    const { totalDistanceKm, stopsNeeded, carName, stops } = data, hem = data.returnTrip || null;
+    const displayKm   = Math.round(osrm?.distanceKm ?? totalDistanceKm);
     const driveStr    = osrm?.durationMin
-      ? ` · ~${Math.floor(osrm.durationMin / 60)} tim ${osrm.durationMin % 60} min`
+      ? ` · cirka ${osrm.durationMin >= 60 ? Math.floor(osrm.durationMin / 60) + ' tim ' : ''}${osrm.durationMin % 60} min`
       : '';
-    const kostnad = '<a class="ev-byta-ga" href="' + esc(evResaLank({ start: sg.display, dest: eg.display, km: displayKm })) + '"><span aria-hidden="true">⚖️</span>Vad kostar resan mot bensin?<em aria-hidden="true">→</em></a>';
+    const till = esc(eg.display), fran = esc(sg.display);
+    state.lastRoute = { destination: eg.display, startDisplay: sg.display, distanceKm: displayKm, durationMin: osrm?.durationMin ?? null, carName, stops, stopsNeeded, arrivalPct: data.arrivalPct, returnTrip: hem };
 
-    if (stopsNeeded === 0) {
-      state.lastRoute = { destination: eg.display, startDisplay: sg.display, distanceKm: displayKm, durationMin: osrm?.durationMin ?? null, carName, stops: [], stopsNeeded: 0 };
-      resultEl.innerHTML = `<div style="color:#86efac;font-size:.85rem;padding:10px 14px;background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:10px;margin-top:10px;">
-        ✅ ${carName} klarar ${displayKm} km utan laddning!${driveStr ? ' Körtid' + driveStr + '.' : ''}
-      </div>` + kostnad;
-      return;
-    }
-    if (!stops.length) {
-      resultEl.innerHTML = `<div style="color:rgba(245,158,11,.8);font-size:.82rem;padding:10px 14px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;margin-top:10px;">
-        Inga kompatibla laddstationer hittades längs rutten. Kontrollera manuellt via Open Charge Map.
-      </div>`;
-      return;
-    }
-
-    state.lastRoute = { destination: eg.display, startDisplay: sg.display, distanceKm: displayKm, durationMin: osrm?.durationMin ?? null, carName, stops, stopsNeeded };
-
-    let html = `<div style="font-size:.72rem;color:rgba(147,197,253,.5);margin:10px 0 12px;">${displayKm} km${driveStr} · ${stopsNeeded} laddning${stopsNeeded !== 1 ? 'ar' : ''} rekommenderat · ${carName}</div>`;
-    html += '<div class="ev-route-timeline">';
-
-    const dot = (cls, label) =>
-      `<div class="ev-route-dot ${cls}" style="flex-shrink:0">${label}</div>`;
-    const line = () =>
-      `<div style="display:flex;margin-left:13px;margin-bottom:3px;"><div class="ev-route-line" style="height:18px"></div></div>`;
-
-    html += `<div class="ev-route-stop">${dot('start','A')}<div class="ev-route-info"><div class="ev-route-name">${sg.display}</div><div class="ev-route-meta">Start · 0 km</div></div></div>`;
-
-    stops.forEach(stop => {
-      const s = stop.station;
-      const kw = Math.round(s.maxEffKw);
-      const price = s.chargepricePerKwh || s.usageCost || '';
-      html += line();
-      html += `<div class="ev-route-stop">${dot('',stop.order)}<div class="ev-route-info">
-        <div class="ev-route-name">${s.name}</div>
-        <div class="ev-route-meta">⚡ ${kw} kW · ${s.connectorType}${price ? ' · ' + price : ''}${s.address ? ' · ' + s.address : ''}</div>
-        <div class="ev-route-meta" style="margin-top:1px">📍 ${stop.distanceFromStartKm} km från start${s.distanceKm > 15 ? ` · ${Math.round(s.distanceKm)} km från rutten` : ''}</div>
-      </div></div>`;
-    });
-
+    const rad = (cls, label, namn, meta) => `<div class="ev-route-stop"><div class="ev-route-dot ${cls}" style="flex-shrink:0">${label}</div><div class="ev-route-info"><div class="ev-route-name">${namn}</div>${meta.filter(Boolean).map(m => `<div class="ev-route-meta">${m}</div>`).join('')}</div></div>`;
+    const line = '<div style="display:flex;margin-left:13px;margin-bottom:3px;"><div class="ev-route-line" style="height:18px"></div></div>';
+    const kvar = pct => pct == null ? '' : ` · cirka ${pct} % kvar`;
+    const allaStopp = evAllaStopp(data);
+    const stoppRader = hemvag => allaStopp.filter(s => !!s.hem === hemvag).map(stop => {
+      const s = stop.station, price = evStoppPris(s);
+      return line + rad('', stop.order, esc(s.name), [
+        `⚡ ${Math.round(s.maxEffKw)} kW · ${esc(s.connectorType)}${price ? ' · ' + esc(price) : ''}${s.address ? ' · ' + esc(s.address) : ''}`,
+        `📍 ${stop.distanceFromStartKm < 1 ? 'Mindre än 1' : Math.round(stop.distanceFromStartKm)} km från ${hemvag ? till : 'start'}${s.distanceKm > 15 ? ` · ${Math.round(s.distanceKm)} km från rutten` : ''}`]);
+    }).join('');
     // Backenden vidgar sökradien till 80 km, men hittas ändå inget ska det SÄGAS: förut
     // stod "2 laddningar rekommenderat" över ett enda kort, och luckan syntes inte.
-    const saknade = stopsNeeded - stops.length;
-    if (saknade > 0) {
-      html += line();
-      html += `<div style="color:rgba(245,158,11,.85);font-size:.78rem;padding:8px 12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;margin:2px 0 4px;">
-        ⚠️ ${saknade === 1 ? 'Ett laddstopp' : saknade + ' laddstopp'} saknar kompatibel station inom 80 km från rutten. Planera ${saknade === 1 ? 'det' : 'dem'} manuellt via Open Charge Map.
+    const lucka = (saknade, vag) => saknade <= 0 ? '' : line + `<div style="color:rgba(245,158,11,.85);font-size:.78rem;padding:8px 12px;background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:10px;margin:2px 0 4px;">
+        ⚠️ ${saknade === 1 ? 'Ett laddstopp' : saknade + ' laddstopp'} på vägen ${vag} saknar kompatibel station inom 80 km från rutten. Planera ${saknade === 1 ? 'det' : 'dem'} manuellt via Open Charge Map.
       </div>`;
-    }
 
-    html += line();
-    html += `<div class="ev-route-stop">${dot('end','B')}<div class="ev-route-info"><div class="ev-route-name">${eg.display}</div><div class="ev-route-meta">Destination · ${displayKm} km</div></div></div>`;
-    html += '</div>' + kostnad;
-    resultEl.innerHTML = html;
+    let html = `<div style="font-size:12.5px;color:rgba(147,197,253,.8);margin:10px 0 0;">${fran} till ${till}: ${displayKm} km${driveStr}${hem ? ' åt varje håll' : ''} · ${esc(carName)}</div>` + evRuttSvar(data, till);
+    if (allaStopp.length || stopsNeeded || hem?.stopsNeeded) {
+      html += '<div class="ev-route-timeline">' + rad('start', 'A', fran, ['Start · fullt batteri'])
+        + stoppRader(false) + lucka(stopsNeeded - stops.length, 'dit')
+        + line + rad('end', 'B', till, [`Framme · ${displayKm} km${kvar(data.arrivalPct)}`]);
+      if (hem) html += stoppRader(true) + lucka(hem.stopsNeeded - hem.stops.length, 'hem')
+        + line + rad('start', 'A', fran, [`Hemma · ${Math.round(hem.totalDistanceKm)} km från ${till}${kvar(hem.arrivalPct)}`]);
+      html += '</div>';
+    }
+    html += '<p class="ev-rutt-not">Räknat med fullt batteri när du kör och efter varje laddstopp, och på räckvidden i verkligheten (85 % av WLTP). På vintern går det åt mer.'
+      + (allaStopp.some(s => s.station.country === 'NO' || s.station.country === 'DK') ? ' Kolla priset i laddoperatörens app för laddare utomlands.' : '') + '</p>';
+    resultEl.innerHTML = html + '<a class="ev-byta-ga" href="' + esc(evResaLank({ start: sg.display, dest: eg.display, km: displayKm, retur: !!hem })) + '"><span aria-hidden="true">⚖️</span>Vad kostar resan mot bensin?<em aria-hidden="true">→</em></a>';
   }
 
   /**
@@ -7830,6 +7860,15 @@
     return { km: km, atgang: atgang, start: Math.min(100, Math.ceil((atgang + 10) / 5) * 5) };
   }
 
+  /** Hemvägen i samma fråga, med svaret uträknat: språkmodellen ska inte räkna själv. */
+  function evHemFraga(h) {
+    if (!h) return "";
+    return h.stopsNeeded === 0
+      ? " Jag kör tur och retur, och hemvägen klaras på samma laddning. Säg det kort."
+      : " Jag kör tur och retur och behöver ladda " + h.stopsNeeded + (h.stopsNeeded === 1 ? " gång" : " gånger") + " på hemvägen"
+        + (h.fullChargeEnough ? ", men inte om jag laddar fullt på plats" : "") + ". Säg kort hur jag bör lägga upp hemresan.";
+  }
+
   /** Frågan som ställs åt användaren när rutten är klar. Bilen står alltid med. */
   function evRuttFraga(r, behov) {
     const till = r.stopsNeeded === 0 ? "hela vägen" : "till första laddstoppet (" + (behov ? behov.km : "?") + " km)";
@@ -7837,7 +7876,7 @@
     return "Jag har precis planerat en rutt till " + r.destination + " (" + r.distanceKm + " km) med min " + r.carName
       + (r.stopsNeeded === 0
         ? ", och den klarar sträckan utan laddningsstopp." + batteri + " Ge mig ett par konkreta tips inför resan."
-        : " och " + r.stopsNeeded + " laddningsstopp." + batteri + " Sammanfatta rutten och laddstoppet kort, och säg hur mycket jag bör ladda innan jag kör.");
+        : " och " + r.stopsNeeded + " laddningsstopp." + batteri + " Sammanfatta rutten och laddstoppet kort, och säg hur mycket jag bör ladda innan jag kör.") + evHemFraga(r.returnTrip);
   }
 
   async function triggerRouteProactiveMessage() {
