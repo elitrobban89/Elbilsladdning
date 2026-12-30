@@ -590,20 +590,24 @@
     ".ev-byta-matare input::-webkit-slider-runnable-track{height:100%;background:none;}.ev-byta-matare input::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:100%;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input::-moz-range-track{background:none;}.ev-byta-matare input::-moz-range-thumb{width:40px;height:40px;border:0;border-radius:99px;background:transparent;}.ev-byta-matare input:focus-visible::-webkit-slider-thumb{outline:3px solid #fde68a;}.ev-byta-matare input:focus-visible::-moz-range-thumb{outline:3px solid #fde68a;}" +
     ".ev-byta-snabb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:8px 0 16px;}.ev-byta-snabb span{font-size:12.5px;color:rgba(215,228,255,.9);}.ev-byta-snabb button{min-height:40px;padding:6px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:#fff;background:#0a1326;border:1px solid rgba(147,197,253,.4);}.ev-byta-snabb button[aria-pressed='true']{border-color:#fbbf24;background:#5b3a07;}.ev-byta-snabb button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
     ".ev-byta-tips{margin:0 0 14px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.5;color:#fdf4ff;background:#4a1d5c;border:1px solid #f0abfc;}@media (prefers-reduced-motion:reduce){.ev-resa-p,.ev-resa-glod,.ev-resa-stjarnor circle{animation:none;}}" +
-    ".ev-byta:not(.ev-plats){container-type:inline-size;padding:20px;}.ev-byta:not(.ev-plats) .ev-byta-rubrik{gap:13px;margin-bottom:18px;font-size:21px;line-height:1.25;}.ev-byta-rubrik small{display:block;margin-top:4px;font-size:13.5px;font-weight:400;line-height:1.4;color:rgba(215,228,255,.85);}.ev-byta:not(.ev-plats) .ev-byta-rubrik i{font-size:27px;}" +
-    ".ev-byta:not(.ev-plats) .ev-byta-in{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}.ev-byta:not(.ev-plats) .ev-byta-premie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;}.ev-byta:not(.ev-plats) .ev-byta-premie>span{grid-column:1/-1;}" +
-    ".ev-byta:not(.ev-plats) .ev-byta-dra{margin-top:20px;padding:16px 14px 4px;border-radius:14px;background:rgba(3,8,22,.45);}.ev-byta:not(.ev-plats) .ev-byta-ut{margin-top:20px;}" +
-    ".ev-byta-par{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin-bottom:20px;}.ev-byta-satt{--f:#86efac;padding:16px;border-radius:14px;background:rgba(134,239,172,.09);border:1px solid rgba(134,239,172,.32);}.ev-byta-satt.publikt{--f:#7dd3fc;background:rgba(125,211,252,.09);border-color:rgba(125,211,252,.32);}.ev-byta-satt.dyr{--f:#fca5a5;background:rgba(252,165,165,.09);border-color:rgba(252,165,165,.32);}" +
-    ".ev-byta-satt em{display:flex;align-items:center;gap:8px;font-style:normal;font-size:14px;font-weight:700;color:#fff;}.ev-byta-satt em i{font-style:normal;font-size:18px;}.ev-byta-satt strong{display:block;margin-top:8px;font-size:30px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--f);}.ev-byta-satt span{display:block;margin:3px 0 12px;font-size:13.5px;color:#eaf1ff;}.ev-byta-satt small{display:block;margin-top:5px;font-size:12.5px;line-height:1.45;color:rgba(215,228,255,.88);}.ev-byta-satt small b{color:#fff;}" +
+    ".ev-byta:not(.ev-plats){container-type:inline-size;padding:22px;}.ev-byta:not(.ev-plats) .ev-byta-rubrik{gap:11px;margin-bottom:16px;font-size:21px;line-height:1.25;}.ev-byta:not(.ev-plats) .ev-byta-rubrik i{font-size:24px;}" +
+    ".ev-byta-hero{padding:20px;border-radius:16px;background:radial-gradient(130% 150% at 0 0,#17594a,#10274a 62%);}[data-lage='bensin'] .ev-byta-hero{background:radial-gradient(130% 150% at 0 0,#7c3414,#10274a 62%);}.ev-byta:not(.ev-plats) .ev-byta-dom{margin:0 0 4px;padding:0;width:auto;border-radius:0;font-size:14px;font-weight:700;line-height:1.4;text-align:left;color:#a7f3d0;background:none!important;box-shadow:none!important;}.ev-byta:not(.ev-plats)[data-lage='bensin'] .ev-byta-dom{color:#fed7aa;}" +
+    ".ev-byta-stort{margin:0 0 18px;font-size:19px;font-weight:600;line-height:1.35;color:#fff;}.ev-byta-stort b{display:block;font-size:44px;font-weight:900;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#86efac;}.ev-byta-stort b.dyr{color:#fdba74;}.ev-byta-stort{display:flex;flex-direction:column;align-items:flex-start;}" +
+    ".ev-byta-rader{display:grid;gap:14px;}.ev-byta-rad{--f:#fb923c;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline;}.ev-byta-rad.hemma{--f:#4ade80;}.ev-byta-rad.publikt{--f:#38bdf8;}.ev-byta-rad span{font-size:15px;font-weight:700;color:#fff;}.ev-byta-rad>b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff;}.ev-byta-rad i{grid-column:1/-1;display:block;height:14px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.1);}.ev-byta-rad u{display:block;height:100%;border-radius:99px;background:var(--f);transition:width .35s ease-out;}.ev-byta-rad small{grid-column:1/-1;font-size:13px;line-height:1.4;color:rgba(225,235,255,.88);}.ev-byta-rad em{font-style:normal;font-weight:700;color:#86efac;}.ev-byta-rad em.dyr{color:#fdba74;}" +
+    ".ev-byta-ruta{margin-top:14px;padding:18px;border-radius:16px;background:rgba(255,255,255,.05);}.ev-byta-ruta[hidden]{display:none;}.ev-byta:not(.ev-plats) .ev-byta-dra{margin-top:14px;}.ev-byta:not(.ev-plats) .ev-byta-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.ev-byta-mer{margin-top:10px;}.ev-byta-mer summary,.ev-byta-fakta summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;font-size:14px;font-weight:700;line-height:1.35;color:#fde68a;}.ev-byta-mer summary::-webkit-details-marker,.ev-byta-fakta summary::-webkit-details-marker{display:none;}.ev-byta-mer summary::after,.ev-byta-fakta summary::after{content:'';flex:none;width:8px;height:8px;margin:0 4px 4px auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;}.ev-byta-mer[open] summary::after,.ev-byta-fakta [open] summary::after{transform:translateY(4px) rotate(225deg);}.ev-byta-mer summary:focus-visible,.ev-byta-fakta summary:focus-visible{outline:2px solid #fde68a;outline-offset:3px;border-radius:8px;}.ev-byta-mer .ev-byta-in{margin-top:6px;}" +
+    ".ev-byta:not(.ev-plats) .ev-byta-premie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;}.ev-byta:not(.ev-plats) .ev-byta-premie>span{grid-column:1/-1;}" +
+    ".ev-byta-pris{margin:0 0 6px;font-size:15px;color:#eaf1ff;}.ev-byta-pris b{font-size:27px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;}.ev-byta-pris small{display:block;margin-top:2px;font-size:13px;color:rgba(225,235,255,.88);}.ev-byta:not(.ev-plats) .ev-byta-matare{max-width:600px;margin:0 -8px;}.ev-byta:not(.ev-plats) .ev-byta-skala{display:block;width:100%;max-width:none!important;height:auto;}.ev-byta:not(.ev-plats) .ev-byta-matare input{top:0;height:100%;}" +
+    ".ev-byta-zoner{display:grid;gap:7px;margin:8px 0 0;padding:0;list-style:none;}.ev-byta-zoner li{--f:#ea580c;position:relative;margin:0;padding-left:21px;font-size:13.5px;line-height:1.4;color:#eaf1ff;}.ev-byta-zoner li.hemma{--f:#22c55e;}.ev-byta-zoner li.publikt{--f:#0ea5e9;}.ev-byta-zoner li::before{content:'';position:absolute;left:0;top:4px;width:11px;height:11px;border-radius:4px;background:var(--f);}.ev-byta-zoner b{white-space:nowrap;color:#fff;}.ev-byta:not(.ev-plats) .ev-byta-snabb{justify-content:flex-start;margin:14px 0 0;}.ev-byta:not(.ev-plats) .ev-byta-snabb span{flex:1 0 100%;}" +
+    ".ev-byta-tid{margin-top:26px;}.ev-byta-tid:empty{display:none;}" +
     ".ev-byta:not(.ev-plats) .ev-lad-rutor{margin-bottom:20px;}" +
     ".ev-byta-bilresa{display:block;margin:20px 0 26px;padding:18px;border-radius:16px;text-decoration:none!important;color:#fff!important;background:radial-gradient(120% 140% at 50% 0,#33416f,#141d3a 70%);border:1px solid rgba(253,224,71,.5);transition:border-color .2s;}.ev-byta-bilresa:hover{border-color:#fde047;}.ev-byta-bilresa:focus-visible{outline:3px solid #fde68a;outline-offset:3px;}" +
     ".ev-byta-mot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center;}.ev-byta-mot svg{display:block;width:84px;max-width:100%;height:auto;margin:0 auto 9px;}.ev-byta-mot .el{color:#4ade80;}.ev-byta-mot .bensin{color:#fb923c;}.ev-byta-mot .bensin svg{transform:scaleX(-1);}.ev-byta-mot b{display:block;font-size:15.5px;line-height:1.3;color:#fff;overflow-wrap:anywhere;}.ev-byta-mot small{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:rgba(215,228,255,.88);}.ev-byta-mot>i{font-style:normal;font-size:13.5px;font-weight:700;color:rgba(215,228,255,.88);}" +
     ".ev-byta-ga{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;box-sizing:border-box;margin-top:16px;padding:10px 16px;border-radius:12px;font-size:16px;font-weight:800;line-height:1.25;color:#231500;background:linear-gradient(120deg,#fde047,#fbbf24);}.ev-byta-ga em{font-style:normal;font-size:20px;line-height:1;transition:transform .2s;}.ev-byta-bilresa:hover .ev-byta-ga em{transform:translateX(4px);}" +
     ".elpromo-wrap{display:none!important;}a.ev-byta-ga{color:#231500!important;text-decoration:none!important;}button.ev-byta-ga{width:100%;border:0;font-family:inherit;cursor:pointer;}.ev-byta-ga:focus-visible{outline:3px solid #fff;outline-offset:3px;}" +
     ".ev-resekostnad{container-type:inline-size;}.ev-resa-form,.ev-resa-ar{margin-top:16px;padding:18px;border-radius:16px;text-align:left;background:rgba(255,255,255,.05);}.ev-resa-form>strong,.ev-resa-ar>strong{display:block;margin-bottom:14px;font-size:17px;color:#fff;}.ev-resa-ar .ev-byta-bilresa{margin:0;}.ev-resa-retur{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px;margin-top:8px;font-size:14px;color:#eaf1ff;cursor:pointer;}.ev-resa-retur input{width:20px;height:20px;margin:0;accent-color:#fbbf24;}.ev-resa-form .ev-byta-ga{margin-top:6px;}" +
-    ".ev-byta-del{display:block;margin-bottom:11px;font-size:17px;color:#fff;}.ev-byta-fakta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.ev-byta-fakta section{padding:16px;border-radius:14px;background:rgba(255,255,255,.05);}.ev-byta-fakta .bred{grid-column:1/-1;}.ev-byta-fakta h4{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:0;font-size:15px;font-weight:700;line-height:1.3;color:#fff;}.ev-byta-fakta h4 i{font-style:normal;font-size:19px;}" +
+    ".ev-byta-del{display:block;margin-bottom:11px;font-size:17px;color:#fff;}.ev-byta-fakta{display:grid;gap:9px;}.ev-byta-fakta details{padding:4px 16px;border-radius:14px;background:rgba(255,255,255,.05);}.ev-byta-fakta summary{min-height:48px;font-size:15px;color:#fff;}.ev-byta-fakta summary i{font-style:normal;font-size:19px;}.ev-byta-fakta details>div{padding:4px 0 14px;}" +
     ".ev-byta-siffror{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:11px;}.ev-byta-siffror span{font-size:12.5px;line-height:1.35;color:rgba(215,228,255,.88);}.ev-byta-siffror b{display:block;font-size:19px;font-weight:800;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap;}.ev-byta-fakta p,.ev-byta-fakta li{margin:0;font-size:13px;line-height:1.55;color:rgba(225,235,255,.92);}.ev-byta-fakta ul{margin:0;padding:0 0 0 17px;list-style:disc;}.ev-byta-fakta li+li{margin-top:5px;}.ev-byta-fakta a{display:inline-block;padding:10px 0 2px;font-size:13.5px;font-weight:700;color:#93c5fd;}.ev-byta:not(.ev-plats) .ev-byta-liten{margin-top:14px;}" +
-    "@container (max-width:520px){.ev-byta-fakta{grid-template-columns:minmax(0,1fr);}}@container (max-width:430px){.ev-byta:not(.ev-plats) .ev-byta-in,.ev-byta:not(.ev-plats) .ev-byta-premie{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.ev-byta:not(.ev-plats) .ev-byta-in label:last-child,.ev-byta:not(.ev-plats) .ev-byta-premie button:first-of-type{grid-column:1/-1;}.ev-byta:not(.ev-plats) .ev-byta-falt{padding:0 9px;gap:4px;}.ev-byta-siffror{gap:10px 14px;}.ev-byta-siffror b{font-size:17px;}.ev-byta-dom{border-radius:14px;}.ev-byta-snabb span{flex:1 0 100%;text-align:center;}.ev-byta-snabb button{padding:6px 9px;font-size:12px;}.ev-byta-mot svg{width:64px;}.ev-byta-mot b{font-size:14px;}}@media (max-width:640px){.ev-byta:not(.ev-plats){padding:16px 13px;}.ev-byta:not(.ev-plats) .ev-byta-rubrik{font-size:19px;}}@media (prefers-reduced-motion:reduce){.ev-byta-bilresa,.ev-byta-ga em{transition:none;}}" +
+    "@container (max-width:430px){.ev-byta-hero,.ev-byta-ruta{padding:15px 13px;}.ev-byta-stort{font-size:16.5px;}.ev-byta-stort b{font-size:37px;}.ev-byta:not(.ev-plats) .ev-byta-premie{grid-template-columns:repeat(2,minmax(0,1fr));}.ev-byta:not(.ev-plats) .ev-byta-premie button:first-of-type{grid-column:1/-1;}.ev-byta:not(.ev-plats) .ev-byta-falt{padding:0 9px;gap:4px;}.ev-byta-siffror{gap:10px 14px;}.ev-byta-siffror b{font-size:17px;}.ev-byta-snabb{gap:6px;}.ev-byta-snabb button{padding:6px 10px;font-size:12.5px;}.ev-resa text{font-size:16px;}.ev-byta-mot svg{width:64px;}.ev-byta-mot b{font-size:14px;}}@media (max-width:640px){.ev-byta:not(.ev-plats){padding:16px 13px;}.ev-byta:not(.ev-plats) .ev-byta-rubrik{font-size:19px;}}@media (prefers-reduced-motion:reduce){.ev-byta-bilresa,.ev-byta-ga em,.ev-byta-rad u{transition:none;}}" +
     ".ev-byta-not{margin:13px 0 0;font-size:13px;line-height:1.55;color:rgba(220,232,255,.92);}.ev-byta-not a{color:#93c5fd;}.ev-byta-liten{margin-top:8px;font-size:12px;color:rgba(205,222,255,.78);}" +
     ".ev-plats-val{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}.ev-plats-val button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:13px;cursor:pointer;font:inherit;font-size:14px;font-weight:700;color:#fff;background:linear-gradient(180deg,#1a2b50,#0f1b36);border:1px solid rgba(147,197,253,.3);box-shadow:0 4px 0 #070e1e;}" +
     ".ev-plats-val i{font-style:normal;font-size:28px;line-height:1.1;}.ev-plats-val button[aria-pressed='true']{transform:translateY(3px);box-shadow:0 1px 0 #070e1e,0 0 18px rgba(34,197,94,.35);border-color:#4ade80;background:linear-gradient(180deg,#14532d,#0d3a20);}.ev-plats-val button:focus-visible{outline:2px solid #fde68a;outline-offset:2px;}" +
@@ -3718,31 +3722,28 @@
     const falt = function (id, etikett, enhet, ex) {
       return '<label><span>' + etikett + '</span><span class="ev-byta-falt"><input type="text" inputmode="decimal" autocomplete="off" data-byta="' + id + '" placeholder="' + ex + '"><em>' + enhet + '</em></span></label>';
     };
-    return '<div class="ev-byta"><strong class="ev-byta-rubrik"><i aria-hidden="true">🔁</i><span>När lönar det sig att byta till elbil?<small>Fyll i din bil, så ser du vad du sparar på drivmedlet</small></span></strong>'
-      + '<div class="ev-byta-in">' + falt('liter', 'Din bil drar', 'l/mil', '0,6') + falt('bensin', 'Bensinpris', 'kr/l', 'hämtas') + falt('kostnad', 'Vad bytet kostar dig', 'kr', 'valfritt') + '</div>'
-      + '<div class="ev-byta-premie" role="group" aria-label="Elbilspremie"><span>🎁 <b>Elbilspremie från staten.</b> Räknas in när du väljer den</span>' + ELBILSPREMIE.map(function (p) {
-        return '<button type="button" data-byta-premie="' + p[0] + '" aria-pressed="false"><b>' + p[1] + '</b>' + (p[2] ? '<small>' + p[2] + '</small>' : '') + '</button>'; }).join('') + '</div>'
-      + '<div class="ev-byta-dra" hidden><p class="ev-byta-dom" aria-live="polite"></p><div class="ev-byta-matare"><div class="ev-byta-bild"></div><input type="range" min="0" max="30" step="0.1" data-byta-dra aria-label="Bensinpris i kronor per liter"></div>'
-      + '<div class="ev-byta-snabb" role="group" aria-label="Prova ett bensinpris"><span>👆 Dra i pricken, eller prova</span><button type="button" data-byta-pris="i dag">I dag</button><button type="button" data-byta-pris="2028">Med EU-avgiften 2028</button><button type="button" data-byta-pris="25">25 kr</button></div></div>'
-      + '<div class="ev-byta-ut"></div><a class="ev-byta-bilresa" href="https://elitrobban.se/branslekostnad-berakning/"></a><div class="ev-byta-info"></div></div>';
+    return '<div class="ev-byta"><strong class="ev-byta-rubrik"><i aria-hidden="true">🔁</i><span>När lönar det sig att byta till elbil?</span></strong>'
+      + '<div class="ev-byta-hero"><p class="ev-byta-dom" aria-live="polite" hidden></p><div class="ev-byta-ut"></div></div>'
+      + '<div class="ev-byta-ruta"><strong class="ev-byta-del">Räkna på din bil</strong><div class="ev-byta-in">' + falt('liter', 'Bilen drar', 'l/mil', '0,6') + falt('bensin', 'Bensinpris', 'kr/l', 'hämtas') + '</div>'
+      + '<details class="ev-byta-mer"><summary>Lägg till vad bytet kostar och elbilspremien</summary><div class="ev-byta-in">' + falt('kostnad', 'Vad bytet kostar dig', 'kr', 'valfritt') + '</div>'
+      + '<div class="ev-byta-premie" role="group" aria-label="Elbilspremie"><span>Elbilspremie från staten</span>' + ELBILSPREMIE.map(function (p) {
+        return '<button type="button" data-byta-premie="' + p[0] + '" aria-pressed="false"><b>' + p[1] + '</b>' + (p[2] ? '<small>' + p[2] + '</small>' : '') + '</button>'; }).join('') + '</div></details></div>'
+      + '<div class="ev-byta-ruta ev-byta-dra" hidden><strong class="ev-byta-del">Om bensinpriset ändras</strong><p class="ev-byta-pris"></p><div class="ev-byta-matare"><div class="ev-byta-bild"></div><input type="range" min="0" max="30" step="0.1" data-byta-dra aria-label="Bensinpris i kronor per liter"></div><ul class="ev-byta-zoner"></ul>'
+      + '<div class="ev-byta-snabb" role="group" aria-label="Prova ett bensinpris"><span>Dra i pricken, eller prova</span><button type="button" data-byta-pris="i dag">I dag</button><button type="button" data-byta-pris="2028">EU-avgift 2028</button><button type="button" data-byta-pris="25">25 kr</button></div></div>'
+      + '<div class="ev-byta-tid"></div><a class="ev-byta-bilresa" href="https://elitrobban.se/branslekostnad-berakning/"></a><div class="ev-byta-info"></div></div>';
   }
 
   /** Skalan i rutan: från vilket bensinpris elen är billigare, och var priset ligger i dag. */
   function evBytaMax(r, bensin) { return Math.max(30, Math.ceil(Math.max(r.gransHemma, r.gransPublik || 0, (bensin || 0) + ETS2_KR_PER_LITER) * 1.12 / 5) * 5); }
   function evBytaSkala(r, bensin, idag) {
     const max = evBytaMax(r, bensin), eget = idag && Math.abs(idag - bensin) > 0.005, X = function (k) { return 10 + k / max * 320; };
-    const kr = function (n) { return n.toFixed(1).replace('.', ',') + ' kr'; }, stilla = matchMedia('(prefers-reduced-motion:reduce)').matches;
-    const gh = X(r.gransHemma), gp = r.gransPublik ? X(r.gransPublik) : null, xb = bensin ? X(bensin) : null, xe = bensin ? X(bensin + ETS2_KR_PER_LITER) : null;
-    const text = function (x, y, s, stil) { return '<text x="' + Math.max(66, Math.min(272, x)).toFixed(1) + '" y="' + y + '" text-anchor="middle" ' + (stil || '') + '>' + s + '</text>'; };
-    return '<svg class="ev-tscen ev-byta-skala" viewBox="0 0 340 142" role="img" aria-label="Elen är billigare än bensin när bensinen kostar mer än ' + kr(r.gransHemma) + ' per liter med hemmaladdning' + (r.gransPublik ? ' och ' + kr(r.gransPublik) + ' med publik laddning' : '') + '">'
-      + '<defs><clipPath id="evb-c"><rect x="10" y="66" width="320" height="20" rx="10"/></clipPath></defs>'
-      + '<g clip-path="url(#evb-c)"><rect x="10" y="66" width="320" height="20" fill="#9f1239"/><rect x="' + gh.toFixed(1) + '" y="66" width="460" height="20" fill="#15803d"/>' + (gp && gp > gh ? '<rect x="' + gp.toFixed(1) + '" y="66" width="460" height="20" fill="#22c55e"/>' : '')
-      + (stilla ? '' : '<rect x="-60" y="66" width="50" height="20" fill="#fff" opacity=".18"><animate attributeName="x" values="-60;345" dur="4s" repeatCount="indefinite"/></rect>') + '</g>'
-      + '<path d="M' + gh.toFixed(1) + ' 38V90" stroke="#86efac" stroke-width="2.500"/>' + text(gh, 32, '🏠 Hemma ' + kr(r.gransHemma), 'font-size="14"')
-      + (gp ? '<path d="M' + gp.toFixed(1) + ' ' + (Math.abs(gp - gh) < 130 ? 56 : 38) + 'V90" stroke="#7dd3fc" stroke-width="2.500"/>' + text(gp, Math.abs(gp - gh) < 130 ? 52 : 32, '🔌 Publikt ' + kr(r.gransPublik), 'font-size="14"') : '')
-      + (xb ? '<path d="M' + xb.toFixed(1) + ' 90L' + xe.toFixed(1) + ' 90" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/><g transform="translate(' + xb.toFixed(1) + ' 76)"><circle r="14" fill="#fbbf24" opacity=".3">' + (stilla ? '' : '<animate attributeName="r" values="14;20;14" dur="2s" repeatCount="indefinite"/>') + '</circle><circle r="13" fill="#fff" stroke="#f59e0b" stroke-width="3"/><path d="M-3-4l-4 4 4 4M3-4l4 4-4 4" fill="none" stroke="#b45309" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g>' + (eget ? '<path d="M' + X(idag).toFixed(1) + ' 62V90" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>' : '')
-        + text(xb, 114, (eget ? '⛽ Provar ' : '⛽ I dag ') + bensin.toFixed(2).replace('.', ',') + ' kr', 'font-size="15" fill="#fde047"') + text(xb, 133, 'från 2028 kanske ' + kr(bensin + ETS2_KR_PER_LITER), 'class="l" style="font-size:12.5px;fill:#fdba74"') : '')
-      + '</svg>';
+    const kr = function (n) { return n.toFixed(1).replace('.', ',') + ' kr'; };
+    const gh = X(r.gransHemma), gp = r.gransPublik ? X(r.gransPublik) : null, xb = bensin ? X(bensin) : null;
+    return '<svg class="ev-byta-skala" viewBox="0 0 340 44" role="img" aria-label="Elen är billigare än bensin när bensinen kostar mer än ' + kr(r.gransHemma) + ' per liter med hemmaladdning' + (r.gransPublik ? ' och ' + kr(r.gransPublik) + ' med publik laddning' : '') + '">'
+      + '<defs><clipPath id="evb-c"><rect x="10" y="14" width="320" height="16" rx="8"/></clipPath></defs>'
+      + '<g clip-path="url(#evb-c)"><rect x="10" y="14" width="320" height="16" fill="#ea580c"/><rect x="' + gh.toFixed(1) + '" y="14" width="460" height="16" fill="#22c55e"/>' + (gp && gp > gh ? '<rect x="' + gp.toFixed(1) + '" y="14" width="460" height="16" fill="#0ea5e9"/>' : '') + '</g>'
+      + (eget ? '<path d="M' + X(idag).toFixed(1) + ' 8V36" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>' : '')
+      + (xb ? '<g transform="translate(' + xb.toFixed(1) + ' 22)"><circle r="14" fill="#fff" stroke="#0b1426" stroke-width="3"/><path d="M-3-4l-4 4 4 4M3-4l4 4-4 4" fill="none" stroke="#0b1426" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g>' : '') + '</svg>';
   }
 
   /**
@@ -3795,25 +3796,29 @@
       return { kr: h, spar: x ? x.spar : null };
     };
     const vinter = s ? arstid(s.vinter) : null, sommar = s ? arstid(s.sommar) : null, helar = s ? arstid(s.snitt) : null;
-    let ut = '<p class="ev-byta-not">Skriv hur mycket bilen du har drar, så räknas det ut.</p>', info = '';
+    let ut = '<p class="ev-byta-not">Skriv hur mycket bilen du har drar, så räknas det ut.</p>', tid = '', info = '';
     if (r) {
-      const ja = r.spar > 0;
-      // Ett kort per sätt att ladda: vad man sparar per år, och från vilket bensinpris elen är billigare.
-      const satt = function (klass, ikon, rubrik, spar, grans, pris) {
-        return '<div class="ev-byta-satt ' + klass + (spar < 0 ? ' dyr' : '') + '"><em><i aria-hidden="true">' + ikon + '</i>' + rubrik + '</em>'
-          + (spar != null ? '<strong>' + tal(Math.abs(spar)) + ' kr</strong><span>' + (spar >= 0 ? 'billigare' : 'dyrare') + ' per år än bensin</span>' : '')
-          + '<small>Elen är billigare när bensinen kostar över <b>' + kr(grans) + ' kr</b> litern</small><small>' + pris + '</small></div>';
+      // Årskostnaden som tre staplar, i samma färger som mätaren: bensin, el hemma och publik el.
+      const ben = r.spar != null ? Math.round(v.liter * bensin * milAr) : null, dyrast = ben == null ? 1 : Math.max(ben, ben - r.spar, r.sparPublik != null ? ben - r.sparPublik : 0) || 1;
+      const rad = function (klass, namn, kostar, spar, hur) {
+        return '<div class="ev-byta-rad ' + klass + '"><span>' + namn + '</span><b>' + tal(kostar) + ' kr</b><i aria-hidden="true"><u style="width:' + Math.max(2, kostar / dyrast * 100).toFixed(1) + '%"></u></i>'
+          + '<small>' + hur + (spar == null ? '' : ' · <em' + (spar < 0 ? ' class="dyr"' : '') + '>' + tal(Math.abs(spar)) + ' kr ' + (spar >= 0 ? 'billigare' : 'dyrare') + '</em>') + '</small></div>';
       };
       const extra = (v.premie ? del(tal(v.premie) + ' kr', 'i elbilspremie, om du uppfyller villkoren', '#f0abfc') : '')
         + (r.ar != null ? (r.ar === 0 ? del('Direkt', v.kostnad === 0 ? 'bytet kostar inget' : 'premien täcker vad bytet kostar', '#fde047') : del(r.ar > 50 ? 'över 50 år' : tal(r.ar, 1) + ' år', 'tills bytet betalat sig på drivmedlet' + (v.premie ? ', med premien avdragen' : ''), '#fde047')) : '');
-      ut = '<div class="ev-byta-par">' + satt('hemma', '🏠', 'Ladda hemma', r.spar, r.gransHemma, kr(hemma) + ' kr/kWh' + (L.eget != null ? ', ditt eget elpris' : L.hemma != null ? ', elpriset just nu' : ', ungefärligt pris'))
-        + (r.gransPublik ? satt('publikt', '🔌', 'Bara publik laddning', r.sparPublik, r.gransPublik, kr(publik) + ' kr/kWh' + (ac ? ', ' + esc(ac.namn) : '')) : '') + '</div>'
+      ut = r.spar == null ? '<p class="ev-byta-not">Skriv hur långt du kör per år, så räknas besparingen ut.</p>'
+        : '<p class="ev-byta-stort">' + (r.spar >= 0 ? 'Du sparar' : 'Det kostar') + ' <b' + (r.spar < 0 ? ' class="dyr"' : '') + '>' + tal(Math.abs(r.spar)) + ' kr</b> ' + (r.spar >= 0 ? 'om året' : 'mer om året') + ' med laddning hemma</p>'
+          + '<div class="ev-byta-rader">' + rad('bensin', 'Bensin', ben, null, kr(bensin) + ' kr litern')
+          + rad('hemma', 'El hemma', ben - r.spar, r.spar, kr(hemma) + ' kr/kWh' + (L.eget != null ? ', ditt pris' : L.hemma != null ? ' just nu' : ', ungefär'))
+          + (r.sparPublik != null ? rad('publikt', 'El på publik laddare', ben - r.sparPublik, r.sparPublik, kr(publik) + ' kr/kWh' + (ac ? ', ' + esc(ac.namn) : '')) : '') + '</div>'
+          + '<p class="ev-byta-liten">Drivmedel för ' + tal(milAr) + ' mil om året med ' + (bil ? esc(bil.name) : 'en vanlig elbil') + '</p>';
+      tid = (r.spar != null ? '<strong class="ev-byta-del">Så växer det med åren</strong>' : '')
         + (r.spar != null && extra ? '<div class="ev-lad-rutor">' + extra + '</div>' : '')
-        + (v.premie && v.kostnad == null ? '<p class="ev-byta-tips">🎁 Premien är vald men inte avdragen än. Skriv <b>vad bytet kostar dig</b>, så räknas den in. Kostar det inget skriver du 0.</p>' : '')
+        + (v.premie && v.kostnad == null ? '<p class="ev-byta-tips">Premien är vald men inte avdragen än. Skriv <b>vad bytet kostar dig</b>, så räknas den in. Kostar det inget skriver du 0.</p>' : '')
         + (r.spar != null ? evBytaResa(r, v) : '');
       const fakta = function (klass, ikon, rubrik, siffror, text) {
-        return '<section class="' + klass + '"><h4><i aria-hidden="true">' + ikon + '</i>' + rubrik + '</h4>'
-          + (siffror.length ? '<div class="ev-byta-siffror">' + siffror.map(function (x) { return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') + '</div>' : '') + text + '</section>';
+        return '<details class="' + klass + '"><summary><i aria-hidden="true">' + ikon + '</i>' + rubrik + '</summary><div>'
+          + (siffror.length ? '<div class="ev-byta-siffror">' + siffror.map(function (x) { return '<span><b>' + x[0] + '</b>' + x[1] + '</span>'; }).join('') + '</div>' : '') + text + '</div></details>';
       };
       info = '<strong class="ev-byta-del">Bra att veta</strong><div class="ev-byta-fakta">'
         + (s ? fakta('bred', '🌦️', 'Elpriset varierar över året', [[kr(vinter.kr) + ' kr', 'vinterhalvåret'], [kr(sommar.kr) + ' kr', 'sommarhalvåret'], [kr(hemma) + ' kr', 'just nu']],
@@ -3833,13 +3838,17 @@
         + '<span class="ev-byta-ga">Se vad du sparar per år<em aria-hidden="true">→</em></span>');
     });
     rutor.forEach(function (ruta) {
-      const dra = ruta.querySelector('.ev-byta-dra'), reglage = dra && dra.querySelector('input');
+      const dra = ruta.querySelector('.ev-byta-dra'), reglage = dra && dra.querySelector('input'), dom = ruta.querySelector('.ev-byta-dom'), mer = ruta.querySelector('.ev-byta-mer');
+      dom.hidden = !(r && bensin);
+      if ((v.kostnad != null || v.premie) && !mer.dataset.klar) { mer.open = true; mer.dataset.klar = '1'; }
       if (dra) {
         dra.hidden = !(r && bensin);
         if (r && bensin) {
           evFyll(dra.querySelector('.ev-byta-bild'), evBytaSkala(r, bensin, idag));
-          evFyll(dra.querySelector('.ev-byta-dom'), pub ? '🏆 Elen vinner, både hemma och publikt' : hem ? '🏠 Elen vinner när du laddar hemma' : '⛽ Bensinen är billigare vid det här priset');
-          dra.dataset.lage = pub ? 'alltid' : hem ? 'hemma' : 'bensin';
+          evFyll(dom, pub ? 'Elen är billigast, både hemma och publikt' : hem ? 'Elen är billigast när du laddar hemma' : 'Bensinen är billigast vid det här priset');
+          evFyll(dra.querySelector('.ev-byta-pris'), '<b>' + kr(bensin) + ' kr</b> litern<small>' + (idag && Math.abs(idag - bensin) > 0.005 ? 'I dag kostar den ' + kr(idag) + ' kr' : 'Från 2028 kanske ' + kr(bensin + ETS2_KR_PER_LITER) + ' kr') + '</small>');
+          evFyll(dra.querySelector('.ev-byta-zoner'), '<li class="bensin">Bensin är billigast under <b>' + kr(r.gransHemma) + ' kr</b></li><li class="hemma">El hemma är billigare från <b>' + kr(r.gransHemma) + ' kr</b></li>' + (r.gransPublik ? '<li class="publikt">Även publik el är billigare från <b>' + kr(r.gransPublik) + ' kr</b></li>' : ''));
+          ruta.dataset.lage = pub ? 'alltid' : hem ? 'hemma' : 'bensin';
           reglage.max = evBytaMax(r, bensin);
           reglage.value = bensin;
           reglage.setAttribute('aria-valuetext', kr(bensin) + ' kronor per liter');
@@ -3858,10 +3867,15 @@
       });
       const utdata = ruta.querySelector('.ev-byta-ut');
       evFyll(utdata, ut);
-      evFyll(ruta.querySelector('.ev-byta-info'), info);
+      const tidsruta = ruta.querySelector('.ev-byta-tid'), inforuta = ruta.querySelector('.ev-byta-info');
+      evFyll(tidsruta, tid);
+      // Det man har fällt ut ska förbli öppet när siffrorna räknas om.
+      const oppna = Array.from(inforuta.querySelectorAll('details')).map(function (d) { return d.open; });
+      evFyll(inforuta, info);
+      inforuta.querySelectorAll('details').forEach(function (d, i) { if (oppna[i]) d.open = true; });
       // Rutan ritas om medan man drar: då ska staplarna inte växa om och bilen inte börja från början.
-      ruta.querySelectorAll('.ev-byta-dra svg,.ev-resa svg').forEach(function (g) { if (g.setCurrentTime) g.setCurrentTime(performance.now() / 1000); });
-      if (r && r.spar != null) setTimeout(function () { utdata.classList.add('ev-sedd'); }, 1300);
+      ruta.querySelectorAll('.ev-resa svg').forEach(function (g) { if (g.setCurrentTime) g.setCurrentTime(performance.now() / 1000); });
+      if (r && r.spar != null) setTimeout(function () { tidsruta.classList.add('ev-sedd'); }, 1300);
     });
   }
   /** Knapparna under mätaren. Null när dagens pris inte har hämtats än. */
