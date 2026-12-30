@@ -146,6 +146,8 @@ public class GroqService {
         String sysPrompt = buildChatSystemPrompt(cars);
         String namnda = namndaBilarBlock(history, cars);
         if (!namnda.isEmpty()) sysPrompt += "\n\n" + namnda;
+        String ac = ElbilsChattfakta.acBlock(senasteAnvandartext(history), cars);
+        if (!ac.isEmpty()) sysPrompt += "\n\n" + ac;
         if (koprad != null) {
             String kop = koprad.block(senasteAnvandarrader(history), cars,
                     begagnatpris == null ? Map.of() : begagnatpris.visbara());
