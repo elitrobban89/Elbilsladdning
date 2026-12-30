@@ -308,7 +308,7 @@ public class ChargingController {
                 return new StationDto(s.name(), s.address(), s.distanceKm(),
                                       s.lat(), s.lon(), s.maxEffKw(), s.stationKw(),
                                       s.connectorType(), s.operator(), s.usageCost(),
-                                      finalPrice, connCount, s.ocmId());
+                                      finalPrice, connCount, s.ocmId(), s.country());
             }, IO_POOL)
         ).toList();
 
@@ -385,7 +385,7 @@ public class ChargingController {
         if (pris == null) return dc;
         return new StationDto(dc.name(), dc.address(), dc.distanceKm(), dc.lat(), dc.lon(),
                 dc.maxEffKw(), dc.stationKw(), dc.connectorType(), dc.operator(), dc.usageCost(),
-                pris, dc.connectorCount(), dc.ocmId());
+                pris, dc.connectorCount(), dc.ocmId(), dc.country());
     }
 
     private static ResponseEntity<?> forManga() {

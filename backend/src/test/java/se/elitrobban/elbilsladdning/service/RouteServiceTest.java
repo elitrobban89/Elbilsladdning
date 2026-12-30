@@ -225,4 +225,80 @@ class RouteServiceTest {
         org.mockito.Mockito.verify(ocmService).findNearby(lat.capture(), lon.capture(), any());
         assertThat(RoadRoute.haversine(lat.getValue(), lon.getValue(), 61.0, 15.0)).isLessThan(20);
     }
+
+    /** Vägen ut 0–n km och samma väg hem, med en laddare var femtonde kilometer. */
+    private RouteResponse turOchRetur(double km, int rangeKm) {
+        vag = RoadRoute.straight(57.49, 12.08, 59.91, 10.74, km);
+        RoadRoute hem = RoadRoute.straight(59.91, 10.74, 57.49, 12.08, km);
+        org.mockito.Mockito.lenient().when(ocmService.findNearby(anyDouble(), anyDouble(), any())).thenAnswer(inv -> {
+            List<StationDto> nara = new java.util.ArrayList<>();
+            for (double k = 0; k <= km; k += 15) {
+                StationDto s = stationVid(hem, k, 150);
+                if (RoadRoute.haversine(inv.getArgument(0), inv.getArgument(1), s.lat(), s.lon()) <= 15) nara.add(s);
+            }
+            return nara;
+        });
+        return new RouteService(ocmService, new OperatorPriceService(), new RoadRouteService("") {
+            @Override
+            public RoadRoute route(double startLat, double b, double c, double d) {
+                return startLat < 58 ? vag : hem;
+            }
+        }).planReturn(57.49, 12.08, 59.91, 10.74, bil(rangeKm));
+    }
+
+    @Test
+    void kortTurOchReturKlararBadaVagarnaPaSammaLaddning() {
+        RouteResponse r = turOchRetur(100, 400);
+        assertThat(r.stopsNeeded()).isZero();
+        assertThat(r.arrivalPct()).isEqualTo(71);              // 100 av 340 km
+        assertThat(r.returnTrip().stopsNeeded()).isZero();
+        assertThat(r.returnTrip().arrivalPct()).isEqualTo(41); // 200 av 340 km
+    }
+
+    @Test
+    void laddningBehovsPaHemvagenFastUtresanGickUtan() {
+        RouteResponse r = turOchRetur(250, 400);
+        assertThat(r.stopsNeeded()).isZero();
+        assertThat(r.arrivalPct()).isEqualTo(26);
+        assertThat(r.returnTrip().stopsNeeded()).isEqualTo(1);
+        assertThat(r.returnTrip().stops()).hasSize(1);
+        assertThat(r.returnTrip().fullChargeEnough()).isTrue();
+        // Första laddaren hem måste nås med det som är kvar: 340 − 250 km
+        assertThat(r.returnTrip().stops().get(0).distanceFromStartKm()).isLessThanOrEqualTo(90);
+    }
+
+    @Test
+    void hemresanNasAlltidMedDetSomArKvarIBatteriet() {
+        for (int km = 60; km <= 900; km += 35) {
+            RouteResponse r = turOchRetur(km, 400);
+            double forsta = r.returnTrip().stops().isEmpty() ? km : r.returnTrip().stops().get(0).distanceFromStartKm();
+            double kvarKm = r.arrivalPct() / 100.0 * 340;
+            assertThat(forsta).as(km + " km").isLessThanOrEqualTo(kvarKm + 3);
+            assertThat(r.returnTrip().stops()).as(km + " km").hasSize(r.returnTrip().stopsNeeded());
+            assertThat(r.returnTrip().arrivalPct()).as(km + " km").isGreaterThanOrEqualTo(11);
+        }
+    }
+
+    @Test
+    void enkelResaHarIngenHemresa() {
+        vag = RoadRoute.straight(57.49, 12.08, 59.91, 10.74, 100);
+        assertThat(service().plan(57.49, 12.08, 59.91, 10.74, bil(400)).returnTrip()).isNull();
+    }
+
+    @Test
+    void utlandskLaddareFarInteSvensktPris() {
+        for (String land : new String[] {"NO", "DK", "SE"}) {
+            StationDto s = stationVid(vag, 235, 150);
+            when(ocmService.findNearby(anyDouble(), anyDouble(), any())).thenReturn(List.of(new StationDto("Mer", s.address(),
+                    1, s.lat(), s.lon(), 150, 150, "ccs", "MER", "", null, 4, "1", land)));
+            String pris = service().plan(STHLM_LAT, STHLM_LON, GBG_LAT, GBG_LON, bil(400)).stops().get(0).station().bestPrice();
+            if (land.equals("SE")) assertThat(pris).contains("kr/kWh"); else assertThat(pris).isNull();
+        }
+    }
+
+    @Test
+    void landskodenLasesUrAdressen() {
+        assertThat(OcmService.landskod(java.util.Map.of("Country", java.util.Map.of("ISOCode", "no")))).isEqualTo("NO");
+        assertThat(OcmService.landskod(java.util.Map.of())).isNull();
+    }
 }

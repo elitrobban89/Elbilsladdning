@@ -103,4 +103,21 @@ class RouteControllerTest {
 
         org.assertj.core.api.Assertions.assertThat(captor.getValue().rangeKm()).isEqualTo(800);
     }
+
+    @Test
+    void turOchReturPlanerasBaraNarDetBes() throws Exception {
+        when(carSpecService.getCars()).thenReturn(List.of(CAR));
+        when(routeService.planReturn(anyDouble(), anyDouble(), anyDouble(), anyDouble(), any()))
+                .thenReturn(new RouteResponse(300.0, 0, "Tesla Model 3", List.of(), 31,
+                        new se.elitrobban.elbilsladdning.model.ReturnTrip(301.0, 1, List.of(), 60, true)));
+
+        mvc.perform(get("/api/route-stations")
+                .param("startLat", "57.49").param("startLon", "12.08")
+                .param("endLat", "59.91").param("endLon", "10.74")
+                .param("carIndex", "0").param("returnTrip", "true"))
+           .andExpect(status().isOk())
+           .andExpect(jsonPath("$.arrivalPct").value(31))
+           .andExpect(jsonPath("$.returnTrip.stopsNeeded").value(1))
+           .andExpect(jsonPath("$.returnTrip.fullChargeEnough").value(true));
+    }
 }

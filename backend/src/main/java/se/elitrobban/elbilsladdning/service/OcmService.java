@@ -149,7 +149,7 @@ public class OcmService {
         if (n == null) return s;
         double effKw = n.acKw() > 0 ? Math.min(n.acKw(), car.maxAcKw()) : s.maxEffKw();
         return new StationDto(n.namn(), n.adress(), s.distanceKm(), s.lat(), s.lon(), effKw, n.acKw() > 0 ? n.acKw() : s.stationKw(),
-                s.connectorType(), n.operator(), s.usageCost(), s.chargepricePerKwh(), n.antal() > 0 ? n.antal() : s.connectorCount(), s.ocmId());
+                s.connectorType(), n.operator(), s.usageCost(), s.chargepricePerKwh(), n.antal() > 0 ? n.antal() : s.connectorCount(), s.ocmId(), s.country());
     }
 
     static boolean borttagen(StationDto s) {
@@ -219,7 +219,7 @@ public class OcmService {
                 default        -> bestType;
             };
 
-            return new StationDto(name, address, dist, stLat, stLon, maxEffKw, bestStationKw, connLabel, op, cost, null, ocmConnCount, ocmId);
+            return new StationDto(name, address, dist, stLat, stLon, maxEffKw, bestStationKw, connLabel, op, cost, null, ocmConnCount, ocmId, landskod(addr));
         } catch (Exception e) {
             return null;
         }
@@ -232,6 +232,12 @@ public class OcmService {
     static String utanNull(String s) {
         return s.replaceAll("(?i)(?<![\\p{L}\\p{N}])null(?![\\p{L}\\p{N}])", " ")
                 .replaceAll("\\s+", " ").replaceAll("^[\\s,]+|[\\s,]+$", "");
+    }
+
+    /** Landet ur adressen ("NO"), eller null. */
+    static String landskod(Map<String, Object> addr) {
+        return addr.get("Country") instanceof Map<?, ?> land && land.get("ISOCode") instanceof String kod && !kod.isBlank()
+                ? kod.toUpperCase(Locale.ROOT) : null;
     }
 
     private String str(Map<String, Object> m, String k, String def) {

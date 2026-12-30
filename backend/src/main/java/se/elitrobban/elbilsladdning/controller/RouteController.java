@@ -29,7 +29,8 @@ public class RouteController {
             @RequestParam double endLat,
             @RequestParam double endLon,
             @RequestParam(required = false) Integer carIndex,
-            @RequestParam(required = false) Integer rangeKm) {
+            @RequestParam(required = false) Integer rangeKm,
+            @RequestParam(defaultValue = "false") boolean returnTrip) {
 
         CarSpec car;
         if (carIndex != null) {
@@ -44,6 +45,8 @@ public class RouteController {
             car = new CarSpec("Generisk elbil", 22, 400, List.of("ccs", "chademo", "type2"), 0, range, 0);
         }
 
-        return ResponseEntity.ok(routeService.plan(startLat, startLon, endLat, endLon, car));
+        return ResponseEntity.ok(returnTrip
+                ? routeService.planReturn(startLat, startLon, endLat, endLon, car)
+                : routeService.plan(startLat, startLon, endLat, endLon, car));
     }
 }
